@@ -738,7 +738,7 @@ html[data-theme] body #page2 #toolHubRoot .tool-view-toggle-btn.is-grid {
   transform: none !important;
 }
 
-/* 网格视图没有轮播，只收起轮播开关；视图切换按钮必须留着，否则回不到环形视图。 */
+/* 视图选项保持可见；默认网格无需展示轮播播放开关。 */
 html[data-theme] body #page2 #toolHubRoot.view-mode-grid #toolRingPlayBtn {
   display: none !important;
 }
@@ -922,4 +922,94 @@ html[data-theme] body #page2 .back-to-top {
 
 html[data-theme="light"] body #page2 .back-to-top {
   background: rgba(250, 248, 244, 0.86) !important;
+}
+
+/* Tools hub heading: explain the section before presenting the carousel. */
+html[data-theme] body #page2 #toolHubRoot .tool-hub-visible-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+  padding: 0 2px;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-hub-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--c-accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-hub-title {
+  margin: 0;
+  color: var(--c-text-hi);
+  font: 650 clamp(20px, 3vw, 25px)/1.25 var(--serif);
+}
+html[data-theme] body #page2 #toolHubRoot .tool-hub-visible-head p {
+  margin: 5px 0 0;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* Tools hub: semantic button reset, clear segmented choice, and keyboard focus. */
+html[data-theme] body #page2 #toolHubRoot .tool-card-portrait {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  font: inherit;
+  color: var(--c-text-hi);
+  text-align: left;
+  cursor: pointer;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-card-portrait:focus-visible,
+html[data-theme] body #page2 #toolHubRoot .tool-category-chip:focus-visible,
+html[data-theme] body #page2 #toolHubRoot .tool-view-option:focus-visible,
+html[data-theme] body #page2 #toolHubRoot .tool-ring-arrow:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 3px;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-view-option {
+  appearance: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border-2);
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font: 500 13px/1 var(--sf);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-view-option.is-active {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-text);
+  border-color: color-mix(in srgb, var(--c-accent) 44%, transparent);
+  font-weight: 650;
+}
+html[data-theme] body #page2 #toolHubRoot .tool-category-chip {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  html[data-theme] body #page2 #toolHubRoot .tool-view-option {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  html[data-theme] body #page2 #toolHubRoot .tool-category-chip {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body #page2 #toolHubRoot *,
+  html[data-theme] body #page2 #toolHubRoot *::before,
+  html[data-theme] body #page2 #toolHubRoot *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

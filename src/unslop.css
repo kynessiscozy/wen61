@@ -785,3 +785,251 @@
     transition: none;
   }
 }
+
+/* Mini-tool refresh: clear hierarchy, calmer surfaces and consistent controls. */
+.tw-shell {
+  --tool-gap: 14px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 22px clamp(14px, 3vw, 26px) 30px;
+}
+.tw-head { margin-bottom: 18px; }
+.tw-kicker {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: var(--c-accent, #a67c3d);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.tw-title { font-size: clamp(21px, 4vw, 27px); line-height: 1.25; }
+.tw-sub { max-width: 58ch; font-size: 13px; line-height: 1.7; }
+.tw-shell > .tw-card,
+.tw-shell > [id^="tw"]:not(:empty) { margin-top: var(--tool-gap); }
+.tw-shell .tw-card {
+  padding: clamp(14px, 2.5vw, 20px);
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(30, 25, 15, .035);
+}
+.tw-shell .tw-field { min-width: min(100%, 180px); flex: 1 1 180px; margin-bottom: 8px; }
+.tw-shell .tw-field label { font-size: 12px; letter-spacing: .02em; color: var(--c-text-2, #666); }
+.tw-shell .tw-input,
+.tw-shell .tw-select,
+.tw-shell .tw-textarea {
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.tw-shell .tw-btn {
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 10px 17px;
+  font-size: 13px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.tw-shell .tw-btn-primary,
+.tw-shell .tw-btn:not(.tw-btn-ghost):not(.tw-btn-ai) {
+  border-color: var(--c-accent, #a67c3d);
+  background: var(--c-accent, #a67c3d);
+  color: var(--c-on-accent, #fff);
+}
+.tw-shell .tw-btn:hover { filter: brightness(.97); }
+.tw-shell .tw-btn-ghost { background: transparent; color: var(--c-text-hi, #262624); }
+.tw-shell .tw-grid-2,
+.tw-shell .tw-grid-3 { gap: 10px; }
+.tw-shell .tw-stat { min-width: 0; padding: 12px; border-radius: 12px; }
+.tw-shell .tw-stat small,
+.tw-shell .tw-stat span { display: block; color: var(--c-text-3, #777); font-size: 11px; line-height: 1.45; }
+.tw-shell .tw-stat b { overflow-wrap: anywhere; line-height: 1.45; }
+.tw-shell :is(p, li, [style*="line-height"]) { overflow-wrap: anywhere; }
+.tw-shell :is(button, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--c-accent, #a67c3d) 42%, transparent);
+  outline-offset: 2px;
+}
+.tw-shell [aria-live="polite"] { scroll-margin-block: 16px; }
+.tw-tool-feedback { margin: 8px 0 0; min-height: 1.4em; color: var(--c-text-2); font-size: 12px; }
+.tw-tool-note { margin: 10px 0 0; color: var(--c-text-3); font-size: 11.5px; line-height: 1.6; }
+@media (max-width: 520px) {
+  .tw-shell { padding-top: 16px; }
+  .tw-shell .tw-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tw-shell .tw-row { gap: 4px 10px; }
+  .tw-shell .tw-actions > .tw-btn,
+  .tw-shell > .tw-card > .tw-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-shell *, .tw-shell *::before, .tw-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Mini-tool specific interaction surfaces: calendar and tarot. */
+.tw-shell .cal-grid { gap: 5px; }
+.tw-shell button.cal-cell {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border: 1px solid var(--c-border, rgba(0,0,0,.1));
+  border-radius: 12px;
+  background: var(--c-surface, #fff);
+  color: var(--c-text-hi, #262624);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.tw-shell button.cal-cell:hover { border-color: var(--c-accent, #a67c3d); transform: translateY(-1px); }
+.tw-shell button.cal-cell b { font-size: 14px; line-height: 1.2; }
+.tw-shell button.cal-cell small { color: var(--c-text-3, #777); font-size: 9px; line-height: 1.2; }
+.tw-shell button.cal-cell.is-today { border-color: var(--c-accent, #a67c3d); }
+.tw-shell button.cal-cell.is-selected { border-color: var(--c-accent, #a67c3d); background: var(--c-accent, #a67c3d); color: var(--c-on-accent, #fff); }
+.tw-shell button.cal-cell.is-selected small { color: inherit; opacity: .86; }
+.tw-shell .cal-cell.is-muted { min-height: 58px; }
+.tarot-deck-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 14px 0; }
+.tw-shell .tarot-card-btn {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 10px;
+  border: 1px solid color-mix(in srgb, var(--c-accent, #a67c3d) 38%, var(--c-border, #ddd));
+  border-radius: 15px;
+  background: linear-gradient(155deg, var(--c-surface-2, #f7f4ee), var(--c-surface, #fff));
+  color: var(--c-text-hi, #262624);
+  cursor: pointer;
+  box-shadow: 0 7px 18px rgba(30, 25, 15, .06);
+}
+.tw-shell .tarot-card-btn:not(.is-flipped) { background: linear-gradient(145deg, color-mix(in srgb, var(--c-accent, #a67c3d) 18%, var(--c-surface, #fff)), var(--c-surface, #fff)); }
+.tw-shell .tarot-card-btn:hover:not(:disabled) { border-color: var(--c-accent, #a67c3d); transform: translateY(-2px); }
+.tw-shell .tarot-card-btn:disabled { cursor: default; }
+.tw-shell .tarot-slot-label { color: var(--c-text-3, #777); font-size: 11px; text-align: center; }
+.tw-shell .tw-name-copy { width: 100%; }
+@media (max-width: 380px) {
+  .tw-shell button.cal-cell, .tw-shell .cal-cell.is-muted { min-height: 46px; }
+  .tw-shell .cal-grid { gap: 3px; }
+  .tarot-deck-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* Global HIG foundation
+   Clear focus, readable default text, predictable forms, and motion that respects preferences.
+   Keep component geometry local so existing compact controls and navigation remain intact. */
+:where(button, input, select, textarea, summary, [role="button"]) {
+  font-family: var(--sf, ui-sans-serif, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, summary, [role="button"]) { touch-action: manipulation; }
+:where(button:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--c-accent); }
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+  min-block-size: var(--hig-control-min, 44px);
+}
+:where(h1, h2, h3, h4, [role="heading"]) { text-wrap: balance; }
+:where(a) { text-underline-offset: .18em; }
+:where([aria-live], [role="status"], [role="alert"]) { overflow-wrap: anywhere; }
+:focus-visible {
+  outline: 3px solid var(--hig-focus-ring, var(--c-accent));
+  outline-offset: 3px;
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible { outline-width: 4px; }
+  :where(button, input, select, textarea, [role="button"]) { border-color: var(--c-border-3); }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  :where(button, input, select, textarea, [role="button"]) { forced-color-adjust: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Calendar, ranking and relationship surfaces */
+.tw-event-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tw-date-ranking {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-date-ranking-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+.tw-date-ranking-item:last-child { border-bottom: 0; }
+.tw-date-rank {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-surface-3);
+  color: var(--c-text-2);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tw-date-ranking-item:first-child .tw-date-rank {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-text);
+}
+.tw-date-detail { min-width: 0; }
+.tw-date-note {
+  margin-top: 3px;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.tw-fengshui-reading {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--c-text-2);
+  font-size: .84rem;
+  line-height: 1.7;
+}
+.tw-mbti-question {
+  margin: 0 0 12px;
+  color: var(--c-text-hi);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.tw-shell .tw-name-copy { min-height: 44px !important; }
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+@media (max-width: 520px) {
+  .cal-toolbar {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cal-toolbar > .tw-btn { width: 100%; }
+  .tw-date-ranking-item { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; }
+  .tw-date-ranking-item .tw-pill { white-space: nowrap; }
+}

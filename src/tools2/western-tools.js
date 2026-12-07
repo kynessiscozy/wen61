@@ -15,6 +15,7 @@ import { getWesternProfile } from '../engines/western-context.js';
 import { getCtx } from '../state/context.js';
 import { attachToolAI } from './ai-insight.js';
 import { esc } from './escape.js';
+import { MBTI_QUESTIONS as MBTI_QUESTION_BANK } from './mbti.js';
 
 const MAJOR_ARCANA = [
   { n: '0', name: '愚者', en: 'The Fool', up: '新的开始、轻装出发、相信直觉与可能性', rev: '冲动冒进、忽略风险、对未知犹豫不决' },
@@ -49,20 +50,9 @@ const TAROT_SPREADS = [
   { id: 'career', name: '事业突破（3张）', slots: ['当前优势', '主要卡点', '破局动作'] },
 ];
 
-const MBTI_QUESTIONS = [
-  { dim: 'EI', q: '忙完高强度的一周，你更倾向哪种方式恢复电量？', a: '约朋友吃饭聊天，在热闹里松口气', b: '一个人安静待着、看书追剧或发呆' },
-  { dim: 'EI', q: '进入一个陌生社交场合时，你通常会：', a: '自然开启话题，很快认识新朋友', b: '先观察氛围，只和少数投缘的人深聊' },
-  { dim: 'EI', q: '想到一个好点子时，你习惯：', a: '边和别人讨论边把想法说清楚', b: '自己在心里推演成熟后再开口' },
-  { dim: 'SN', q: '接手一个新任务，你最先关注的是：', a: '具体步骤、现状数据和可执行细节', b: '整体方向、背后逻辑和未来可能性' },
-  { dim: 'SN', q: '你更信任哪种判断依据？', a: '亲眼所见、过往验证过的可靠经验', b: '模式洞察、直觉联想与长远趋势' },
-  { dim: 'SN', q: '描述一次旅行时，你更常说起：', a: '吃了什么、去了哪些地方、具体发生了什么', b: '那座城市给你的整体氛围与启发' },
-  { dim: 'TF', q: '帮朋友分析难题时，你本能会先做哪件事？', a: '先理清利弊与逻辑，帮对方找最优解', b: '先接住情绪和处境，顾及各方感受' },
-  { dim: 'TF', q: '做重要选择时，更能说服你的是：', a: '客观标准、投入产出与长期效率', b: '内心是否认同、是否符合个人价值' },
-  { dim: 'TF', q: '团队出现分歧时，你更在意：', a: '方案本身是否正确、经得起推敲', b: '大家的合作关系是否保持和谐真诚' },
-  { dim: 'JP', q: '面对一个期限两周的项目，你的真实节奏是：', a: '提前拆解日程，按计划稳步推进', b: '保持灵活探索，灵感来了或临近时集中冲刺' },
-  { dim: 'JP', q: '周末出行计划临时被天气打乱，你会：', a: '有点不舒服，希望尽快定好替代方案', b: '顺势改玩别的，把意外当成新鲜感' },
-  { dim: 'JP', q: '关于日常安排，你更喜欢：', a: '事情尘埃落定、清单逐项打勾的踏实感', b: '保留开放选项、随时调整节奏的自由感' },
-];
+const MBTI_QUESTIONS = MBTI_QUESTION_BANK.map((q) => ({
+  dim: q.dim, q: q.q, a: q.optA.text, b: q.optB.text,
+}));
 
 const MBTI_PROFILES = {
   INTJ: { title: '战略建筑师', stack: 'Ni · Te · Fi · Se', desc: '擅长从全局看清系统规律，追求长期最优解与独立掌控感。', tip: '在推进宏大目标时，多留一点空间倾听身边人的真实情绪与节奏。' },
@@ -94,11 +84,11 @@ export function renderHoroscopeTool(root) {
   let partnerSignId = SIGNS[(SIGNS.findIndex((s) => s.id === defaultSignId) + 4) % 12].id;
 
   root.innerHTML = `
-    <div class="tw-shell">
+    <div class="tw-shell tw-tool-horoscope">
       <div class="tw-head">
-        <span class="tw-kicker">WESTERN ASTROLOGY</span>
+        <span class="tw-kicker">星相 · 日常参考</span>
         <h2 class="tw-title">星座助手</h2>
-        <p class="tw-sub">查看十二星座今日 / 本周 / 本月参考运势与 12×12 双人星座速配，并支持 AI 深度解读。</p>
+        <p class="tw-sub">先选星座和时间范围查看运势；也可对照另一星座的相处特点。内容用于自我观察与娱乐。</p>
       </div>
       ${profile ? `<div class="tw-card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
         <div><b>你的本命三核</b><div style="font-size:.82rem;color:var(--c-text-3);margin-top:2px">太阳 ${esc(profile.chart.sun.name)} · 月亮 ${esc(profile.chart.moon.name)} · 上升 ${esc(profile.chart.asc.name)}</div></div>
@@ -212,11 +202,11 @@ export function renderTarotTool(root) {
   let drawnCards = [];
 
   root.innerHTML = `
-    <div class="tw-shell">
+    <div class="tw-shell tw-tool-tarot">
       <div class="tw-head">
-        <span class="tw-kicker">TAROT READING</span>
+        <span class="tw-kicker">塔罗 · 牌面参考</span>
         <h2 class="tw-title">塔罗大师</h2>
-        <p class="tw-sub">默念眼前的具体问题，选择牌阵并抽牌翻转。22 张大阿卡纳含正逆位核心牌意，并支持 AI 结合星盘深度解牌。</p>
+        <p class="tw-sub">写下想梳理的问题，选一个牌阵后逐张翻牌。牌意是反思提示，不替代现实判断。</p>
       </div>
       <div class="tw-card">
         <div class="tw-field" style="margin-bottom:10px">
@@ -233,13 +223,14 @@ export function renderTarotTool(root) {
           </div>
         </div>
       </div>
-      <div id="twTarotStage"></div>
+      <div id="twTarotStage" role="region" aria-label="本次抽取的塔罗牌"></div>
+      <p id="twTarotFeedback" class="tw-tool-feedback" role="status" aria-live="polite"></p>
       <div id="twTarotReading"></div>
       <div id="twTarotAI"></div>
     </div>
   `;
 
-  const draw = () => {
+  const draw = (announcement = '牌已抽好，逐张翻开查看。') => {
     const pool = [...MAJOR_ARCANA];
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -251,6 +242,10 @@ export function renderTarotTool(root) {
       return { slot, card, reversed, flipped: false };
     });
     renderStage();
+    const feedback = root.querySelector('#twTarotFeedback');
+    if (feedback) feedback.textContent = announcement;
+    const drawButton = root.querySelector('#twTarotDraw');
+    if (drawButton) drawButton.textContent = '重新抽牌';
   };
 
   const renderReading = () => {
@@ -295,9 +290,9 @@ export function renderTarotTool(root) {
     const stage = root.querySelector('#twTarotStage');
     if (!stage) return;
     stage.innerHTML = `
-      <div class="tarot-deck-row">
+      <div class="tarot-deck-row" role="group" aria-label="逐张翻开牌面">
         ${drawnCards.map((d, idx) => `
-          <button type="button" class="tarot-card-btn${d.flipped ? ' is-flipped' : ''}" data-card-idx="${idx}">
+          <button type="button" class="tarot-card-btn${d.flipped ? ' is-flipped' : ''}" data-card-idx="${idx}" aria-pressed="${d.flipped ? 'true' : 'false'}" aria-label="${esc(d.slot)}：${d.flipped ? `${d.card.name}，${d.reversed ? '逆位' : '正位'}` : '未翻开，点击查看'}">
             <span class="tarot-slot-label">${esc(d.slot)}</span>
             ${d.flipped
               ? `<span style="font-size:.76rem;color:var(--c-text-3)">${esc(d.card.n)}</span>
@@ -314,9 +309,12 @@ export function renderTarotTool(root) {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.cardIdx);
         if (!drawnCards[idx] || drawnCards[idx].flipped) return;
-        drawnCards[idx].flipped = true;
+        const revealed = drawnCards[idx];
+        revealed.flipped = true;
         renderStage();
-        renderReading();
+        root.querySelector(`[data-card-idx="${idx}"]`)?.focus({ preventScroll: true });
+        const feedback = root.querySelector('#twTarotFeedback');
+        if (feedback) feedback.textContent = `已翻开${revealed.slot}：${revealed.card.name}，${revealed.reversed ? '逆位' : '正位'}。`;
       });
     });
     renderReading();
@@ -324,8 +322,9 @@ export function renderTarotTool(root) {
 
   root.querySelector('#twTarotSpread')?.addEventListener('change', (e) => {
     selectedSpread = TAROT_SPREADS.find((s) => s.id === e.target.value) || TAROT_SPREADS[1];
+    draw(`已切换为${selectedSpread.name}，新牌已抽好，请逐张翻开。`);
   });
-  root.querySelector('#twTarotDraw')?.addEventListener('click', draw);
+  root.querySelector('#twTarotDraw')?.addEventListener('click', () => draw('已重新抽牌，请逐张翻开。'));
   draw();
 }
 
@@ -358,25 +357,32 @@ export function renderMbtiTool(root) {
         <div class="tw-head">
           <span class="tw-kicker">PERSONALITY · MBTI</span>
           <h2 class="tw-title">人格大师</h2>
-          <p class="tw-sub">12 题情境测评，快速定位你的 MBTI 人格类型与八维认知功能序列。</p>
+          <p class="tw-sub">20 道情境题帮助你梳理四个维度的偏好。结果仅供自我观察，不是诊断或固定标签。</p>
         </div>
         <div class="tw-card">
           <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--c-text-3);margin-bottom:8px">
             <span>第 ${step + 1} / ${MBTI_QUESTIONS.length} 题</span>
-            <span>${Math.round((step / MBTI_QUESTIONS.length) * 100)}%</span>
+            <span>${Math.round(((step + 1) / MBTI_QUESTIONS.length) * 100)}%</span>
           </div>
-          <div style="height:5px;border-radius:99px;background:var(--c-surface-3);overflow:hidden;margin-bottom:14px">
+          <div role="progressbar" aria-label="测评进度" aria-valuemin="1" aria-valuemax="${MBTI_QUESTIONS.length}" aria-valuenow="${step + 1}" aria-valuetext="第 ${step + 1} 题，共 ${MBTI_QUESTIONS.length} 题" style="height:5px;border-radius:99px;background:var(--c-surface-3);overflow:hidden;margin-bottom:14px">
             <div style="height:100%;width:${Math.round(((step + 1) / MBTI_QUESTIONS.length) * 100)}%;background:var(--c-accent)"></div>
           </div>
-          <div style="font-size:.96rem;font-weight:700;color:var(--c-text-hi);margin-bottom:12px;line-height:1.55">${esc(q.q)}</div>
+          <h3 class="tw-mbti-question">${esc(q.q)}</h3>
           <div style="display:grid;gap:8px">
             <button type="button" class="tw-btn tw-btn-ghost" data-pick="0" style="justify-content:flex-start;text-align:left;padding:12px 14px">${esc(q.a)}</button>
             <button type="button" class="tw-btn tw-btn-ghost" data-pick="1" style="justify-content:flex-start;text-align:left;padding:12px 14px">${esc(q.b)}</button>
           </div>
+          ${step > 0 ? '<button type="button" class="tw-btn tw-btn-ghost" id="twMbtiBack" style="margin-top:12px">上一步</button>' : ''}
         </div>
         ${hist.length ? `<div class="tw-card" style="font-size:.8rem;color:var(--c-text-3)">最近测评记录：${hist.map((h) => `<b style="color:var(--c-text-hi);margin-right:8px">${esc(h.code)}</b>(${esc(h.at)})`).join(' · ')}</div>` : ''}
       </div>
     `;
+
+    root.querySelector('#twMbtiBack')?.addEventListener('click', () => {
+      step = Math.max(0, step - 1);
+      renderQuiz();
+      root.querySelector('[data-pick="0"]')?.focus({ preventScroll: true });
+    });
 
     root.querySelectorAll('[data-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -384,6 +390,7 @@ export function renderMbtiTool(root) {
         if (step + 1 < MBTI_QUESTIONS.length) {
           step++;
           renderQuiz();
+          root.querySelector('[data-pick="0"]')?.focus({ preventScroll: true });
         } else {
           renderResult();
         }
@@ -406,15 +413,15 @@ export function renderMbtiTool(root) {
       <div class="tw-shell">
         <div class="tw-head">
           <span class="tw-kicker">MBTI RESULT</span>
-          <h2 class="tw-title">${code} · ${esc(info.title)}</h2>
+          <h2 class="tw-title" tabindex="-1">${code} · ${esc(info.title)}</h2>
           <p class="tw-sub">认知功能序列：${esc(info.stack)}</p>
         </div>
         <div class="tw-card">
           <div class="tw-grid-2" style="margin-bottom:10px">
-            <div class="tw-stat"><small>能量取向</small><b>${score.E >= score.I ? '外倾 E' : '内倾 I'} (${Math.max(score.E, score.I)}/3)</b></div>
-            <div class="tw-stat"><small>信息获取</small><b>${score.S >= score.N ? '实感 S' : '直觉 N'} (${Math.max(score.S, score.N)}/3)</b></div>
-            <div class="tw-stat"><small>决策偏好</small><b>${score.T >= score.F ? '思考 T' : '情感 F'} (${Math.max(score.T, score.F)}/3)</b></div>
-            <div class="tw-stat"><small>生活节奏</small><b>${score.J >= score.P ? '判断 J' : '感知 P'} (${Math.max(score.J, score.P)}/3)</b></div>
+            <div class="tw-stat"><small>能量取向</small><b>${score.E >= score.I ? '外倾 E' : '内倾 I'} (${Math.max(score.E, score.I)}/5)</b></div>
+            <div class="tw-stat"><small>信息获取</small><b>${score.S >= score.N ? '实感 S' : '直觉 N'} (${Math.max(score.S, score.N)}/5)</b></div>
+            <div class="tw-stat"><small>决策偏好</small><b>${score.T >= score.F ? '思考 T' : '情感 F'} (${Math.max(score.T, score.F)}/5)</b></div>
+            <div class="tw-stat"><small>生活节奏</small><b>${score.J >= score.P ? '判断 J' : '感知 P'} (${Math.max(score.J, score.P)}/5)</b></div>
           </div>
           <p style="font-size:.86rem;line-height:1.75;color:var(--c-text-hi);margin:0 0 8px">${esc(info.desc)}</p>
           <p style="font-size:.83rem;line-height:1.7;color:var(--c-text-2);margin:0"><b>成长建议：</b>${esc(info.tip)}</p>
@@ -426,10 +433,12 @@ export function renderMbtiTool(root) {
       </div>
     `;
 
+    root.querySelector('.tw-title')?.focus({ preventScroll: true });
     root.querySelector('#twMbtiRedo')?.addEventListener('click', () => {
       step = 0;
       answers.length = 0;
       renderQuiz();
+      root.querySelector('[data-pick="0"]')?.focus({ preventScroll: true });
     });
 
     const aiBox = root.querySelector('#twMbtiAI');

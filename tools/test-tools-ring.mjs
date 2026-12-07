@@ -29,6 +29,8 @@ class MockElement {
   removeAttribute(name) { delete this.attributes[name]; }
   focus() {}
   querySelector(sel) {
+    if (sel.includes('toolViewGridBtn')) return this.gridButton || (this.gridButton = new MockElement('button'));
+    if (sel.includes('toolViewRingBtn')) return this.ringButton || (this.ringButton = new MockElement('button'));
     if (sel.includes('toolRingPlayBtn')) return this.playButton || (this.playButton = new MockElement('button'));
     if (sel.includes('stage')) return this.stage || (this.stage = new MockElement('div'));
     if (sel.includes('carousel') || sel.includes('track')) return this.track || (this.track = new MockElement('div'));
@@ -71,17 +73,22 @@ async function runTests() {
   console.log('【0】工具目录结构与视图切换控件');
   const catalogHtml = renderToolsHubHtml();
   assert.strictEqual(TOOL_DEFINITIONS.length, 13, '工具目录必须保留全部 13 款工具');
-  assert.strictEqual((catalogHtml.match(/id="toolViewTogglePill"/g) || []).length, 1, '视图切换按钮必须唯一且位于可见工具栏');
+  assert.strictEqual((catalogHtml.match(/id="toolViewGridBtn"/g) || []).length, 1, '网格视图选项必须唯一');
+  assert.strictEqual((catalogHtml.match(/id="toolViewRingBtn"/g) || []).length, 1, '转盘视图选项必须唯一');
+  assert.match(catalogHtml, /tool-hub view-mode-grid/, '工具中心应以静态网格作为低动效默认视图');
+  assert.match(catalogHtml, /<button type="button" class="tool-card-portrait/, '工具卡片应使用原生按钮保证键盘可操作');
+  assert.match(catalogHtml, /id="toolViewGridBtn"[^>]*aria-pressed="true"/, '默认选择的视图应由读屏明确获知');
+  assert.match(catalogHtml, /id="toolViewRingBtn"[^>]*aria-pressed="false"/, '未选中的视图应由读屏明确获知');
   const stagePosition = catalogHtml.indexOf('id="toolRingStage"');
   const toolbarPosition = catalogHtml.indexOf('class="tool-catalog-toolbar"');
   const bottomBarPosition = catalogHtml.indexOf('class="tool-ring-bottom-bar"');
-  assert.ok(stagePosition < bottomBarPosition && bottomBarPosition < toolbarPosition, '环形模式的筛选栏必须位于完整卡片轮播及其指示区下方');
+  assert.ok(stagePosition < bottomBarPosition && bottomBarPosition < toolbarPosition, '工具筛选栏与视图选项应置于卡片内容之后');
   assert.doesNotMatch(catalogHtml, /tools?-search|toolsToolbar|<input\b/i, '工具页不得残留搜索栏结构或输入框');
   assert.match(catalogHtml, /class="tool-hub-visible-head"/, '工具中心标题与轮播控制应在实际界面可见');
   assert.match(catalogHtml, /class="tool-hub-title">命理与生活工具/, '工具中心标题应说明内容');
   assert.match(catalogHtml, /13 项工具 · 可按分类浏览，也可切换网格/, '副标题应简要说明工具数量与浏览方式');
-  assert.match(catalogHtml, /id="toolRingPlayBtn"[^>]*aria-label="暂停自动轮播"[^>]*aria-pressed="true"/, '默认轮播状态应能被读屏识别');
-  assert.match(catalogHtml, /拖动转盘浏览；点击卡片打开工具/, '交互提示应适用于触控与鼠标');
+  assert.doesNotMatch(catalogHtml, /toolRingPlayBtn/, '默认浏览不应自动播放，避免未经请求的动效');
+  assert.match(catalogHtml, /拖动、滚动或点两侧按钮浏览；点击卡片打开工具/, '转盘交互提示应说明指针与触控入口');
   assert.doesNotMatch(catalogHtml, /磨砂玻璃通透质感|立即开启|自轮播/, '工具中心文案不使用装饰性卖点或含糊 CTA');
   assert.strictEqual((catalogHtml.match(/class="tc-p-icon"/g) || []).length, 0, '工具卡片不得再渲染图标');
   assert.strictEqual((catalogHtml.match(/class="tc-p-title"/g) || []).length, 13, '13 款工具都必须保留主标题');
@@ -96,12 +103,11 @@ async function runTests() {
   const ring = initTools3DRingCarousel(mockContainer);
   assert.ok(ring, '3D 卡片轮播实例必须创建成功');
   assert.strictEqual(ring.cards.length, 13, '必须成功绑定 13 款工具卡片');
-  assert.strictEqual(ring.viewMode, 'ring', '初始视图模式应为 3D 环形');
-  ring.toggleAutoPlay();
-  assert.strictEqual(mockContainer.playButton.attributes['aria-pressed'], 'false', '暂停后读屏状态应同步');
-  assert.strictEqual(mockContainer.playButton.attributes['aria-label'], '继续自动轮播', '暂停后操作提示应说明可继续');
-  ring.toggleAutoPlay();
-  assert.strictEqual(mockContainer.playButton.attributes['aria-pressed'], 'true', '继续后读屏状态应同步');
+  assert.strictEqual(ring.viewMode, 'grid', '初始视图模式应为静态网格');
+  ring.setViewMode('ring');
+  assert.strictEqual(mockContainer.ringButton.attributes['aria-pressed'], 'true', '转盘视图切换后读屏状态应同步');
+  assert.strictEqual(mockContainer.gridButton.attributes['aria-pressed'], 'false', '未选视图应同步取消选择状态');
+  ring.setViewMode('grid');
   console.log('  ✓ 3D 卡片轮播实例初始化成功 (绑定 13 款工具)');
 
   console.log('\n【2】3D 空间坐标变换与 10% 通透质感验证');
@@ -120,11 +126,11 @@ async function runTests() {
   console.log('  ✓ 3D 空间坐标 (X, Z, rotateY, scale) 计算精准且无穿模');
 
   console.log('\n【3】自动轮播 (Autoplay) 与角度控制');
-  assert.strictEqual(ring.autoPlay, true, '默认应开启平滑自动轮播');
+  assert.strictEqual(ring.autoPlay, false, '默认不应启动自动轮播');
   ring.toggleAutoPlay();
-  assert.strictEqual(ring.autoPlay, false, '可自由暂停轮播');
+  assert.strictEqual(ring.autoPlay, true, '用户主动开启时可启用轮播');
   ring.toggleAutoPlay();
-  assert.strictEqual(ring.autoPlay, true, '可恢复自动轮播');
+  assert.strictEqual(ring.autoPlay, false, '用户可再次暂停轮播');
 
   ring.next();
   assert.ok(ring.targetAngle !== 0, '调用 next() 应更新目标角度');

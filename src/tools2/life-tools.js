@@ -92,6 +92,11 @@ function getTodayStr(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+function focusToolControl(root, selector) {
+  const control = root.querySelector(selector);
+  if (control && typeof control.focus === 'function') control.focus({ preventScroll: true });
+}
+
 export function renderCalendarTool(root) {
   let cursor = new Date();
   let selected = new Date();
@@ -118,7 +123,7 @@ export function renderCalendarTool(root) {
       const cls = ['cal-cell'];
       if (ds === todayStr) cls.push('is-today');
       if (ds === selStr) cls.push('is-selected');
-      cells.push(`<button type="button" class="${cls.join(' ')}" data-cal-day="${d}"><b>${d}</b><small>${esc(lunTxt)}</small></button>`);
+      cells.push(`<button type="button" class="${cls.join(' ')}" data-cal-day="${d}" aria-label="${year}年${month + 1}月${d}日${lunTxt ? `，农历${lunTxt}` : ''}${ds === todayStr ? '，今天' : ''}" aria-pressed="${ds === selStr ? 'true' : 'false'}"${ds === todayStr ? ' aria-current="date"' : ''}><b>${d}</b><small>${esc(lunTxt)}</small></button>`);
     }
 
     const selGZ = getDayGZ(selected);
@@ -133,10 +138,10 @@ export function renderCalendarTool(root) {
             <span class="tw-kicker">PERPETUAL CALENDAR · 万年历与流日</span>
             <h2 class="tw-title">${year} 年 ${month + 1} 月</h2>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="-1">‹ 上月</button>
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="0">今天</button>
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="1">下月 ›</button>
+          <div class="cal-toolbar">
+            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="-1" aria-label="上一个月">‹ 上月</button>
+            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="0" aria-label="回到今天">今天</button>
+            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="1" aria-label="下一个月">下月 ›</button>
             <button type="button" class="tw-btn" data-fill onclick="TJOpenForm()">${ctx ? '切换生辰' : '填写生辰'}</button>
           </div>
         </div>
@@ -175,13 +180,16 @@ export function renderCalendarTool(root) {
           selected = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
         }
         render();
+        focusToolControl(root, `[data-cal-nav="${step}"]`);
       });
     });
 
     root.querySelectorAll('[data-cal-day]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selected = new Date(year, month, Number(btn.dataset.calDay));
+        const day = Number(btn.dataset.calDay);
+        selected = new Date(year, month, day);
         render();
+        focusToolControl(root, `[data-cal-day="${day}"]`);
       });
     });
 
@@ -217,7 +225,7 @@ export function renderDailyTool(root) {
       <div class="tw-head">
         <span class="tw-kicker">DAILY SIGN · 今日日签</span>
         <h2 class="tw-title">${esc(gz.gz)}日 · ${today.getMonth() + 1}月${today.getDate()}日</h2>
-        <p class="tw-sub">农历 ${esc(lun ? lunarDateLabel(lun) : '')} · 结合当日干支与你的命盘用神生成行动基调。</p>
+        <p class="tw-sub">农历 ${esc(lun ? lunarDateLabel(lun) : '')} · ${ctx ? '结合当日干支与当前命盘生成行动基调。' : '按当日干支生成通用行动提示；填写命盘后可查看个人参考。'}</p>
       </div>
       <div class="tw-card">
         <div style="font-size:1.05rem;font-weight:700;font-family:var(--serif);color:var(--c-text-hi);margin-bottom:8px">${esc(copy?.headline || (liuri ? dailyOneLiner(liuri) : '今日宜稳中求进，先完成最核心的一件小事。'))}</div>
@@ -241,6 +249,7 @@ export function renderDailyTool(root) {
 
 export function renderDateTool(root) {
   const ctx = getCtx();
+  const hasPersonalChart = Boolean(ctx?.b);
   const events = ['签约合作', '面试谈薪', '搬家入宅', '出行远游', '告白约会', '开业启动'];
   let activeEvent = events[0];
 
@@ -251,7 +260,7 @@ export function renderDateTool(root) {
       const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
       const gz = getDayGZ(dt);
       const lun = solarToLunar(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-      const lr = ctx?.b ? calcLiuRi(ctx.b, ctx.wx?.ys, dt) : null;
+      const lr = hasPersonalChart ? calcLiuRi(ctx.b, ctx.wx?.ys, dt) : null;
       const rawScore = lr?.score != null ? lr.score : (68 + ((gz.gan.charCodeAt(0) + gz.zhi.charCodeAt(0) + activeEvent.length * 7) % 25));
       list.push({
         dateStr: getTodayStr(dt),
@@ -263,30 +272,42 @@ export function renderDateTool(root) {
       });
     }
     const top = [...list].sort((a, b) => b.score - a.score).slice(0, 5);
+    const eventHints = {
+      '签约合作': '核对交付范围、付款节点与退出条款，重要约定留书面记录。',
+      '面试谈薪': '提前准备成果案例、薪酬区间与想问对方的问题。',
+      '搬家入宅': '先确认搬运、钥匙、水电与物业交接，预留时间处理突发。',
+      '出行远游': '核对证件、交通与天气，给行程留出机动时间。',
+      '告白约会': '选择彼此都舒服的场合，表达真实感受并尊重对方回应。',
+      '开业启动': '检查人员、库存、支付和应急预案，先小范围试运行。',
+    };
 
     root.innerHTML = `
       <div class="tw-shell">
         <div class="tw-head">
           <span class="tw-kicker">AUSPICIOUS DATES · 择日助手</span>
           <h2 class="tw-title">未来 14 天良辰优选</h2>
-          <p class="tw-sub">结合当日干支与个人命盘用神，为「${esc(activeEvent)}」筛出更顺手的时间窗口。</p>
+          <p class="tw-sub">${hasPersonalChart ? `结合个人流日与干支，为「${esc(activeEvent)}」筛选参考日期。` : `按传统干支提供「${esc(activeEvent)}」的日期参考；填写生辰后可加入个人因素。`}</p>
         </div>
         <div class="tw-card">
-          <div style="display:flex;flex-wrap:wrap;gap:8px">
-            ${events.map((ev) => `<button type="button" class="tw-btn${ev === activeEvent ? '' : ' tw-btn-ghost'}" data-ev="${esc(ev)}">${esc(ev)}</button>`).join('')}
+          <div class="tw-event-options" role="group" aria-label="选择要安排的事项">
+            ${events.map((ev) => `<button type="button" class="tw-btn${ev === activeEvent ? '' : ' tw-btn-ghost'}" data-ev="${esc(ev)}" aria-pressed="${ev === activeEvent ? 'true' : 'false'}">${esc(ev)}</button>`).join('')}
           </div>
         </div>
         <div class="tw-card">
-          <div style="font-weight:700;margin-bottom:8px">推荐日期（前 5 优选）</div>
-          ${top.map((item, i) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--c-border)">
-              <div>
-                <b>${i === 0 ? '★ ' : ''}${esc(item.label)} · ${esc(item.gz)}日</b>
-                <div style="font-size:.78rem;color:var(--c-text-3);margin-top:2px">农历${esc(item.lun)} · ${esc(item.note)}</div>
-              </div>
-              <span class="tw-pill">${item.score} 分</span>
-            </div>
-          `).join('')}
+          <div style="font-weight:700;margin-bottom:4px">${esc(activeEvent)} · 未来 14 天参考</div>
+          <p class="tw-tool-note">${hasPersonalChart ? '按个人流日与日期干支排序，分数仅作传统参考，不代表事项成功率。' : '当前为通用干支参考；填写生辰后可加入个人命盘因素。'} ${esc(eventHints[activeEvent] || '')}</p>
+          <ol class="tw-date-ranking" aria-label="按传统参考排序的日期">
+            ${top.map((item, i) => `
+              <li class="tw-date-ranking-item">
+                <span class="tw-date-rank" aria-hidden="true">${i + 1}</span>
+                <div class="tw-date-detail">
+                  <b>${esc(item.label)} · ${esc(item.gz)}日</b>
+                  <div class="tw-date-note">农历${esc(item.lun)} · ${esc(item.note)}</div>
+                </div>
+                <span class="tw-pill" aria-label="传统参考 ${item.score} 分">${item.score} 分</span>
+              </li>
+            `).join('')}
+          </ol>
         </div>
         <div id="twDateAI"></div>
       </div>
@@ -296,6 +317,7 @@ export function renderDateTool(root) {
       btn.addEventListener('click', () => {
         activeEvent = btn.dataset.ev;
         render();
+        focusToolControl(root, `[data-ev="${activeEvent}"]`);
       });
     });
 
@@ -312,7 +334,9 @@ export function renderDateTool(root) {
 
 export function renderFengshuiTool(root) {
   const ctx = getCtx();
-  const birthYear = ctx?.input?.by || 1995;
+  const inputYear = Number(ctx?.input?.by);
+  const maxBirthYear = new Date().getFullYear();
+  const birthYear = Number.isInteger(inputYear) && inputYear >= 1900 && inputYear <= maxBirthYear ? inputYear : '';
   const gen = ctx?.gen || 'male';
 
   const calcKua = (y, g) => {
@@ -326,8 +350,8 @@ export function renderFengshuiTool(root) {
       kua,
       group: isEast ? '东四命' : '西四命',
       name: names[kua] || '东四命',
-      good: isEast ? ['正东（生气）', '东南（延年）', '正南（天医）', '正北（伏位）'] : ['正西（生气）', '西北（天医）', '西南（延年）', '东北（伏位）'],
-      avoid: isEast ? ['西北', '正西'] : ['正东', '东南'],
+      good: isEast ? ['东', '东南', '南', '北'] : ['西', '西北', '西南', '东北'],
+      other: isEast ? ['西', '西北', '西南', '东北'] : ['东', '东南', '南', '北'],
     };
   };
 
@@ -336,19 +360,20 @@ export function renderFengshuiTool(root) {
   let facing = '南';
 
   const render = () => {
-    const res = calcKua(curYear, curGen);
+    const hasValidYear = Number.isInteger(curYear) && curYear >= 1900 && curYear <= maxBirthYear;
+    const res = hasValidYear ? calcKua(curYear, curGen) : null;
     root.innerHTML = `
       <div class="tw-shell">
         <div class="tw-head">
           <span class="tw-kicker">FENG SHUI · 八宅命卦与布局</span>
           <h2 class="tw-title">风水大师</h2>
-          <p class="tw-sub">根据出生年份与性别推演八宅命卦，定位书桌、床头与工位的吉凶方位参考。</p>
+          <p class="tw-sub">${hasValidYear ? '按所填出生年份与性别展示传统八宅方位参考。' : '填写出生年份后查看传统八宅方位参考；不需要提供其他个人资料。'}</p>
         </div>
         <div class="tw-card">
           <div class="tw-row">
             <div class="tw-field">
               <label for="twFsYear">出生年份</label>
-              <input id="twFsYear" class="tw-input" type="number" min="1930" max="2025" value="${curYear}">
+              <input id="twFsYear" class="tw-input" type="number" min="1900" max="${maxBirthYear}" value="${curYear}" inputmode="numeric" required placeholder="例如 1990">
             </div>
             <div class="tw-field">
               <label for="twFsGen">性别</label>
@@ -360,33 +385,58 @@ export function renderFengshuiTool(root) {
             <div class="tw-field">
               <label for="twFsFace">当前朝向</label>
               <select id="twFsFace" class="tw-select">
-                ${['南', '东', '东南', '北', '西', '西北', '西南', '东北'].map((d) => `<option value="${d}"${d === facing ? ' selected' : ''}>坐北/朝${d}</option>`).join('')}
+                ${['南', '东', '东南', '北', '西', '西北', '西南', '东北'].map((d) => `<option value="${d}"${d === facing ? ' selected' : ''}>朝${d}</option>`).join('')}
               </select>
             </div>
           </div>
-          <div class="tw-grid-2" style="margin-top:12px">
-            <div class="tw-stat"><small>八宅命卦</small><b>${esc(res.name)} · ${esc(res.group)}</b></div>
-            <div class="tw-stat"><small>当前关注朝向</small><b>朝${esc(facing)}</b></div>
+          ${res ? `<div class="tw-grid-2" style="margin-top:12px">
+            <div class="tw-stat"><small>八宅命卦（传统参考）</small><b>${esc(res.name)} · ${esc(res.group)}</b></div>
+            <div class="tw-stat"><small>当前关注朝向</small><b>朝${esc(facing)} · ${res.good.includes(facing) ? '在参考吉方内' : '可对照个人方位调整'}</b></div>
           </div>
-          <div style="margin-top:10px;font-size:.84rem;line-height:1.75;color:var(--c-text-2)">
-            <div><b style="color:#4f9d69">四吉方位（宜放书桌/办公/床头）：</b>${esc(res.good.join('、'))}</div>
-            <div><b style="color:#d4654a">宜保持整洁通风方位：</b>${esc(res.avoid.join('、'))}（忌堆放杂物与尖角直冲）</div>
-            <div style="margin-top:6px"><b>实用调理：</b>工位背后有实墙或靠背、桌面左侧保持略高且整洁、采光柔和不背光，是最容易落地的现代居家办公布局原则。</div>
-          </div>
+          <div class="tw-fengshui-reading">
+            <div><b>四吉方位：</b>${res.good.map((d) => `朝${d}`).join('、')}</div>
+            <div><b>其他方位：</b>${res.other.map((d) => `朝${d}`).join('、')}</div>
+            <p class="tw-tool-note">八宅结果按公历年份简化推演；立春前后出生者的年份口径请再核对。实际布置优先考虑采光、通风、安全与动线。</p>
+            <p class="tw-tool-note"><b>容易落实的调整：</b>工位背后有实墙或靠背，桌面保持整洁，避免屏幕背光。</p>
+          </div>` : `<p class="tw-tool-feedback" role="status">请输入有效出生年份后，即可查看命卦、四吉方位及朝向参考。</p>`}
         </div>
-        <div id="twFsAI"></div>
+        ${res ? '<div id="twFsAI"></div>' : ''}
       </div>
     `;
 
-    root.querySelector('#twFsYear')?.addEventListener('change', (e) => { curYear = Number(e.target.value) || 1995; render(); });
-    root.querySelector('#twFsGen')?.addEventListener('change', (e) => { curGen = e.target.value; render(); });
-    root.querySelector('#twFsFace')?.addEventListener('change', (e) => { facing = e.target.value; render(); });
+    root.querySelector('#twFsYear')?.addEventListener('change', (e) => {
+      const year = Number(e.target.value);
+      const minYear = 1900;
+      const maxYear = new Date().getFullYear();
+      if (!Number.isInteger(year) || year < minYear || year > maxYear) {
+        e.target.setCustomValidity(`请输入 ${minYear} 至 ${maxYear} 之间的年份`);
+        e.target.reportValidity();
+        e.target.value = String(curYear);
+        return;
+      }
+      e.target.setCustomValidity('');
+      curYear = year;
+      render();
+      focusToolControl(root, '#twFsYear');
+    });
+    root.querySelector('#twFsYear')?.addEventListener('input', (e) => e.target.setCustomValidity(''));
+    root.querySelector('#twFsGen')?.addEventListener('change', (e) => {
+      curGen = e.target.value;
+      render();
+      focusToolControl(root, '#twFsGen');
+    });
+    root.querySelector('#twFsFace')?.addEventListener('change', (e) => {
+      facing = e.target.value;
+      render();
+      focusToolControl(root, '#twFsFace');
+    });
 
-    attachToolAI({
-      root: root.querySelector('#twFsAI'),
+    const aiBox = root.querySelector('#twFsAI');
+    if (aiBox && res) attachToolAI({
+      root: aiBox,
       type: 'fengshui',
       typeLabel: '风水大师',
-      getSource: () => `出生年${curYear}（${curGen === 'male' ? '男' : '女'}），八宅命卦：${res.name}（${res.group}），四吉方位：${res.good.join('、')}，当前环境朝向：朝${facing}。`,
+      getSource: () => `出生年${curYear}（${curGen === 'male' ? '男' : '女'}），八宅命卦：${res.name}（${res.group}），四吉方位：${res.good.map((d) => `朝${d}`).join('、')}，当前环境朝向：朝${facing}。`,
     });
   };
 
@@ -402,7 +452,7 @@ export function renderCareerTool(root) {
       <div class="tw-head">
         <span class="tw-kicker">CAREER COMPASS · 事业大师</span>
         <h2 class="tw-title">事业与职场风控评估</h2>
-        <p class="tw-sub">整合转行/副业准备度与职场现金流风控，结合你的命盘事业趋势生成落地建议。</p>
+        <p class="tw-sub">选择当前议题，结合储蓄缓冲与可展示成果，生成下一步行动。分数是参考，不是职业预测。</p>
       </div>
       <div class="tw-card">
         <div class="tw-row">
@@ -452,15 +502,23 @@ export function renderCareerTool(root) {
     const skillScore = skill === 'high' ? 32 : skill === 'mid' ? 20 : 10;
     const total = Math.min(98, Math.round(baseScore * 0.4 + cashScore + skillScore));
     const verdict = total >= 76 ? '准备度较高 · 可积极推进' : total >= 60 ? '稳中试水 · 边验证边动' : '先筑安全垫 · 暂不宜裸辞冒险';
-    const steps = total >= 76
-      ? ['整理 3 个可量化的代表项目成果，两周内约 3～5 场外部交流校准市场身价。', '同步列出底线条件（薪资、成长空间、团队文化），避免被单一焦虑推着选。']
-      : ['把现金流缓冲优先拉升到 6 个月以上，同时每周固定投入 4 小时沉淀可展示的作品集。', '先用低成本方式（兼职试单、行业访谈或内部跨组项目）拿到第一份外部正反馈。'];
+    const plans = {
+      jump: ['列出目标岗位的 3 项硬要求，整理可量化项目成果；先做 2 次行业访谈再决定投递节奏。', '设定薪资、成长空间和团队文化的底线；未拿到书面 offer 前，不急于裸辞。'],
+      side: ['先用每周 4 小时做一个可交付的小样，向 3 位潜在客户验证是否真实愿意付费。', '设定试运行预算和 4 周止损点；收入稳定前保留主业与生活保障。'],
+      promo: ['整理近半年的成果、影响范围和可量化数据，预约一次正式的晋升／薪酬沟通。', '带着目标区间、替代方案和下一步时间点沟通，谈完用邮件确认共识。'],
+      risk: ['更新简历与作品集，备份个人可带走的材料，并盘点至少 3 个月的必要支出。', '了解公司政策与当地劳动规则；把事实、时间线和沟通记录留存，必要时咨询专业人士。'],
+    };
+    const selectedPlan = plans[goal] || plans.jump;
+    const steps = total >= 76 ? selectedPlan : [
+      '先补足现金流缓冲或代表成果中的短板，每周安排一个可完成的小动作。',
+      selectedPlan[0],
+    ];
 
     root.querySelector('#twCarOut').innerHTML = `
       <div class="tw-card">
         <div class="tw-grid-2" style="margin-bottom:10px">
-          <div class="tw-stat"><small>综合准备度</small><b>${total} / 100</b></div>
-          <div class="tw-stat"><small>节奏定调</small><b>${esc(verdict)}</b></div>
+          <div class="tw-stat"><small>${esc(goalLabels[goal])} · 准备参考</small><b>${total} / 100</b></div>
+          <div class="tw-stat"><small>当前节奏</small><b>${esc(verdict)}</b></div>
         </div>
         <div style="font-size:.84rem;line-height:1.75;color:var(--c-text-2)">
           ${steps.map((s, i) => `<div><b>第 ${i + 1} 步：</b>${esc(s)}</div>`).join('')}
@@ -495,10 +553,10 @@ export function renderRelationTool(root) {
       <div class="tw-card">
         <div class="tw-row">
           <div class="tw-field"><label for="twRelName">对方称呼（可选）</label><input id="twRelName" class="tw-input" placeholder="例如：伴侣 / 合伙人" maxlength="16"></div>
-          <div class="tw-field"><label for="twRelDate">对方出生日期</label><input id="twRelDate" class="tw-input" type="date" value="1992-08-18"></div>
+          <div class="tw-field"><label for="twRelDate">对方出生日期</label><input id="twRelDate" class="tw-input" type="date" min="1900-01-01" max="${getTodayStr()}" required></div>
           <div class="tw-field"><label for="twRelHour">对方时辰</label><select id="twRelHour" class="tw-select"><option value="">时辰不详（三柱比对）</option>${'子丑寅卯辰巳午未申酉戌亥'.split('').map((z, i) => `<option value="${i}">${z}时</option>`).join('')}</select></div>
         </div>
-        <div style="margin-top:10px"><button type="button" class="tw-btn" id="twRelGo">开始真实合盘</button></div>
+        <div style="margin-top:10px"><button type="button" class="tw-btn" id="twRelGo">开始合盘</button><p class="tw-tool-feedback" id="twRelFeedback" role="status" aria-live="polite"></p></div>
       </div>
       <div id="twRelOut"></div>
       <div id="twRelAI"></div>
@@ -509,8 +567,17 @@ export function renderRelationTool(root) {
   if (!ctx) return;
   const run = () => {
     const name = root.querySelector('#twRelName')?.value.trim() || '对方';
-    const bd = root.querySelector('#twRelDate')?.value;
-    if (!bd) return;
+    const dateInput = root.querySelector('#twRelDate');
+    const bd = dateInput?.value;
+    const feedback = root.querySelector('#twRelFeedback');
+    if (!bd || !dateInput?.checkValidity()) {
+      if (feedback) feedback.textContent = '请填写有效的出生日期；时辰未知也可以继续。';
+      root.querySelector('#twRelOut').innerHTML = '';
+      root.querySelector('#twRelAI').innerHTML = '';
+      dateInput?.focus();
+      return;
+    }
+    if (feedback) feedback.textContent = '';
     const [y, m, d] = bd.split('-').map(Number);
     const hourVal = root.querySelector('#twRelHour')?.value;
     const partner = buildPartnerChart({ y, m, d, hourZhi: hourVal === '' ? null : Number(hourVal) });
@@ -553,7 +620,7 @@ export function renderRelationTool(root) {
 export function renderZodiacTool(root) {
   const ctx = getCtx();
   let mine = ctx?.b?.sx && SX_NAMES.includes(ctx.b.sx) ? ctx.b.sx : '龙';
-  let other = '猴';
+  let other = SX_NAMES[(SX_NAMES.indexOf(mine) + 1) % SX_NAMES.length];
 
   const render = () => {
     const liuhe = SX_LIUHE[mine] === other;
@@ -561,7 +628,7 @@ export function renderZodiacTool(root) {
     const sanhe = SX_SANHE.some((g) => g.includes(mine) && g.includes(other) && mine !== other);
     const same = mine === other;
     const tag = liuhe ? '六合上吉' : sanhe ? '三合默契' : chong ? '六冲张力' : same ? '同频共振' : '平和互补';
-    const score = liuhe ? 92 : sanhe ? 88 : chong ? 64 : same ? 80 : 76;
+    const relationBasis = liuhe ? '六合' : sanhe ? '三合' : chong ? '六冲' : same ? '同生肖' : '无上述主要合冲';
     const desc = liuhe
       ? `${mine}与${other}互为六合，容易形成天然信任与互补，沟通成本低。`
       : sanhe
@@ -583,8 +650,8 @@ export function renderZodiacTool(root) {
             <div class="tw-field"><label for="twZodB">对方生肖</label><select id="twZodB" class="tw-select">${SX_NAMES.map((s) => `<option value="${s}"${s === other ? ' selected' : ''}>属${s}</option>`).join('')}</select></div>
           </div>
           <div class="tw-grid-2" style="margin-top:12px">
-            <div class="tw-stat"><small>合冲关系</small><b>${esc(tag)}</b></div>
-            <div class="tw-stat"><small>参考契合分</small><b>${score} 分</b></div>
+            <div class="tw-stat"><small>传统关系</small><b>${esc(tag)}</b></div>
+            <div class="tw-stat"><small>判断依据</small><b>${esc(relationBasis)}</b></div>
           </div>
           <p style="margin:10px 0 0;font-size:.85rem;line-height:1.75;color:var(--c-text-2)">${esc(desc)}</p>
         </div>
@@ -592,14 +659,22 @@ export function renderZodiacTool(root) {
       </div>
     `;
 
-    root.querySelector('#twZodA')?.addEventListener('change', (e) => { mine = e.target.value; render(); });
-    root.querySelector('#twZodB')?.addEventListener('change', (e) => { other = e.target.value; render(); });
+    root.querySelector('#twZodA')?.addEventListener('change', (e) => {
+      mine = e.target.value;
+      render();
+      focusToolControl(root, '#twZodA');
+    });
+    root.querySelector('#twZodB')?.addEventListener('change', (e) => {
+      other = e.target.value;
+      render();
+      focusToolControl(root, '#twZodB');
+    });
 
     attachToolAI({
       root: root.querySelector('#twZodAI'),
       type: 'zodiac',
       typeLabel: '生肖助手',
-      getSource: () => `属${mine} × 属${other}：${tag}（${score}分）。${desc}`,
+      getSource: () => `属${mine} × 属${other}：${tag}（${relationBasis}）。${desc}`,
     });
   };
 
@@ -612,12 +687,14 @@ export function renderAnswerBookTool(root) {
 
   const reveal = () => {
     currentQ = root.querySelector('#twAnsQ')?.value.trim() || '心中的问题';
-    currentAnswer = ANSWER_BOOK_LINES[Math.floor(Math.random() * ANSWER_BOOK_LINES.length)];
+    const choices = ANSWER_BOOK_LINES.filter((line) => line !== currentAnswer);
+    currentAnswer = choices[Math.floor(Math.random() * choices.length)];
     const out = root.querySelector('#twAnsOut');
     if (out) {
       out.innerHTML = `
         <div class="tw-card" style="text-align:center;padding:26px 18px">
           <div style="font-size:.76rem;letter-spacing:.22em;color:var(--c-accent);margin-bottom:10px">THE BOOK OF ANSWERS</div>
+          <p class="tw-tool-note">你问：${esc(currentQ)} · 以下内容用于启发思考，不替你做决定。</p>
           <div style="font-family:var(--serif);font-size:1.25rem;line-height:1.65;color:var(--c-text-hi);font-weight:700">「${esc(currentAnswer)}」</div>
         </div>
       `;
@@ -648,7 +725,7 @@ export function renderAnswerBookTool(root) {
         </div>
         <button type="button" class="tw-btn" id="twAnsBtn">翻开答案之书</button>
       </div>
-      <div id="twAnsOut"></div>
+      <div id="twAnsOut" aria-live="polite"></div>
       <div id="twAnsAI"></div>
     </div>
   `;
@@ -658,10 +735,14 @@ export function renderAnswerBookTool(root) {
 
 export function renderOracleTool(root) {
   let templeKey = 'guanyin';
+  let previousLot = null;
 
   const drawLot = () => {
     const t = ORACLE_TEMPLES[templeKey] || ORACLE_TEMPLES.guanyin;
-    const lot = t.lots[Math.floor(Math.random() * t.lots.length)];
+    const availableLots = t.lots.filter((item) => item !== previousLot);
+    const lot = availableLots[Math.floor(Math.random() * availableLots.length)];
+    previousLot = lot;
+    const question = root.querySelector('#twOraQuestion')?.value.trim() || '未填写具体问题';
     const out = root.querySelector('#twOraOut');
     if (out) {
       out.innerHTML = `
@@ -672,6 +753,7 @@ export function renderOracleTool(root) {
           </div>
           <div style="font-family:var(--serif);font-size:1.04rem;line-height:1.85;color:var(--c-text-hi);padding:10px 12px;border-radius:10px;background:var(--c-surface-3);margin-bottom:10px">${esc(lot.poem)}</div>
           <div style="font-size:.84rem;line-height:1.75;color:var(--c-text-2)"><b>签意解说：</b>${esc(lot.meaning)}</div>
+          <p class="tw-tool-note">提问：${esc(question)} · 签文用于文化体验与自我反思。</p>
         </div>
       `;
     }
@@ -682,7 +764,7 @@ export function renderOracleTool(root) {
         root: aiBox,
         type: 'oracle',
         typeLabel: '摇签问卜',
-        getSource: () => `${t.name} ${lot.num}（${lot.level}），签诗：${lot.poem} 签意：${lot.meaning}`,
+        getSource: () => `提问：${question}。${t.name} ${lot.num}（${lot.level}），签诗：${lot.poem} 签意：${lot.meaning}`,
       });
     }
   };
@@ -695,6 +777,10 @@ export function renderOracleTool(root) {
         <p class="tw-sub">选择签筒并静心摇签，签文仅用于文化体验与理清思路。</p>
       </div>
       <div class="tw-card">
+        <div class="tw-field">
+          <label for="twOraQuestion">想理清的事情（可选）</label>
+          <input id="twOraQuestion" class="tw-input" type="text" maxlength="80" placeholder="例如：我现在最该关注什么？">
+        </div>
         <div class="tw-row">
           <div class="tw-field">
             <label for="twOraTemple">选择签筒</label>
@@ -709,12 +795,12 @@ export function renderOracleTool(root) {
           </div>
         </div>
       </div>
-      <div id="twOraOut"></div>
+      <div id="twOraOut" aria-live="polite"></div>
       <div id="twOraAI"></div>
     </div>
   `;
 
-  root.querySelector('#twOraTemple')?.addEventListener('change', (e) => { templeKey = e.target.value; });
+  root.querySelector('#twOraTemple')?.addEventListener('change', (e) => { templeKey = e.target.value; previousLot = null; drawLot(); });
   root.querySelector('#twOraDraw')?.addEventListener('click', drawLot);
   drawLot();
 }
@@ -728,41 +814,64 @@ export function renderNameTool(root) {
       <div class="tw-head">
         <span class="tw-kicker">NAMING STUDIO · 起名助手</span>
         <h2 class="tw-title">五行意境起名灵感</h2>
-        <p class="tw-sub">输入姓氏与偏好的五行意境，生成音律和谐的名字组合灵感。</p>
+        <p class="tw-sub">按姓氏与五行偏好生成选字灵感；请再自行核对读音、寓意和重名情况。</p>
       </div>
       <div class="tw-card">
         <div class="tw-row">
-          <div class="tw-field"><label for="twNameSur">姓氏</label><input id="twNameSur" class="tw-input" value="林" maxlength="2" placeholder="输入姓氏"></div>
+          <div class="tw-field"><label for="twNameSur">姓氏</label><input id="twNameSur" class="tw-input" value="林" maxlength="2" autocomplete="off" placeholder="输入姓氏"></div>
           <div class="tw-field"><label for="twNameWx">首选五行</label><select id="twNameWx" class="tw-select">${Object.keys(NAME_CHARS).map((w) => `<option value="${w}"${w === defaultWx ? ' selected' : ''}>补${w}</option>`).join('')}</select></div>
           <div class="tw-field" style="justify-content:flex-end"><button type="button" class="tw-btn" id="twNameGen">生成名字灵感</button></div>
         </div>
       </div>
-      <div id="twNameOut"></div>
+      <p class="tw-tool-feedback" id="twNameFeedback" role="status" aria-live="polite"></p>
+      <div id="twNameOut" aria-live="polite"></div>
       <div id="twNameAI"></div>
     </div>
   `;
 
   const generate = () => {
-    const sur = root.querySelector('#twNameSur')?.value.trim() || '林';
+    const surnameInput = root.querySelector('#twNameSur');
+    const sur = surnameInput?.value.trim() || '';
+    const feedback = root.querySelector('#twNameFeedback');
+    if (!/^[\p{Script=Han}]{1,2}$/u.test(sur)) {
+      if (feedback) feedback.textContent = '请输入 1～2 个汉字的姓氏后再生成。';
+      root.querySelector('#twNameOut').innerHTML = '';
+      root.querySelector('#twNameAI').innerHTML = '';
+      surnameInput?.focus();
+      return;
+    }
+    if (feedback) feedback.textContent = '';
     const wx = root.querySelector('#twNameWx')?.value || '水';
     const poolA = NAME_CHARS[wx] || NAME_CHARS.水;
     const secondWx = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' }[wx] || '木';
     const poolB = NAME_CHARS[secondWx];
-    const picks = [];
-    for (let i = 0; i < 6; i++) {
-      const a = poolA[(i * 2 + Math.floor(Math.random() * 3)) % poolA.length];
-      const b = poolB[(i * 3 + Math.floor(Math.random() * 3)) % poolB.length];
-      picks.push(`${sur}${a}${b}`);
+    const combinations = [];
+    for (const a of poolA) for (const b of poolB) combinations.push(`${sur}${a}${b}`);
+    for (let i = combinations.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [combinations[i], combinations[j]] = [combinations[j], combinations[i]];
     }
+    const picks = combinations.slice(0, 6);
     const out = root.querySelector('#twNameOut');
     out.innerHTML = `
       <div class="tw-card">
         <div style="font-weight:700;margin-bottom:8px">名字灵感（${wx}生${secondWx}）</div>
         <div class="tw-grid-3">
-          ${picks.map((n) => `<div class="tw-stat"><b style="font-family:var(--serif);font-size:1.1rem">${esc(n)}</b><small>${wx} · ${secondWx}</small></div>`).join('')}
+          ${picks.map((n) => `<div class="tw-stat"><b style="font-family:var(--serif);font-size:1.1rem">${esc(n)}</b><small>${wx} · ${secondWx}</small><button type="button" class="tw-btn tw-btn-ghost tw-name-copy" data-copy-name="${esc(n)}" style="min-height:32px;margin-top:8px;padding:5px 9px;font-size:11px">复制名字</button></div>`).join('')}
         </div>
       </div>
     `;
+    root.querySelectorAll('[data-copy-name]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const value = button.dataset.copyName || '';
+        try {
+          await navigator.clipboard.writeText(value);
+          if (feedback) feedback.textContent = `已复制「${value}」。`;
+        } catch {
+          if (feedback) feedback.textContent = '复制不可用，请手动选中名字。';
+        }
+      });
+    });
     const aiBox = root.querySelector('#twNameAI');
     aiBox.innerHTML = '';
     attachToolAI({
@@ -779,19 +888,22 @@ export function renderNameTool(root) {
 
 export function renderLotteryTool(root) {
   let game = 'ssq';
+  let count = 3;
+  let currentRows = [];
 
   const draw = () => {
-    const rows = drawLotteryRows(game, 3);
+    const rows = drawLotteryRows(game, count);
+    currentRows = rows;
     const out = root.querySelector('#twLotOut');
     if (out) {
       out.innerHTML = `
         <div class="tw-card">
-          <div style="font-weight:700;margin-bottom:10px">${game === 'ssq' ? '双色球' : '大乐透'} 随机参考（3 组）</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><b>${game === 'ssq' ? '双色球' : '大乐透'}随机号码</b><span class="tw-pill">${rows.length} 组</span></div>
           ${rows.map((r, idx) => `
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--c-border)">
               <span style="font-size:.76rem;color:var(--c-text-3);width:24px">#${idx + 1}</span>
-              ${(r.front || r.reds || []).map((n) => `<span style="width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#d4654a;color:#fff;font-size:.78rem;font-weight:700">${String(n).padStart(2, '0')}</span>`).join('')}
-              ${(r.back || r.blues || []).map((n) => `<span style="width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#3d6cb9;color:#fff;font-size:.78rem;font-weight:700">${String(n).padStart(2, '0')}</span>`).join('')}
+              ${(r.front || r.reds || r.red || []).map((n) => `<span aria-label="红球 ${String(n).padStart(2, '0')}" style="width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:#b0443a;color:#fff;font-size:.78rem;font-weight:700">${String(n).padStart(2, '0')}</span>`).join('')}
+              ${(r.back || r.blues || r.blue || []).map((n) => `<span aria-label="${game === 'ssq' ? '蓝球' : '后区号码'} ${String(n).padStart(2, '0')}" style="width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:#315d8c;color:#fff;font-size:.78rem;font-weight:700">${String(n).padStart(2, '0')}</span>`).join('')}
             </div>
           `).join('')}
           <p style="margin:10px 0 0;font-size:.76rem;color:var(--c-text-3)">提示：号码完全由本地随机生成，仅供娱乐体验，请理性控制娱乐预算。</p>
@@ -816,17 +928,49 @@ export function renderLotteryTool(root) {
               <option value="dlt">大乐透（5 前 + 2 后）</option>
             </select>
           </div>
+          <div class="tw-field">
+            <label for="twLotCount">生成组数</label>
+            <select id="twLotCount" class="tw-select"><option value="1">1 组</option><option value="3" selected>3 组</option><option value="5">5 组</option></select>
+          </div>
           <div class="tw-field" style="justify-content:flex-end">
-            <button type="button" class="tw-btn" id="twLotBtn">换一批号码</button>
+            <button type="button" class="tw-btn" id="twLotBtn">重新选号</button>
+          </div>
+          <div class="tw-field" style="justify-content:flex-end">
+            <button type="button" class="tw-btn tw-btn-ghost" id="twLotCopy">复制号码</button>
           </div>
         </div>
+        <p class="tw-tool-note">号码本地随机生成，不提高中奖概率；请理性娱乐。</p>
+        <p class="tw-tool-feedback" id="twLotFeedback" role="status" aria-live="polite"></p>
       </div>
-      <div id="twLotOut"></div>
+      <div id="twLotOut" aria-live="polite"></div>
     </div>
   `;
 
   root.querySelector('#twLotGame')?.addEventListener('change', (e) => { game = e.target.value; draw(); });
+  root.querySelector('#twLotCount')?.addEventListener('change', (e) => { count = Number(e.target.value) || 3; draw(); });
   root.querySelector('#twLotBtn')?.addEventListener('click', draw);
+  root.querySelector('#twLotCopy')?.addEventListener('click', async () => {
+    const gameName = game === 'ssq' ? '双色球' : '超级大乐透';
+    const text = `${gameName} ${currentRows.length} 注\n` + currentRows.map((row, index) => {
+      const front = row.front || row.reds || row.red || [];
+      const back = row.back || row.blues || row.blue || [];
+      return `第 ${index + 1} 组：${game === 'ssq' ? '红球' : '前区'} ${front.map((n) => String(n).padStart(2, '0')).join(' ')} ｜ ${game === 'ssq' ? '蓝球' : '后区'} ${back.map((n) => String(n).padStart(2, '0')).join(' ')}`;
+    }).join('\n');
+    const feedback = root.querySelector('#twLotFeedback');
+    try {
+      await navigator.clipboard.writeText(text);
+      if (feedback) feedback.textContent = '号码已复制。';
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      const copied = document.execCommand('copy');
+      area.remove();
+      if (feedback) feedback.textContent = copied ? '号码已复制。' : '复制失败，请手动选择号码。';
+    }
+  });
   draw();
 }
 
@@ -840,29 +984,49 @@ export function renderStyleTool(root) {
     金: { colors: ['月光白', '银灰', '香槟金'], style: '干净利落、金属细饰、清爽极简线条' },
     水: { colors: ['海盐蓝', '墨蓝', '曜石黑'], style: '流动垂坠感、层次叠穿与冷调优雅' },
   };
+  const occasions = {
+    daily: { label: '日常通勤', advice: '优先选择舒适、易打理的基础款，带一件方便增减的外搭。' },
+    meeting: { label: '会议 / 面试', advice: '保持版型利落，主色控制在两种以内；配饰简洁，方便自在表达。' },
+    outdoor: { label: '户外出行', advice: '以天气和活动强度为先，选择防滑鞋与可叠穿衣物。' },
+    date: { label: '约会 / 聚会', advice: '选择自己熟悉、穿着自在的单品，用一处颜色或配饰突出个人风格。' },
+  };
   const info = colorMap[ys] || colorMap.水;
-  root.innerHTML = `
-    <div class="tw-shell">
-      <div class="tw-head">
-        <span class="tw-kicker">DAILY STYLE · 五行穿搭参考</span>
-        <h2 class="tw-title">今日穿搭与幸运色</h2>
-        <p class="tw-sub">结合喜用五行「${esc(ys)}」提供今日配色与质感搭配灵感。</p>
-      </div>
-      <div class="tw-card">
-        <div class="tw-grid-3" style="margin-bottom:10px">
-          ${info.colors.map((c) => `<div class="tw-stat"><small>推荐色</small><b>${esc(c)}</b></div>`).join('')}
+  let occasion = 'daily';
+  const render = () => {
+    const current = occasions[occasion] || occasions.daily;
+    root.innerHTML = `
+      <div class="tw-shell">
+        <div class="tw-head">
+          <span class="tw-kicker">今日穿搭 · 灵感参考</span>
+          <h2 class="tw-title">配色与搭配建议</h2>
+          <p class="tw-sub">${ctx ? `根据当前喜用五行「${esc(ys)}」给出配色灵感。` : '通用配色灵感；填写命盘后可加入个人五行参考。'} 穿搭请优先考虑天气、舒适和场合。</p>
         </div>
-        <p style="font-size:.85rem;line-height:1.75;color:var(--c-text-2);margin:0"><b>质感建议：</b>${esc(info.style)}。</p>
+        <div class="tw-card">
+          <div class="tw-field">
+            <label for="twStyleOccasion">今天的场合</label>
+            <select id="twStyleOccasion" class="tw-select">${Object.entries(occasions).map(([key, value]) => `<option value="${key}"${key === occasion ? ' selected' : ''}>${value.label}</option>`).join('')}</select>
+          </div>
+          <div class="tw-grid-3" style="margin-bottom:10px">
+            ${info.colors.map((c) => `<div class="tw-stat"><small>配色灵感</small><b>${esc(c)}</b></div>`).join('')}
+          </div>
+          <p style="font-size:.85rem;line-height:1.75;color:var(--c-text-2);margin:0"><b>风格方向：</b>${esc(info.style)}。</p>
+          <p class="tw-tool-note"><b>${esc(current.label)}：</b>${esc(current.advice)}</p>
+        </div>
+        <div id="twStyleAI"></div>
       </div>
-      <div id="twStyleAI"></div>
-    </div>
-  `;
-  attachToolAI({
-    root: root.querySelector('#twStyleAI'),
-    type: 'style',
-    typeLabel: '穿搭参考',
-    getSource: () => `喜用五行：${ys}，推荐色：${info.colors.join('、')}，风格建议：${info.style}。`,
-  });
+    `;
+    root.querySelector('#twStyleOccasion')?.addEventListener('change', (event) => {
+      occasion = event.target.value;
+      render();
+    });
+    attachToolAI({
+      root: root.querySelector('#twStyleAI'),
+      type: 'style',
+      typeLabel: '穿搭参考',
+      getSource: () => `喜用五行：${ys}，场合：${current.label}，推荐色：${info.colors.join('、')}，风格建议：${info.style}；${current.advice}`,
+    });
+  };
+  render();
 }
 
 // Keep ZODIAC_LIST referenced cleanly for compatibility

@@ -36,10 +36,10 @@ export const TOOL_DEFINITIONS = [
     group: 'western',
     groupName: '西方大师',
     name: '塔罗大师',
-    badge: '卡罗测算',
+    badge: '塔罗牌阵',
     color: '#6b4c82',
     bgColor: 'rgba(107, 76, 130, 0.15)',
-    pills: ['22张大阿卡纳', '5大实战牌阵', '3D翻牌'],
+    pills: ['22张大阿卡纳', '5种常用牌阵', '正逆位牌意'],
     desc: '聚焦具体困惑 · 每日指引、圣三角、感情关系与二选一决策'
   },
   {
@@ -50,8 +50,8 @@ export const TOOL_DEFINITIONS = [
     badge: 'MBTI测评',
     color: '#2a9d8f',
     bgColor: 'rgba(42, 157, 143, 0.15)',
-    pills: ['16型人格', '八维认知', '成熟度评定', '历史记录'],
-    desc: '20题情境心理学测评 · 八维认知功能序列与历史测试轨迹'
+    pills: ['20题情境测评', '四维偏好', '成长建议', '重新测评'],
+    desc: '20题情境测评 · 四维偏好、结果解读与历史记录'
   },
 
   // 💼 财富与事业 (money)
@@ -87,8 +87,8 @@ export const TOOL_DEFINITIONS = [
     badge: '环境布局',
     color: '#5c8d62',
     bgColor: 'rgba(92, 141, 98, 0.15)',
-    pills: ['自动罗盘定位', '八宅命卦', '九宫飞星'],
-    desc: '结合设备指南针与八宅飞星，测算家居办公吉凶方位与调理'
+    pills: ['出生年份', '八宅命卦', '方位参考'],
+    desc: '按出生年份与性别查看传统八宅方位参考，并给出实用布局建议'
   },
   {
     id: 'daily',
@@ -122,7 +122,7 @@ export const TOOL_DEFINITIONS = [
     badge: '传统文化',
     color: '#3f6f5f',
     bgColor: 'rgba(63, 111, 95, 0.15)',
-    pills: ['12生肖环', '六合六冲', '相害三合'],
+    pills: ['十二生肖对照', '六合与三合', '六冲关系'],
     desc: '生肖合冲连线分析与相处沟通提醒，厘清边界与分工'
   },
 
@@ -157,8 +157,8 @@ export const TOOL_DEFINITIONS = [
     badge: '起名灵感',
     color: '#5c8d62',
     bgColor: 'rgba(92, 141, 98, 0.15)',
-    pills: ['姓氏用字', '音律五行', '意境风格'],
-    desc: '输入姓氏与偏好风格，智能生成用字方向与名字灵感'
+    pills: ['姓氏输入', '五行选字', '六组候选'],
+    desc: '按姓氏与五行偏好生成名字灵感，可继续复制或请 AI 辅助润色'
   },
   {
     id: 'lottery',
@@ -179,7 +179,7 @@ export function renderToolsHubHtml() {
   `).join('');
 
   const cardsHtml = TOOL_DEFINITIONS.map((t, idx) => {
-    return `<div class="tool-card-portrait tool-card-ring tool-card-v4" data-tool="${t.id}" data-category="${t.group}" style="--card-idx:${idx};--tool-color:${t.color}" role="button" tabindex="0" onclick="openToolPage('${t.id}')">
+    return `<button type="button" class="tool-card-portrait tool-card-ring tool-card-v4" data-tool="${t.id}" data-category="${t.group}" style="--card-idx:${idx};--tool-color:${t.color}" aria-label="${t.name}，${t.desc}，打开工具">
       <div class="tc-p-header">
         <span class="tc-p-badge" style="color:${t.color};background:${t.bgColor};border-color:${t.color}44">${t.badge}</span>
       </div>
@@ -197,10 +197,17 @@ export function renderToolsHubHtml() {
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </div>
       </div>
-    </div>`;
+    </button>`;
   }).join('');
 
-  return `<div class="glass card-1 tool-hub view-mode-ring" data-card="toolHub" id="toolHubRoot">
+  return `<div class="glass card-1 tool-hub view-mode-grid" data-card="toolHub" id="toolHubRoot">
+    <div class="tool-hub-visible-head">
+      <div>
+        <span class="tool-hub-kicker">TOOLKIT</span>
+        <h2 class="tool-hub-title">命理与生活工具</h2>
+        <p>13 项工具 · 可按分类浏览，也可切换网格</p>
+      </div>
+    </div>
     <!-- 3D 环形轮播舞台 (All cards in continuous 3D carousel) -->
     <div class="tool-row-stage tool-ring-stage" id="toolRingStage">
       <div class="tool-row-track tool-ring-carousel" id="toolRingCarousel">
@@ -214,7 +221,7 @@ export function renderToolsHubHtml() {
     <div class="tool-ring-bottom-bar">
       <div class="tool-ring-dots" id="toolRingDots"></div>
       <div class="tool-ring-hint">
-        <span>拖动转盘浏览；点击卡片打开工具</span>
+        <span>拖动、滚动或点两侧按钮浏览；点击卡片打开工具</span>
       </div>
     </div>
 
@@ -223,14 +230,9 @@ export function renderToolsHubHtml() {
       <div class="tool-category-filter" role="toolbar" aria-label="按分类筛选工具">
         ${categoryFiltersHtml}
       </div>
-      <div class="tool-hub-controls">
-        <button type="button" class="tool-ctrl-btn active" id="toolRingPlayBtn" onclick="window._tools3DRing && window._tools3DRing.toggleAutoPlay()" title="暂停自动轮播" aria-label="暂停自动轮播" aria-pressed="true">⟳ 自动轮播</button>
-        <button type="button" class="tool-view-toggle-btn" id="toolViewTogglePill"
-          onclick="window._tools3DRing && window._tools3DRing.toggleViewMode()"
-          aria-pressed="false" title="切换为网格视图">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span id="toolViewToggleText">切换为网格</span>
-        </button>
+        <div class="tool-hub-controls" role="group" aria-label="工具浏览方式">
+        <button type="button" class="tool-view-option is-active" id="toolViewGridBtn" onclick="window._tools3DRing && window._tools3DRing.setViewMode('grid')" aria-pressed="true">网格</button>
+        <button type="button" class="tool-view-option" id="toolViewRingBtn" onclick="window._tools3DRing && window._tools3DRing.setViewMode('ring')" aria-pressed="false">3D 转盘</button>
       </div>
     </div>
   </div>`;

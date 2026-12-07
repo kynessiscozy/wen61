@@ -29,13 +29,8 @@ class Tools3DRingCarousel {
     this.targetAngle = 0;
 
     // 自轮播控制
-    /* 窄屏默认暂停：手机上自动轮播会让中心卡长期停在偏转角，
-       正文与按钮被裁；用户想要动效再手动开启。
-       用 matchMedia 而不是 innerWidth：node 测试环境没有布局，
-       保持「默认开启」的旧行为，避免读屏状态断言错位。 */
-    this.autoPlay = typeof window === 'undefined' || typeof window.matchMedia !== 'function'
-      ? true
-      : !window.matchMedia('(max-width: 559px)').matches;
+    // 默认不自动运动：用户主动选择转盘后可手动浏览，减少意外动效。
+    this.autoPlay = false;
     this.autoSpeed = 0.08; // 自动轮播速度 (度/帧)
     this.isHovered = false;
 
@@ -54,7 +49,7 @@ class Tools3DRingCarousel {
     this._downCard = null;
 
     // 视图模式: 'ring' (3D 环形) | 'grid' (2D 网格)
-    this.viewMode = 'ring';
+    this.viewMode = 'grid';
     this.activeCategory = 'all';
 
     this.rafId = 0;
@@ -255,6 +250,7 @@ class Tools3DRingCarousel {
     // 2. 滚轮驱动 3D 转盘旋转 (在整个工具面板内滚动滚轮均生效)
     this.container.addEventListener('wheel', (e) => {
       if (this.viewMode !== 'ring' || this.visibleIndices.length <= 1) return;
+      if (!e.target?.closest?.('.tool-ring-stage')) return;
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       this.targetAngle -= delta * 0.16;
@@ -285,17 +281,7 @@ class Tools3DRingCarousel {
       }
     });
 
-    this.cards.forEach((card) => {
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const toolId = card.dataset.tool;
-          if (toolId && typeof window.openToolPage === 'function') {
-            window.openToolPage(toolId);
-          }
-        }
-      });
-    });
+    // 工具卡片使用原生 button，由浏览器提供 Enter / Space 键盘激活。
 
     // 窗口尺寸自适应
     window.addEventListener('resize', () => {
@@ -374,23 +360,17 @@ class Tools3DRingCarousel {
     this.container.classList.toggle('view-mode-ring', mode === 'ring');
     this.placeToolbarForView(mode);
 
-    const toggle = this.container.querySelector('#toolViewTogglePill');
-    const toggleText = this.container.querySelector('#toolViewToggleText');
-    if (toggle) {
-      const isGrid = mode === 'grid';
-      toggle.setAttribute('aria-pressed', String(isGrid));
-      toggle.setAttribute('title', isGrid ? '切换为 3D 环形视图' : '切换为网格视图');
-      toggle.classList.toggle('is-grid', isGrid);
-    }
-    if (toggleText) {
-      toggleText.textContent = mode === 'grid' ? '切换为 3D 环形' : '切换为网格';
-    }
-
     const btnGrid = this.container.querySelector('#toolViewGridBtn');
     const btnRing = this.container.querySelector('#toolViewRingBtn');
-    if (btnGrid && btnRing) {
-      btnGrid.classList.toggle('active', mode === 'grid');
-      btnRing.classList.toggle('active', mode === 'ring');
+    if (btnGrid) {
+      const isSelected = mode === 'grid';
+      btnGrid.setAttribute('aria-pressed', String(isSelected));
+      btnGrid.classList.toggle('is-active', isSelected);
+    }
+    if (btnRing) {
+      const isSelected = mode === 'ring';
+      btnRing.setAttribute('aria-pressed', String(isSelected));
+      btnRing.classList.toggle('is-active', isSelected);
     }
 
     if (mode === 'grid') {
