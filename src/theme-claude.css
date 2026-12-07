@@ -32,9 +32,9 @@
   --c-text:          #141413;
   --c-text-2:        #4a4945;   /* AA on --c-bg / --c-surface */
   --c-text-3:        #6b6a64;
-  --c-text-4:        #86857e;
+  --c-text-4:        #6e6c66;   /* 小字号与占位提示保持可读对比 */
   --c-text-hi:       #0f0f0e;   /* 原 #fff 的对位色 */
-  --c-on-accent:     #ffffff;   /* 实心强调色上的文字 */
+  --c-on-accent:     #17110e;   /* 在暖色强调底上使用高对比深色文字 */
 
   /* 强调色 —— Claude 赭橙 */
   --accent-h: 15;
@@ -77,6 +77,15 @@
   --c-r-lg: 16px;
   --c-r-xl: 20px;
 
+  /* 全站 HIG 基础尺度：控件可触达、内容有界、动效克制 */
+  --hig-control-min: 44px;
+  --hig-content-max: 72rem;
+  --hig-reading-max: 68ch;
+  --hig-focus-ring: var(--c-accent);
+  --hig-motion-fast: 160ms;
+  --hig-motion-standard: 240ms;
+  --hig-line-body: 1.6;
+
   /* 液体玻璃变量 */
 
   --glass-saturate: 135%;
@@ -113,9 +122,9 @@
   --c-text:          #f5f4ee;
   --c-text-2:        rgba(245, 244, 238, .78);
   --c-text-3:        rgba(245, 244, 238, .60);
-  --c-text-4:        rgba(245, 244, 238, .44);
+  --c-text-4:        rgba(245, 244, 238, .68);
   --c-text-hi:       #ffffff;
-  --c-on-accent:     #ffffff;
+  --c-on-accent:     #17110e;
 
   --accent-h: 15;
   --accent-s: 55%;
@@ -182,7 +191,7 @@
     --c-text: #f5f4ee;
     --c-text-2: rgba(245,244,238,.78);
     --c-text-3: rgba(245,244,238,.60);
-    --c-text-4: rgba(245,244,238,.44);
+    --c-text-4: rgba(245,244,238,.68);
     --c-text-hi: #ffffff;
     --c-accent-soft: rgba(217,119,87,.16);
     --c-accent-text: #f2ab90;

@@ -41,7 +41,7 @@ function toolPageShell(title, sub, body) {
       '</div>'
     : '';
   return banner +
-    '<div class="tool-page-body">' +
+    '<div class="tool-page-body tw-shell">' +
       (img ? '' : '<div class="tool-page-title">' + title + '</div>') +
       '<div class="tool-page-sub">' + sub + '</div>' +
       body +

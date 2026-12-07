@@ -241,7 +241,7 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, allowedHosts: ['.e2b.app'] },
       appType: 'mpa',
     });
     app.use(vite.middlewares);

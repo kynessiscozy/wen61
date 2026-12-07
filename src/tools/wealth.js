@@ -7,8 +7,8 @@ function runWealthTool() {
   const cash = +document.getElementById('wealthCash').value;
   const d = getCtx();
 
-  if (!income || cost < 0) {
-    setToolOutput('请先填写有效的月到手收入与固定支出。');
+  if (!Number.isFinite(income) || income <= 0 || !Number.isFinite(cost) || cost < 0 || !Number.isFinite(cash) || cash < 0) {
+    setToolOutput('请填写大于 0 的收入，以及不小于 0 的支出和储蓄金额。');
     return;
   }
 
