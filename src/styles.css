@@ -1,0 +1,22 @@
+/* ============================================================
+   问问大师 · 样式入口
+   ------------------------------------------------------------
+   按功能拆到 src/styles/ 下，本文件只负责顺序聚合。
+   顺序即层叠优先级：后面的文件可以覆盖前面的同名规则，
+   新增样式请追加到对应分区的文件末尾，不要在这里直接写规则。
+   ============================================================ */
+
+@import './styles/00-base.css';
+@import './styles/10-chat.css';
+@import './styles/20-conn-status.css';
+@import './styles/30-ai-settings.css';
+@import './styles/40-tool-result-flat.css';
+@import './styles/42-tool-result-parts.css';
+@import './styles/45-tool-modal.css';
+@import './styles/48-tool-banner.css';
+@import './styles/50-system-mode.css';
+@import './styles/55-western.css';
+@import './styles/60-tools-cards.css';
+@import './styles/70-long-report.css';
+@import './styles/75-novice-guide.css';
+@import './styles/80-carousel.css';

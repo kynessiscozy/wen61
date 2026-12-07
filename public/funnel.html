@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-funnel-persona="moonfox">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>问问大师 · 命盘厅</title>
+<meta name="description" content="问问大师 wen6.0：选择同行引路人，填写出生信息，在沉浸式命盘与星象场景中开始你的命理推演。">
+<meta name="theme-color" content="#090f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest?sharecode=2GGUDFC7GW">
+<script defer src="./pwa-install.js?sharecode=2GGUDFC7GW"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-twins.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-twins-192.png">
+<script>
+  // Apply the saved palette before the page is painted, including in standalone PWA mode.
+  (function () {
+    var backgrounds = { moonfox: '#090f17', diyan: '#0e0a07', yuchen: '#10140e', xiyao: '#1b0d18', xingluo: '#0a0d20', muse: '#160d1a' };
+    window.__wenSetFunnelTheme = function (key) {
+      if (!Object.prototype.hasOwnProperty.call(backgrounds, key)) key = 'moonfox';
+      document.documentElement.dataset.funnelPersona = key;
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', backgrounds[key]);
+    };
+    var saved;
+    try { saved = localStorage.getItem('wen_funnel_persona'); } catch (_) {}
+    window.__wenSetFunnelTheme(saved);
+  })();
+</script>
+<script>
+  // Register SW on production hosts; skip and clean up on dev/preview servers so edits are never masked by stale cache.
+  (function () {
+    var isDevServer = location.port === '5173' || location.port === '5174' || location.port === '3000' ||
+      location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /^ais-dev-/i.test(location.hostname);
+    if (!('serviceWorker' in navigator)) return;
+    if (isDevServer) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      }).catch(function () {});
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) { caches.delete(key); });
+        }).catch(function () {});
+      }
+      return;
+    }
+    navigator.serviceWorker.register('./sw.js').then(function (registration) {
+      return registration.update();
+    }).catch(function () { /* The online experience still works without a worker. */ });
+  })();
+</script>
+<style>
+  :root{
+    --funnel-sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --funnel-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",ui-serif,Georgia,serif;
+  }
+  /* Accent values match HOME_THEMES for the mapped report character. */
+  :root, html[data-funnel-persona="moonfox"]{
+    --bg:#090f17; --shade-rgb:9,15,23; --accent-rgb:185,219,239;
+    --panel:rgba(13,25,39,.84); --line:rgba(185,219,239,.38);
+    --gold:#b9dbef; --gold-soft:#d4e8f5; --red:#244e6c;
+    --button-top:#315d7a; --button-bottom:#18374e; --ink:#edf6fa; --ink-dim:#c2d4df;
+    --card:#111f2b; --card-on:#254358;
+    --backdrop-mobile:url('./art/moon-fox-study-mobile.webp'); --backdrop-wide:url('./art/moon-fox-study-wide.webp');
+    --cta-foil-hue:157deg;
+  }
+  html[data-funnel-persona="diyan"]{
+    --bg:#0e0a07; --shade-rgb:14,10,7; --accent-rgb:223,179,108;
+    --panel:rgba(26,19,12,.86); --line:rgba(223,179,108,.4);
+    --gold:#dfb36c; --gold-soft:#f0d6a6; --red:#6a4a1d;
+    --button-top:#8a6428; --button-bottom:#4a3212; --ink:#fbf3e4; --ink-dim:#dcc9a6;
+    --card:#1c140b; --card-on:#3a2a14;
+    --backdrop-mobile:url('./art/earthfire-hall-mobile.webp'); --backdrop-wide:url('./art/earthfire-hall-wide.webp');
+    --cta-foil-hue:-8deg;
+  }
+  html[data-funnel-persona="yuchen"]{
+    --bg:#10140e; --shade-rgb:16,20,14; --accent-rgb:211,221,166;
+    --panel:rgba(24,30,21,.84); --line:rgba(211,221,166,.4);
+    --gold:#d3dda6; --gold-soft:#e9efc8; --red:#4d5936;
+    --button-top:#566440; --button-bottom:#313e26; --ink:#f5f5e9; --ink-dim:#d7ddc2;
+    --card:#1d251a; --card-on:#343f29;
+    --backdrop-mobile:url('./art/yuchen-hall-mobile.webp'); --backdrop-wide:url('./art/yuchen-hall-wide.webp');
+    --cta-foil-hue:26deg;
+  }
+  html[data-funnel-persona="xiyao"]{
+    --bg:#1b0d18; --shade-rgb:27,13,24; --accent-rgb:255,154,198;
+    --panel:rgba(48,19,38,.84); --line:rgba(255,154,198,.42);
+    --gold:#ff9ac6; --gold-soft:#ffd6e8; --red:#7a2f59;
+    --button-top:#b05082; --button-bottom:#7a2f59; --ink:#fff3f8; --ink-dim:#f2c8dc;
+    --card:#301623; --card-on:#5c2b47;
+    --backdrop-mobile:url('./art/xingling-room-mobile.webp'); --backdrop-wide:url('./art/xingling-room-wide.webp');
+    --cta-foil-hue:-71deg;
+  }
+  html[data-funnel-persona="xingluo"]{
+    --bg:#0a0d20; --shade-rgb:10,13,32; --accent-rgb:169,188,245;
+    --panel:rgba(18,23,48,.84); --line:rgba(169,188,245,.38);
+    --gold:#a9bcf5; --gold-soft:#d5defc; --red:#2a3460;
+    --button-top:#46548c; --button-bottom:#2a3460; --ink:#f0f3ff; --ink-dim:#c2cbe9;
+    --card:#141a33; --card-on:#27304f;
+    --backdrop-mobile:url('./art/xingluo-observatory-mobile.webp'); --backdrop-wide:url('./art/xingluo-observatory-wide.webp');
+    --cta-foil-hue:180deg;
+  }
+  html[data-funnel-persona="muse"]{
+    --bg:#160d1a; --shade-rgb:22,13,26; --accent-rgb:230,207,154;
+    --panel:rgba(33,20,39,.86); --line:rgba(230,207,154,.38);
+    --gold:#e6cf9a; --gold-soft:#f4e7c3; --red:#5c3268;
+    --button-top:#6b3f7a; --button-bottom:#43224f; --ink:#faf3e0; --ink-dim:#d8cbe0;
+    --card:#24162b; --card-on:#40254a;
+    --backdrop-mobile:url('./art/muse-hall-mobile.webp'); --backdrop-wide:url('./art/muse-hall-wide.webp');
+    --cta-foil-hue:-3deg;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;height:100dvh}
+  body{background:var(--bg);color:var(--ink);font-family:var(--funnel-sans);overflow:hidden;overscroll-behavior:none}
+  #s-entry h1,.persona-perspective,#s-immersion .line,#s-inter .inter-line,.qtitle,#s-loading .ltext{font-family:var(--funnel-serif)}
+  .bg{position:fixed;inset:0;background:var(--bg) var(--backdrop-mobile) center/cover no-repeat;filter:brightness(.55)}
+  .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade-rgb),.55),rgba(var(--shade-rgb),.25) 40%,rgba(var(--shade-rgb),.88))}
+  @media (min-aspect-ratio:4/5){.bg{background-image:var(--backdrop-wide)}}
+  /* 真机动态地址栏 / 全面屏：全屏层跟随动态视口高度，避免底部被浏览器工具栏遮住。
+     旧浏览器不认 100dvh 时，原有 inset:0 仍然生效。 */
+  .bg,.screen,.fm-overlay,.fm-drawer{height:100dvh}
+  /* 整屏交叉淡入：所有页面同层叠放，切换时旧页淡出、新页淡入并轻微回正 */
+  .screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;overflow-y:auto;
+    padding:calc(28px + env(safe-area-inset-top, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px));
+    opacity:0;visibility:hidden;transform:scale(1.018);pointer-events:none;
+    transition:opacity .45s cubic-bezier(.22,.9,.24,1),transform .45s cubic-bezier(.22,.9,.24,1),visibility 0s linear .45s}
+  .screen.active{opacity:1;visibility:visible;transform:none;pointer-events:auto;
+    transition:opacity .45s cubic-bezier(.22,.9,.24,1),transform .45s cubic-bezier(.22,.9,.24,1),visibility 0s}
+  /* 入口元素层叠升起 */
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  #s-entry .rise{opacity:0}
+  #s-entry.active .rise{animation:riseIn .8s cubic-bezier(.22,.9,.24,1) forwards;animation-delay:var(--d,0s)}
+  .brand{align-self:flex-start;letter-spacing:.42em;font-size:11px;color:var(--gold-soft);opacity:.92}
+  .brand b{color:var(--gold);font-weight:600}
+  /* 入口门：视频全屏铺底，文字与按钮压在画面上 */
+  #s-entry{padding:0;text-align:center}
+  #s-entry .entry-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  #s-entry .entry-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade-rgb),.62) 0%,rgba(var(--shade-rgb),0) 26%,rgba(var(--shade-rgb),0) 42%,rgba(var(--shade-rgb),.66) 68%,rgba(var(--shade-rgb),.94) 100%)}
+  #s-entry .entry-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;
+    padding:calc(26px + env(safe-area-inset-top, 0px)) 22px calc(24px + env(safe-area-inset-bottom, 0px))}
+  #s-entry .entry-bottom{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center}
+  #s-entry h1{font-size:clamp(30px,8.8vw,46px);line-height:1.32;font-weight:700;margin-top:8px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  #s-entry h1 .hl{color:var(--gold)}
+  #s-entry .sub{margin-top:12px;font-size:15px;line-height:1.8;color:var(--ink-dim);max-width:34em}
+  #s-entry .lead{font-size:13px;letter-spacing:.34em;color:var(--gold-soft)}
+  #s-entry .menu-btn{position:absolute;top:max(14px,env(safe-area-inset-top, 0px));left:14px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(var(--shade-rgb),.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
+  #s-entry .brand{margin-left:52px}
+  #s-entry .menu-btn span{display:block;width:18px;height:2px;border-radius:1px;background:var(--gold-soft)}
+  .fm-overlay{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .fm-overlay.open{opacity:1;pointer-events:auto}
+  .fm-drawer{position:fixed;top:0;left:0;bottom:0;z-index:901;width:min(340px,85vw);background:#f7f2e9;color:#2b2118;transform:translateX(-102%);transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,0,0,.25);font-family:inherit}
+  .fm-drawer.open{transform:translateX(0)}
+  .fm-header{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #e3d9c6}
+  .fm-icon{width:40px;height:40px;border-radius:10px;flex-shrink:0}
+  .fm-title{font-weight:800;font-size:17px;flex:1}
+  .fm-close{width:36px;height:36px;border-radius:50%;border:1px solid #e3d9c6;background:#fff;font-size:19px;line-height:1;cursor:pointer;color:#2b2118}
+  .fm-body{flex:1;overflow-y:auto;padding:6px 16px 16px}
+  .fm-section{margin-top:16px}
+  .fm-hd{font-size:13px;font-weight:700;color:#8a6d3b;letter-spacing:.06em;margin-bottom:8px}
+  .fm-empty{color:#9b8b74;font-size:13px;text-align:center;padding:12px 0}
+  .fm-card{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #eadfca;border-radius:14px;padding:11px 12px;margin-bottom:9px;cursor:pointer;text-align:left;width:100%;font-family:inherit}
+  .fm-ava{width:38px;height:38px;border-radius:50%;background:#8a2015;color:#f5efe2;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .fm-info{flex:1;min-width:0}
+  .fm-name{font-size:14.5px;font-weight:700;color:#2b2118}
+  .fm-meta{font-size:12px;color:#9b8b74;margin-top:2px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fm-arrow{color:#c3b091;font-size:18px}
+  .fm-footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));border-top:1px solid #e3d9c6;display:flex;flex-direction:column;gap:8px}
+  .fm-footer button{width:100%;padding:10px;font-size:13px;border-radius:10px;border:1px solid #e3d9c6;background:#fff;color:#2b2118;cursor:pointer;font-family:inherit}
+  #fmPanels .modal{position:fixed;inset:0;z-index:960;display:none;font-family:inherit}
+  #fmPanels .modal.open{display:block}
+  #fmPanels .modal-bg{position:absolute;inset:0;background:rgba(8,4,4,.55)}
+  #fmPanels .modal-sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:84vh;overflow-y:auto;background:#fbf7ee;color:#2b2118;border-radius:18px;padding:26px 22px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+  #fmPanels .modal-close{position:absolute;top:10px;right:14px;font-size:22px;line-height:1;cursor:pointer;color:#8a6d3b;background:none;border:none;z-index:2}
+  #fmPanels .modal-title{font-size:19px;font-weight:800}
+  #fmPanels .about-kicker{font-size:11px;letter-spacing:.28em;color:#8a6d3b}
+  #fmPanels .about-sheet h2{font-size:22px;margin:8px 0 6px}
+  #fmPanels .about-lead{color:#8a6d3b;margin-bottom:14px}
+  #fmPanels .about-section{margin-bottom:14px}
+  #fmPanels .about-section h3{font-size:15px;margin-bottom:5px}
+  #fmPanels .about-section p,#fmPanels .about-note p{font-size:13.5px;line-height:1.8;color:#4a3b2c}
+  #fmPanels .about-note{background:#f3e8d2;border-radius:12px;padding:12px 14px}
+  #fmPanels .about-note b{font-size:13.5px}
+  .fm-guide-title{font-size:21px;font-weight:800}
+  .persona-switch{position:absolute;top:max(14px,env(safe-area-inset-top, 0px));right:14px;z-index:6;max-width:calc(100% - 74px);text-align:right}
+  .persona-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--shade-rgb),.85);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .persona-toggle .persona-label{color:var(--gold-soft)}
+  .persona-toggle .persona-chevron{font-size:11px;transition:transform .2s ease}
+  .persona-toggle[aria-expanded="true"] .persona-chevron{transform:rotate(180deg)}
+  .persona-options{display:grid;gap:2px;width:min(160px,calc(100vw - 44px));margin:8px 0 0 auto;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(var(--shade-rgb),.96);box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .persona-options[hidden]{display:none}
+  .persona-options button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--ink-dim);padding:8px 12px;font:inherit;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap}
+  .persona-options button.on{background:var(--card-on);color:var(--ink)}
+  .persona-options button span{display:grid;gap:2px}
+  .persona-options button small{font-size:11px;line-height:1.3;color:var(--ink-dim);font-weight:400}
+  /* 首屏只留「谁 + 会带你走哪四步 + 一个动作」：作用说明改由「使用指南」按需展开。 */
+  .persona-perspective{max-width:440px;margin:0 auto;color:var(--ink);font-size:14px;letter-spacing:.1em;line-height:1.5;text-align:center;text-shadow:0 1px 12px #000}
+  .persona-perspective b{color:var(--gold-soft);font-weight:600}
+  /* 四步路线压成一行可点条：点开「使用指南」看完整解释，首屏不再堆小字与卡片边框。 */
+  .persona-route{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:440px;
+    margin:20px auto 0;padding:0;border:0;background:none;color:var(--ink);font:inherit;
+    text-align:center;cursor:pointer;text-shadow:0 1px 10px #000}
+  .persona-route b{color:var(--gold-soft);font-size:10.5px;letter-spacing:.24em;font-weight:600}
+  .persona-route span{display:block;max-width:100%;font-size:12px;letter-spacing:.04em;line-height:1.6;
+    color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .persona-route:hover span,.persona-route:focus-visible span{color:var(--gold-soft)}
+  .persona-route:focus-visible{outline:2px solid var(--gold-soft);outline-offset:5px;border-radius:10px}
+  .persona-route + .cta-wrap{margin-top:26px}
+
+  .persona-options button.on::after{content:'✓';color:var(--gold-soft)}
+  .persona-switch button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .fm-guide-sub{color:#8a6d3b;font-size:13px;margin:4px 0 14px}
+  .fm-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .fm-tabs button{padding:7px 13px;border-radius:999px;border:1px solid #e3d9c6;background:#fff;font-size:13px;cursor:pointer;color:#2b2118;font-family:inherit}
+  .fm-tabs button.on{background:#8a2015;color:#f5efe2;border-color:#8a2015}
+  .fm-gbody .ng-kicker{font-size:11px;letter-spacing:.24em;color:#b3452f}
+  .fm-gbody .ng-title{font-size:19px;font-weight:800;margin:5px 0 4px}
+  .fm-gbody .ng-desc{font-size:13px;color:#8a7a5f;line-height:1.7;margin-bottom:12px}
+  .fm-gbody .ng-step-card{display:flex;gap:11px;background:#fff;border:1px solid #eadfca;border-radius:14px;padding:12px;margin-bottom:9px}
+  .fm-gbody .step-num{font-weight:800;color:#b3452f;font-size:13px}
+  .fm-gbody .step-content h4{font-size:14.5px;margin-bottom:3px}
+  .fm-gbody .step-content p,.fm-gbody .term-desc,.fm-gbody .faq-a{font-size:13px;line-height:1.75;color:#4a3b2c}
+  .fm-gbody .ng-glossary-item,.fm-gbody .ng-faq-item{background:#fff;border:1px solid #eadfca;border-radius:14px;padding:12px;margin-bottom:9px}
+  .fm-gbody .term-hd{display:flex;justify-content:space-between;margin-bottom:4px}
+  .fm-gbody .term-name{font-weight:700;font-size:14.5px}
+  .fm-gbody .term-tag{font-size:11px;color:#8a6d3b}
+  .fm-gbody .faq-q{font-size:14.5px;margin-bottom:3px}
+  /* 首屏按钮改用同一张精致箔纹贴图；各主题块只注入 --cta-foil-hue 旋色。 */
+  /* 问卷与过场压暗背景，聚焦内容 */
+  .dim{position:absolute;inset:0;background:rgba(9,6,5,.36);pointer-events:none}
+  #s-quiz .qhead,#s-quiz .qbody{position:relative;z-index:1}
+  /* 加载页视频延续 */
+  #s-loading .load-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42)}
+  #s-immersion .imm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #s-immersion .imm-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade-rgb),.42),rgba(var(--shade-rgb),.22) 40%,rgba(var(--shade-rgb),.7))}
+  #s-immersion .line{position:relative;z-index:1}
+  #s-immersion .skip{z-index:2}
+  #s-inter .inter-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+  #s-inter .inter-line{position:relative;z-index:1;margin:auto;text-align:center;padding:0 30px;font-size:clamp(21px,6vw,28px);line-height:1.9;letter-spacing:.14em;color:var(--ink);text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  /* 问卷：人物全屏底图 + 黑渐变，无进度条（仿参考） */
+  #s-quiz .quiz-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 6%}
+  #s-quiz .quiz-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade-rgb),.38) 0%,rgba(var(--shade-rgb),.04) 30%,rgba(var(--shade-rgb),.52) 56%,rgba(var(--shade-rgb),.94) 84%)}
+  #s-quiz .dim{display:none}
+  #s-quiz .progress,#s-quiz .qcount{display:none}
+  #s-quiz .qwho{display:none}
+  #s-quiz .qbody{justify-content:flex-end;padding-bottom:8px}
+  #s-quiz .qtitle{text-align:center}
+  #s-quiz .qhint{text-align:center}
+  #s-quiz .back{color:var(--ink);font-size:24px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+  .opt.sel,.opt:active{background:#f5efe2;border-color:#f5efe2;color:#1d140d}
+  .opt.sel small,.opt:active small{color:#5c4c38}
+  /* 沉浸过场选项（仿参考：视频后底部浅色圆角选项） */
+  #s-immersion .story-choices{position:relative;z-index:1;margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+  #s-immersion .story-choices.show{opacity:1;transform:none;pointer-events:auto}
+  #s-immersion .story-choices button{appearance:none;border:none;cursor:pointer;font:inherit;font-size:15.5px;letter-spacing:.08em;color:#2a1c10;background:rgba(243,233,220,.93);padding:13px 26px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #s-immersion.branching .line,#s-immersion.branching .story-choices{opacity:0!important;pointer-events:none!important;transition:opacity .45s ease}
+  #s-loading img{display:none}
+  #s-loading .load-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(var(--shade-rgb),.25),rgba(var(--shade-rgb),.78))}
+  #s-loading .load-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  /* ---------- 首屏主按钮：精致箔纹贴图 + 元素徽记 ----------
+     六位共用一张 art/cta-foil.webp，按 --cta-foil-hue 旋到各自主题色；
+     不再用六套异形 clip-path。贴图放在 ::before 上，screen 混合让近黑底透出
+     主题渐变，只留下细箔纹；文字、徽记与箭头在贴图之上。 */
+  .persona-route + .cta-row{margin-top:24px}
+  #s-entry .cta-row{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);gap:10px;
+    width:100%;max-width:440px;margin:24px auto 0;align-items:stretch}
+  #s-entry .cta-wrap{position:relative;width:100%;height:58px;
+    margin:0;border-radius:18px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+  /* 入场沿用全局 .rise；静止后不再呼吸 / 闪烁，只有 hover / active / focus 的极轻反馈。 */
+  #s-entry .cta-edge{position:absolute;inset:-1px;border-radius:19px;
+    border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);
+    box-shadow:0 0 0 1px rgba(255,255,255,.04) inset;pointer-events:none}
+  #s-entry .cta{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) 14px;
+    align-items:center;gap:8px;width:100%;height:100%;padding:0 12px 0 10px;
+    appearance:none;border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);border-radius:18px;
+    background:linear-gradient(180deg,var(--button-top),var(--button-bottom));color:#fff;
+    font:600 15px/1 var(--funnel-sans);letter-spacing:.14em;text-indent:.14em;white-space:nowrap;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.22);
+    transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .18s ease,box-shadow .18s ease;overflow:hidden}
+  #s-entry .cta::before{content:'';position:absolute;inset:0;border-radius:inherit;
+    background:url('./art/cta-foil.webp') center/100% 100% no-repeat;
+    mix-blend-mode:screen;opacity:.46;
+    filter:hue-rotate(var(--cta-foil-hue,0deg)) saturate(1.25) brightness(1.12);
+    pointer-events:none}
+  #s-entry .cta::after{content:'';position:absolute;inset:1px;border-radius:17px;
+    border:1px solid rgba(255,255,255,.07);pointer-events:none}
+  #s-entry .cta:hover{border-color:color-mix(in srgb,var(--gold) 72%,transparent);
+    transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 12px rgba(var(--accent-rgb),.12)}
+  #s-entry .cta:active{transform:scale(.985)}
+  #s-entry .cta:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  #s-entry .cta-seal{position:relative;z-index:2;display:grid;place-items:center;width:30px;height:30px;
+    border-radius:50%;border:1px solid color-mix(in srgb,var(--gold-soft) 55%,transparent);
+    background:rgba(255,255,255,.07);box-shadow:0 0 12px rgba(var(--accent-rgb),.12) inset}
+  #s-entry .cta-emblem{width:16px;height:16px;color:var(--gold-soft);
+    fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  #s-entry .cta-emblem [data-emblem]{display:none}
+  /* 带上 #s-entry 才能压过上面的隐藏规则（ID 选择器优先级更高）。 */
+  html[data-funnel-persona="moonfox"] #s-entry .cta-emblem [data-emblem="moonfox"],
+  html[data-funnel-persona="yuchen"] #s-entry .cta-emblem [data-emblem="yuchen"],
+  html[data-funnel-persona="xiyao"] #s-entry .cta-emblem [data-emblem="xiyao"],
+  html[data-funnel-persona="diyan"] #s-entry .cta-emblem [data-emblem="diyan"],
+  html[data-funnel-persona="muse"] #s-entry .cta-emblem [data-emblem="muse"],
+  html[data-funnel-persona="xingluo"] #s-entry .cta-emblem [data-emblem="xingluo"]{display:inline}
+  #s-entry .cta-label,#s-entry .cta-arrow{position:relative;z-index:2}
+  #s-entry .cta-label{text-align:center;overflow:hidden;text-overflow:ellipsis}
+  #s-entry .cta-arrow{color:var(--gold-soft);font-size:17px;line-height:1;opacity:.82}
+
+  /* 右侧快捷按钮：直接推演，与当前引路人色盘同步的暗色磨砂金线质感 */
+  #s-entry .cta-quick-wrap{position:relative;width:100%;height:58px;border-radius:18px;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.38))}
+  #s-entry .cta-quick{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;height:100%;padding:0 14px;appearance:none;border-radius:18px;
+    border:1px solid color-mix(in srgb,var(--gold) 52%,transparent);
+    background:rgba(var(--shade-rgb),.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--ink);font:600 15px/1 var(--funnel-sans);letter-spacing:.12em;white-space:nowrap;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+    transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+  #s-entry .cta-quick svg{width:16px;height:16px;flex-shrink:0;color:var(--gold-soft);
+    fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  #s-entry .cta-quick:hover{border-color:color-mix(in srgb,var(--gold) 82%,transparent);
+    background:color-mix(in srgb,var(--card-on) 76%,rgba(var(--shade-rgb),.88));
+    transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 12px rgba(var(--accent-rgb),.12)}
+  #s-entry .cta-quick:active{transform:scale(.985)}
+  #s-entry .cta-quick:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  @media (max-width:374px){
+    #s-entry .cta-row{gap:8px}
+    #s-entry .cta{padding:0 9px 0 8px;gap:6px;font-size:14px;letter-spacing:.08em;text-indent:.08em;grid-template-columns:26px minmax(0,1fr) 12px}
+    #s-entry .cta-seal{width:26px;height:26px}
+    #s-entry .cta-emblem{width:14px;height:14px}
+    #s-entry .cta-quick{padding:0 10px;gap:5px;font-size:14px;letter-spacing:.08em}
+  }
+
+  /* 首屏「直接推演」快速填表弹窗 */
+  .dc-modal{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;
+    padding:16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+  .dc-modal.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s}
+  .dc-modal[hidden]{display:none}
+  .dc-backdrop{position:absolute;inset:0;background:rgba(4,6,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .dc-sheet{position:relative;z-index:1;width:min(440px,100%);max-height:min(88dvh,720px);overflow-y:auto;
+    padding:24px 22px 22px;border-radius:22px;border:1px solid color-mix(in srgb,var(--gold) 44%,transparent);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,#000),rgba(var(--shade-rgb),.97));
+    color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);
+    transform:translateY(12px) scale(.985);transition:transform .22s cubic-bezier(.16,1,.3,1)}
+  .dc-modal.open .dc-sheet{transform:none}
+  .dc-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(var(--shade-rgb),.7);color:var(--ink-dim);
+    font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;
+    transition:border-color .16s ease,color .16s ease,background-color .16s ease}
+  .dc-close:hover{border-color:var(--gold);color:var(--ink);background:var(--card-on)}
+  .dc-close:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .dc-kicker{font-size:12px;letter-spacing:.14em;color:var(--gold-soft);margin-bottom:6px;padding-right:44px}
+  .dc-title{font-family:var(--funnel-serif);font-size:22px;font-weight:700;line-height:1.3;color:var(--ink);padding-right:44px}
+  .dc-title:focus{outline:none}
+  .dc-sub{margin-top:6px;font-size:13px;line-height:1.65;color:var(--ink-dim)}
+  .dc-form{margin-top:18px;display:grid;gap:14px}
+  .dc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .dc-field{display:grid;gap:6px;min-width:0}
+  .dc-field.full{grid-column:1/-1}
+  .dc-field label,.dc-field-label{font-size:12.5px;font-weight:600;color:var(--ink-dim);letter-spacing:.04em}
+  .dc-field input[type="date"],.dc-field input[type="time"],.dc-field input[type="text"]{
+    width:100%;min-height:46px;padding:10px 12px;border-radius:12px;
+    border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);
+    background:rgba(var(--shade-rgb),.72);color:var(--ink);color-scheme:dark;
+    font:inherit;font-size:15px;font-variant-numeric:tabular-nums;
+    transition:border-color .16s ease,box-shadow .16s ease}
+  .dc-field input::placeholder{color:var(--ink-dim);opacity:.65}
+  .dc-field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.18)}
+  .dc-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;
+    border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 26%,transparent);
+    background:rgba(var(--shade-rgb),.65)}
+  .dc-seg button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--ink-dim);
+    font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;
+    transition:background-color .16s ease,color .16s ease}
+  .dc-seg button.on{background:var(--card-on);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent)}
+  .dc-seg button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:1px}
+  .dc-style-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+  .dc-style-hint{font-size:12px;color:var(--ink-dim);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dc-style-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .dc-style-btn{min-height:40px;padding:8px 4px;border-radius:10px;
+    border:1px solid color-mix(in srgb,var(--gold) 26%,transparent);
+    background:rgba(var(--shade-rgb),.62);color:var(--ink-dim);
+    font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;
+    transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+  .dc-style-btn.on{border-color:var(--gold);background:var(--card-on);color:var(--ink)}
+  .dc-style-btn:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .dc-switch-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+  .dc-switch{position:relative;width:44px;height:26px;flex-shrink:0;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--gold) 36%,transparent);
+    background:rgba(var(--shade-rgb),.75);cursor:pointer;transition:background-color .18s ease,border-color .18s ease}
+  .dc-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:var(--ink-dim);transition:transform .18s cubic-bezier(.16,1,.3,1),background-color .18s ease}
+  .dc-switch.on{background:var(--button-top);border-color:var(--gold)}
+  .dc-switch.on::after{transform:translateX(18px);background:#fff}
+  .dc-switch:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .dc-switch-text{font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
+  .dc-err{min-height:18px;font-size:13px;color:#ff9d86;line-height:1.5}
+  .dc-err:empty{display:none}
+  .dc-submit{width:100%;min-height:52px;padding:12px 18px;border-radius:14px;
+    border:1px solid color-mix(in srgb,var(--gold) 62%,transparent);
+    background:linear-gradient(180deg,var(--button-top),var(--button-bottom));color:#fff;
+    font:600 15.5px/1 var(--funnel-sans);letter-spacing:.14em;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.35);
+    transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .18s ease,box-shadow .18s ease}
+  .dc-submit:hover{border-color:var(--gold-soft);transform:translateY(-1px)}
+  .dc-submit:active{transform:scale(.985)}
+  .dc-submit:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  .dc-privacy{font-size:11.5px;line-height:1.55;color:var(--ink-dim);opacity:.82;text-align:center}
+  @media (max-width:400px){
+    .dc-sheet{padding:20px 16px 18px}
+    .dc-grid{grid-template-columns:1fr}
+    .dc-style-btn{font-size:12.5px}
+  }
+  .fineprint{margin-top:18px;padding-top:0;font-size:11.5px;line-height:1.6;color:var(--ink-dim);opacity:.85;text-align:center}
+  /* An explicit exit remains available throughout data collection. */
+  .funnel-exit{position:fixed;top:calc(14px + env(safe-area-inset-top, 0px));right:16px;z-index:200;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(var(--shade-rgb),.9);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+  .funnel-exit[hidden]{display:none}
+  html[data-funnel-screen="immersion"] .funnel-exit{right:auto;left:16px}
+  .funnel-exit:focus-visible,.funnel-exit-dialog button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  .funnel-exit-dialog{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72)}
+  .funnel-exit-dialog[hidden]{display:none}
+  .funnel-exit-card{width:min(100%,380px);padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .funnel-exit-card h2{font-size:20px;line-height:1.4}
+  .funnel-exit-card p{margin:10px 0 20px;color:var(--ink-dim);font-size:14px;line-height:1.7}
+  .funnel-exit-actions{display:flex;gap:10px}
+  .funnel-exit-actions button{flex:1;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+  .funnel-exit-actions .keep{background:var(--red);border-color:var(--gold);color:#fff}
+  /* 沉浸过场 */
+  #s-immersion{align-items:center;justify-content:center;text-align:center}
+  #s-immersion .line{position:relative;z-index:1}
+  #s-immersion .skip{z-index:2}
+  #s-immersion .line{font-size:clamp(20px,5.6vw,28px);line-height:2;opacity:0;transform:translateY(10px);transition:opacity .8s cubic-bezier(.22,.9,.24,1),transform .8s cubic-bezier(.22,.9,.24,1)}
+  #s-immersion .line.show{opacity:1;transform:none}
+  #s-immersion .line .hl{color:var(--gold)}
+  .skip{position:absolute;top:calc(18px + env(safe-area-inset-top, 0px));right:20px;background:none;border:1px solid var(--line);color:var(--ink-dim);
+        font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
+  /* 问卷 */
+  .qhead{display:flex;align-items:center;gap:12px}
+  .back{background:none;border:none;color:var(--ink-dim);font:inherit;font-size:20px;cursor:pointer;padding:6px 4px;visibility:hidden}
+  .back.on{visibility:visible}
+  .progress{flex:1;height:3px;background:rgba(243,233,220,.14);border-radius:2px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s cubic-bezier(.22,.9,.24,1)}
+  /* 问卷选项层叠入场 */
+  .stag{opacity:0;transform:translateY(12px)}
+  .stag.in{opacity:1;transform:none;transition:opacity .4s cubic-bezier(.22,.9,.24,1),transform .4s cubic-bezier(.22,.9,.24,1)}
+  .qcount{font-size:12px;color:var(--ink-dim);letter-spacing:.15em}
+  .qbody{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:0 auto}
+  .qwho{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .qwho img{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);object-fit:cover;background:#000}
+  .qwho span{font-size:13px;color:var(--gold-soft);letter-spacing:.12em}
+  .qtitle{font-size:clamp(25px,7vw,34px);line-height:1.45;font-weight:700}
+  .qhint{margin-top:8px;font-size:14px;color:var(--ink-dim);line-height:1.7}
+  .opts{margin-top:28px;display:grid;gap:12px}
+  .opt{appearance:none;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;
+       font-size:17.5px;padding:19px 20px;border-radius:14px;cursor:pointer;backdrop-filter:blur(4px)}
+  .opt:active,.opt.sel{background:var(--card-on);border-color:var(--gold)}
+  .opt small{display:block;margin-top:4px;font-size:13px;color:var(--ink-dim)}
+  .field{margin-top:28px;display:grid;gap:12px}
+  .field input{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:18px;
+       padding:16px 18px;border-radius:14px;width:100%;color-scheme:dark;backdrop-filter:blur(4px)}
+  .field input::placeholder{color:var(--ink-dim);opacity:.75}
+  .rowbtns{display:flex;gap:12px;margin-top:4px}
+  .btn{flex:1;appearance:none;font:inherit;font-size:16px;letter-spacing:.12em;padding:15px 10px;border-radius:999px;cursor:pointer}
+  .btn.primary{background:var(--red);border:1px solid var(--gold);color:#fff}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink-dim)}
+  .btn:active{transform:scale(.98)}
+  .err{min-height:22px;font-size:13px;color:#ff9d86;margin-top:10px}
+  /* 加载 */
+  #s-loading{align-items:center;justify-content:center;text-align:center}
+  #s-loading img{width:110px;height:110px;border-radius:50%;border:1px solid var(--line);object-fit:cover;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.045);opacity:1}}
+  #s-loading .ltext{margin-top:26px;font-size:18px;line-height:2;min-height:64px;color:var(--ink);transition:opacity .18s ease}
+  #s-loading .ltext.fadeout{opacity:0}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01s !important;transition-duration:.01s !important}
+  }
+  #s-loading .lsub{font-size:13px;color:var(--ink-dim);letter-spacing:.2em}
+
+  /* Unslop pass — 01. spacing: retain the funnel sequence and media-led scenes,
+     while bringing the interaction gaps onto the same 4/8/12/16/24px rhythm. */
+  #s-entry .persona-route{gap:8px;margin-top:24px}
+  #s-entry .fineprint{margin-top:16px}
+  .fm-header{gap:12px;padding:16px}
+  .fm-body{padding:8px 16px 16px}
+  .fm-card{gap:12px;padding:12px;margin-bottom:8px}
+  .fm-footer{gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px))}
+  .persona-options{gap:4px;padding:8px}
+  .persona-options button{gap:12px;padding:8px 12px}
+  #fmPanels .modal-sheet{padding:24px 20px}
+  #fmPanels .about-section{margin-bottom:16px}
+  #fmPanels .about-note{padding:12px 16px}
+  .fm-tabs{gap:8px;margin-bottom:16px}
+  .fm-gbody .ng-step-card,.fm-gbody .ng-glossary-item,.fm-gbody .ng-faq-item{gap:12px;padding:12px;margin-bottom:8px}
+  .qhead{gap:12px}
+  .qwho{gap:12px;margin-bottom:16px}
+  .opts{gap:12px;margin-top:24px}
+  .opt{padding:16px 18px}
+  .field{gap:12px;margin-top:24px}
+  .field input{padding:16px}
+  .rowbtns{gap:8px;margin-top:8px}
+  .btn{min-height:48px;padding:14px 12px}
+  #s-loading .ltext{margin-top:24px}
+  #fmPanels .about-kicker{letter-spacing:.02em}
+  #fmPanels .unslop-credit{margin:16px 0 0;padding-top:12px;border-top:1px solid #eadfca;color:#8a7a5f;font-size:11px;line-height:1.5;text-align:center}
+  @media(max-width:400px){
+    #s-entry .persona-route{margin-top:20px}
+    #fmPanels .modal-sheet{padding:22px 18px}
+  }
+
+  /* A small, consistent mark for each guide; the art and scene remain primary. */
+  .persona-options{width:min(190px,calc(100vw - 44px))}
+  .persona-options button{position:relative;justify-content:flex-start;padding-left:42px}
+  .persona-options button::before,.persona-toggle[data-persona]::before{
+    position:absolute;display:grid;place-items:center;width:22px;height:22px;
+    border:1px solid currentColor;border-radius:50%;color:var(--ink);
+    font:400 14px/1 "Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;
+    text-shadow:none;pointer-events:none
+  }
+  .persona-options button::before{left:10px}
+  .persona-toggle[data-persona]{position:relative;padding-left:42px}
+  .persona-toggle[data-persona]::before{left:12px}
+  .persona-options button[data-persona="moonfox"]::before,.persona-toggle[data-persona="moonfox"]::before{content:"☾"}
+  .persona-options button[data-persona="yuchen"]::before,.persona-toggle[data-persona="yuchen"]::before{content:"♧"}
+  .persona-options button[data-persona="xiyao"]::before,.persona-toggle[data-persona="xiyao"]::before{content:"✿"}
+  .persona-options button[data-persona="diyan"]::before,.persona-toggle[data-persona="diyan"]::before{content:"◎"}
+  .persona-options button[data-persona="muse"]::before,.persona-toggle[data-persona="muse"]::before{content:"▱"}
+  .persona-options button[data-persona="xingluo"]::before,.persona-toggle[data-persona="xingluo"]::before{content:"✦"}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<!-- 入口门 -->
+<section class="screen active" id="s-entry">
+  <video class="entry-video" id="entryVideo" autoplay muted loop playsinline preload="auto"
+         poster="./art/yuebai-lord.webp" src="./art/yuebai-entry.mp4?v=76" aria-label="月白"></video>
+  <div class="entry-shade"></div>
+  <div class="persona-switch">
+    <button type="button" class="persona-toggle" id="personaToggle" aria-expanded="false" aria-controls="personaOptions" aria-label="当前引路人：月白，切换引路人">
+      <span class="persona-label" id="personaLabel">月白</span><span>切换</span><span class="persona-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="persona-options" id="personaOptions" role="group" aria-label="选择引路人" hidden>
+      <button type="button" data-persona="diyan" aria-pressed="false"><span>焱绒<small>财富 · 看财路与进退</small></span></button>
+      <button type="button" data-persona="yuchen" aria-pressed="false"><span>玉宸<small>事业 · 看大运与选择</small></span></button>
+      <button type="button" data-persona="moonfox" class="on" aria-pressed="true"><span>月白<small>全盘 · 东方命盘与星盘</small></span></button>
+      <button type="button" data-persona="xiyao" aria-pressed="false"><span>夕瑶<small>姻缘 · 看相处与互动</small></span></button>
+      <button type="button" data-persona="xingluo" aria-pressed="false"><span>星罗<small>占星 · 看星体与宫位</small></span></button>
+      <button type="button" data-persona="muse" aria-pressed="false"><span>絮羽<small>塔罗 · 围绕问题读牌</small></span></button>
+    </div>
+  </div>
+  <div class="entry-inner">
+    <button class="menu-btn" id="btnMenu" type="button" aria-label="打开菜单" title="菜单"><span></span><span></span><span></span></button>
+    <div class="entry-bottom">
+      <p class="persona-perspective rise" style="--d:.2s"><b id="personaPerspective">月白 · 全能推演</b></p>
+      <button class="persona-route rise" type="button" style="--d:.28s" id="btnGuideRoute" title="点开查看引路人的作用与四步路线">
+        <b>这位引路人会带你走</b>
+        <span id="personaRoute">四柱与日主 → 星盘三核 → 答案之书 → 问问追问</span>
+      </button>
+      <div class="cta-row rise" style="--d:.35s">
+        <div class="cta-wrap">
+          <span class="cta-edge" aria-hidden="true"></span>
+          <button class="cta" type="button" id="btnStart" data-guide-element="月与水">
+            <span class="cta-seal" aria-hidden="true">
+              <svg class="cta-emblem" viewBox="0 0 24 24" focusable="false">
+                <g data-emblem="moonfox"><path d="M17.5 3.6A8.6 8.6 0 1 0 20.4 16.8 9.8 9.8 0 0 1 17.5 3.6Z"/></g>
+                <g data-emblem="yuchen"><path d="M8 20h8V9l-4-6-4 6z"/><path d="M10 9h4"/></g>
+                <g data-emblem="xiyao"><path d="M12 3c2.6 2.5 4.2 4.6 4.2 6.6a4.2 4.2 0 0 1-8.4 0C7.8 7.6 9.4 5.5 12 3z"/><path d="M12 9.6V21"/></g>
+                <g data-emblem="diyan"><circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/></g>
+                <g data-emblem="muse"><path d="M6 3h12v18H6z"/><path d="M12 8l1.1 2.9L16 12l-2.9 1.1L12 16l-1.1-2.9L8 12l2.9-1.1z"/></g>
+                <g data-emblem="xingluo"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z"/></g>
+              </svg>
+            </span>
+            <span class="cta-label">进入命盘厅</span>
+            <span class="cta-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="cta-quick-wrap">
+          <button class="cta-quick" type="button" id="btnDirectCalc" aria-haspopup="dialog" aria-controls="directCalcModal">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L4.5 13.5H12L11 21L19.5 10.5H12L13 3Z"/></svg>
+            <span>直接推演</span>
+          </button>
+        </div>
+      </div>
+      <p class="fineprint rise" style="--d:.5s">出生信息只保存在本机，不上传、不注册</p>
+    </div>
+  </div>
+</section>
+
+<!-- 首屏「直接推演」快速填表弹窗 -->
+<div class="dc-modal" id="directCalcModal" role="dialog" aria-modal="true" aria-labelledby="dcTitle" aria-describedby="dcSub" aria-hidden="true" hidden>
+  <div class="dc-backdrop" data-dc-close></div>
+  <div class="dc-sheet">
+    <button class="dc-close" id="dcClose" type="button" data-dc-close aria-label="关闭弹窗">×</button>
+    <p class="dc-kicker" id="dcGuideKicker">月白 · 快速起盘</p>
+    <h2 class="dc-title" id="dcTitle" tabindex="-1">直接推演</h2>
+    <p class="dc-sub" id="dcSub">填写生辰信息，跳过过场动画直接生成命盘报告。</p>
+    <form class="dc-form" id="dcForm" novalidate>
+      <div class="dc-grid">
+        <div class="dc-field">
+          <label for="dcDate">出生日期（公历）</label>
+          <input type="date" id="dcDate" name="bd" value="1995-06-15" required>
+        </div>
+        <div class="dc-field">
+          <label for="dcTime">出生时间</label>
+          <input type="time" id="dcTime" name="timeStr" value="09:00">
+        </div>
+        <div class="dc-field">
+          <label for="dcCity">出生地点</label>
+          <input type="text" id="dcCity" name="cityName" list="dcCityList" value="上海" placeholder="如：北京、上海、广州" autocomplete="off">
+          <datalist id="dcCityList">
+            <option value="北京"></option><option value="上海"></option><option value="广州"></option><option value="深圳"></option>
+            <option value="天津"></option><option value="重庆"></option><option value="杭州"></option><option value="南京"></option>
+            <option value="苏州"></option><option value="成都"></option><option value="武汉"></option><option value="西安"></option>
+            <option value="长沙"></option><option value="郑州"></option><option value="青岛"></option><option value="济南"></option>
+            <option value="厦门"></option><option value="福州"></option><option value="合肥"></option><option value="昆明"></option>
+            <option value="沈阳"></option><option value="大连"></option><option value="哈尔滨"></option><option value="长春"></option>
+            <option value="香港"></option><option value="澳门"></option><option value="台北"></option><option value="新加坡"></option>
+            <option value="东京"></option><option value="首尔"></option><option value="伦敦"></option><option value="巴黎"></option>
+            <option value="纽约"></option><option value="洛杉矶"></option><option value="旧金山"></option><option value="多伦多"></option>
+            <option value="温哥华"></option><option value="悉尼"></option><option value="墨尔本"></option>
+          </datalist>
+        </div>
+        <div class="dc-field">
+          <span class="dc-field-label" id="dcGenLabel">性别</span>
+          <input type="hidden" id="dcGen" name="gen" value="male">
+          <div class="dc-seg" role="radiogroup" aria-labelledby="dcGenLabel">
+            <button type="button" class="on" data-dc-gen="male" role="radio" aria-checked="true">男（乾造）</button>
+            <button type="button" data-dc-gen="female" role="radio" aria-checked="false">女（坤造）</button>
+          </div>
+        </div>
+        <div class="dc-field full">
+          <div class="dc-style-head">
+            <span class="dc-field-label" id="dcStyleLabel">解读语气</span>
+            <span class="dc-style-hint" id="dcStyleHint">先接住当下感受，再一起把问题拆小。</span>
+          </div>
+          <input type="hidden" id="dcResultStyle" name="resultStyle" value="companion">
+          <div class="dc-style-opts" role="radiogroup" aria-labelledby="dcStyleLabel">
+            <button type="button" class="dc-style-btn on" data-dc-style="companion" role="radio" aria-checked="true">陪伴型</button>
+            <button type="button" class="dc-style-btn" data-dc-style="rigorous" role="radio" aria-checked="false">严谨型</button>
+            <button type="button" class="dc-style-btn" data-dc-style="traditional" role="radio" aria-checked="false">传统型</button>
+            <button type="button" class="dc-style-btn" data-dc-style="advisory" role="radio" aria-checked="false">建议型</button>
+          </div>
+        </div>
+      </div>
+      <div class="dc-switch-row">
+        <button type="button" class="dc-switch" id="dcTrueSolar" role="switch" aria-checked="false" aria-labelledby="dcTrueSolarText"></button>
+        <span class="dc-switch-text" id="dcTrueSolarText">关闭真太阳时（按出生地经度与均时差校正）</span>
+      </div>
+      <p class="dc-err" id="dcError" role="alert"></p>
+      <button class="dc-submit" id="dcSubmit" type="submit">开始推演 <span aria-hidden="true">↗</span></button>
+      <p class="dc-privacy">出生信息仅保存在本机浏览器，不上传、不注册</p>
+    </form>
+  </div>
+</div>
+
+<!-- 沉浸过场 -->
+<section class="screen" id="s-immersion">
+  <video class="imm-video" id="immVideo" muted loop playsinline preload="none" poster="./art/yuebai-lord.webp" aria-hidden="true"></video>
+  <div class="imm-shade"></div>
+  <div class="dim"></div>
+  <button class="skip" id="btnSkipStory">跳过</button>
+  <p class="line" data-line>庭院的水面静了，狐火为你亮着。</p>
+  <p class="line" data-line>你心里压着的那件事，<span class="hl">不必先说出口</span>。</p>
+  <p class="line" data-line>报上生辰，我替你翻开那一页。</p>
+  <div class="story-choices" id="storyChoices">
+    <button type="button" data-act="look">环顾四周</button>
+    <button type="button" data-act="sit">坐下来</button>
+  </div>
+</section>
+
+<!-- 问卷 -->
+<section class="screen" id="s-quiz">
+  <video class="quiz-bg" preload="none" poster="./art/yuebai-lord.webp" muted loop playsinline aria-hidden="true"></video>
+  <div class="quiz-shade"></div>
+  <div class="qhead">
+    <button class="back" id="btnBack" aria-label="上一题">‹</button>
+    <div class="progress"><i id="pbar"></i></div>
+    <div class="qcount" id="pcount"></div>
+  </div>
+  <div class="qbody">
+    <div class="qwho"><img id="qwhoImg" src="./art/yuebai-lord.webp" alt=""><span id="qwhoName">月白 问</span></div>
+    <h2 class="qtitle" id="qtitle"></h2>
+    <p class="qhint" id="qhint"></p>
+    <div id="qmount"></div>
+    <p class="err" id="qerr"></p>
+  </div>
+</section>
+
+<!-- 问卷中段过场 -->
+<section class="screen" id="s-inter">
+  <video class="inter-video" muted loop playsinline preload="none" poster="./art/yuebai-lord.webp" aria-hidden="true"></video>
+  <p class="inter-line">根基已定。<br>再陪我走几步。</p>
+</section>
+
+<!-- 加载仪式 -->
+<section class="screen" id="s-loading">
+  <video class="load-video" muted loop playsinline preload="none"
+         poster="./art/yuebai-lord.webp" aria-hidden="true"></video>
+  <div class="load-shade"></div>
+  <div class="load-inner">
+    <img id="loadAvatar" src="./art/yuebai-lord.webp" alt="">
+    <p class="ltext" id="ltext">月白正在为你翻册…</p>
+    <p class="lsub">问 问 大 师</p>
+  </div>
+</section>
+
+<button type="button" class="funnel-exit" id="quitFunnel" hidden>退出填写</button>
+<div class="funnel-exit-dialog" id="funnelExitDialog" role="dialog" aria-modal="true" aria-labelledby="funnelExitTitle" aria-describedby="funnelExitDescription" hidden>
+  <div class="funnel-exit-card">
+    <h2 id="funnelExitTitle">退出本次填写？</h2>
+    <p id="funnelExitDescription">本次填写的信息不会保存，已保存的档案不受影响。</p>
+    <div class="funnel-exit-actions">
+      <button type="button" id="confirmFunnelExit">退出填写</button>
+      <button type="button" class="keep" id="cancelFunnelExit">继续填写</button>
+    </div>
+  </div>
+</div>
+
+<div id="fmPanels">
+<div class="modal fm-guide" id="fmGuide" aria-hidden="true">
+  <div class="modal-bg" data-fmclose></div>
+  <div class="modal-sheet fm-guide-sheet" role="dialog" aria-modal="true" aria-labelledby="fmGuideTitle">
+    <button class="modal-close" type="button" data-fmclose aria-label="关闭指南">×</button>
+    <h2 id="fmGuideTitle" class="fm-guide-title">使用指南</h2>
+    <p class="fm-guide-sub">从选择引路人，到读懂报告</p>
+    <div class="fm-tabs" role="tablist" aria-label="指引目录">
+      <button type="button" class="on" data-gtab="tour">开始</button>
+      <button type="button" data-gtab="eastern">东方</button>
+      <button type="button" data-gtab="western">西方</button>
+      <button type="button" data-gtab="glossary">术语</button>
+      <button type="button" data-gtab="faq">问答</button>
+    </div>
+    <div class="fm-gbody" id="fmGuideBody"></div>
+  </div>
+</div>
+<div class="modal" id="aboutModal">
+  <div class="modal-bg" data-fmclose></div>
+  <div class="modal-sheet glass about-sheet" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" tabindex="0">
+    <button class="modal-close" type="button" data-fmclose aria-label="关闭关于">×</button>
+    <!-- PRODUCT:ABOUT:BEGIN -->
+    <p class="about-kicker">版本与使用说明</p>
+    <h2 id="aboutTitle">关于问问大师</h2>
+    <p class="about-lead">用不同的视角，给自己一点思考的空间。</p>
+    <div class="about-section">
+      <h3>版本与定位</h3>
+      <p>问问大师 wen6.0（正式版）是一款沉浸式命理推演应用。它以东方命理与西方星象为双主线，把出生信息转化为可阅读、可交互、可追问的推演报告。</p>
+      <p>“沉浸式”体现在体验层：引路人与场景叙事带你进入命盘，星象可以旋转、缩放与点选。报告采用分层阅读：命理、运势与关系分区先给速读与行动建议，星相分区直接按标签浏览星盘、黄道与灵数，专业数值默认收起、可按需展开。叙事只改变阅读方式，不改变任何计算结果。</p>
+    </div>
+    <div class="about-section">
+      <h3>在这里，你可以</h3>
+      <p>从漏斗首屏选择引路人、填写问卷与出生信息；引路人会按专长带你先读对应的卡片、工具与追问，再进入报告切换东方与西方，以及命盘、运势和关系。东方包含四柱八字、紫微斗数、流日与合盘等信息，西方包含本命星盘、行星宫位相位与生命灵数。</p>
+      <p>工具页提供塔罗、MBTI、择日、合盘、起名、答案之书、日签等主题体验；「问问」对话可结合当前命盘上下文继续追问，长报告支持导出与分享海报。</p>
+    </div>
+    <div class="about-section">
+      <h3>关于问问与数据</h3>
+      <p>问问对话与工具「AI 深度解读」默认使用内置模型，无需填写 API Key；也可在「AI 设置」切换 DeepSeek 或 OpenRouter 并自行配置密钥。报告里的本地计算与模板解读不依赖 AI。</p>
+      <p>出生信息在浏览器本地参与计算；档案、部分偏好、工具记录与自进化记忆保存在本机浏览器。使用 AI 时，问题及相关上下文会发送给所选服务商；请避免输入敏感信息，并留意其隐私政策。</p>
+      <p>打开菜单、穿搭或风水工具时，应用会尝试定位并联网查询天气或地点；未授权定位时，天气会尝试使用北京默认值。风水周边查询也需要网络。</p>
+    </div>
+    <div class="about-section">
+      <h3>计算口径与版本</h3>
+      <p>当前版本：wen6.0（npm 6.0.0）。本页口径随该版本构建发布，最近核对时间为 2026 年 11 月。</p>
+      <p>东方命理：四柱八字与农历按内置干支、节气与农历表推算；紫微斗数以农历生日与时辰排盘。西方星象：本命星盘按出生地时区与历史夏令时换算为绝对时刻，再计算行星、宫位与相位。生命灵数按出生日期数字归约。</p>
+      <p>时间与地点：出生时间先按出生地时区换算；填写城市后可用经度做真太阳时校正，让时柱更贴近出生地。时辰缺失时按默认时间计算，报告会注明时柱待校；夏令时切换时的重复或不存在时间可能产生偏差。</p>
+      <p>已知限制：不同流派对用神、格局、神煞与宫位的取法不同；出生时间不确定、跨时区或历史时区规则差异都会影响结果。应用内数值由本地规则计算，AI 不参与排盘，也不会改写计算结果。</p>
+    </div>
+    <div class="about-section">
+      <h3>离线与安装</h3>
+      <p>wen6.0 支持安装到主屏幕（PWA）；资源缓存完成后，部分入口与推演功能可离线使用。AI 对话、天气与周边查询仍需联网。</p>
+    </div>
+    <div class="about-note"><b>请理性看待</b><p>推演内容仅供文化体验、娱乐消遣与自我反思，不构成医疗、法律、财务、心理咨询等专业建议，也不对人生事件作出确定预测。重要选择请结合现实情况独立判断。</p></div>
+<!-- PRODUCT:ABOUT:END -->
+    <p class="unslop-credit">界面精修致谢：unslop by @heydamir（CC BY 4.0）</p>
+  </div>
+</div>
+<div class="modal" id="disclaimerModal">
+  <div class="modal-bg" data-fmclose></div>
+  <div class="modal-sheet glass" style="max-width:440px;max-height:80vh;overflow-y:auto;text-align:left">
+    <div class="modal-close" data-fmclose>×</div>
+    <div class="modal-title" style="text-align:center;margin-bottom:16px">免责声明</div>
+    <div style="font-size:.82em;line-height:1.85;color:var(--c-text)">
+      <!-- PRODUCT:DISCLAIMER:BEGIN -->
+      <p style="margin-bottom:12px">欢迎使用问问大师 wen6.0（正式版）。本应用是一款沉浸式命理推演应用，内容仅供文化体验与自我反思。使用前请仔细阅读以下声明；使用本应用即表示您已理解并同意全部内容。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">一、产品定位与内容性质</div>
+      <p style="margin-bottom:10px">问问大师提供东方命理、西方星象与生命灵数推演，以及塔罗、摇签、答案之书等主题工具；这些体验采用不同的传统文化、计算或随机呈现方式，同时辅以引路人叙事、场景演出与 AI 对话。全部内容仅供<b>文化体验、娱乐消遣与自我反思参考</b>，不构成任何形式的专业建议（包括但不限于法律、医疗、金融、心理咨询、职业规划等领域）。</p>
+      <p style="margin-bottom:10px">应用中的引路人、场景演出与 AI 对话属于体验设计，不代表真实人物、超自然力量或确定预言。引路人不参与命盘计算，也不改变任何推演结果。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">二、不构成决策依据</div>
+      <p style="margin-bottom:10px">本应用的推演结果不应作为人生重大决策（如投资、择业、婚恋、医疗、法律事务等）的唯一或主要依据。命盘与星盘是传统解读框架，不对人生事件作出确定预测。用户在做出任何重要决定前，应结合实际情况、咨询相关领域专业人士并独立判断。因依赖本应用内容而产生的任何直接或间接损失，本应用及开发者不承担任何责任。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">三、AI 生成内容说明</div>
+      <p style="margin-bottom:10px">报告中的本地计算和模板解读无需 AI；问问对话与工具「AI 深度解读」默认使用内置模型（免密钥），也可在「AI 设置」切换 DeepSeek 或 OpenRouter 并自行配置密钥。回答由所选外部服务生成，可能不准确、不完整或过时。请核对重要信息，不要将回答当作专业意见；连接失败或额度不足时会回退到本地知识库或离线回答。</p>
+      <p style="margin-bottom:10px">星座运势的文字与分值按日期和星座生成，六维图使用星座模板；它们不是实时天象、科学测量或对现实事件的预测。西方星盘按出生地时区及历史夏令时换算为绝对时刻；夏令时切换时的重复或不存在时间可能产生偏差。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">四、隐私保护</div>
+      <p style="margin-bottom:10px">出生信息在浏览器本地参与推演；你保存的档案、部分偏好、工具记录及自进化记忆保存在本机浏览器中。清理浏览器数据或更换设备可能导致这些内容丢失，请自行备份并保护设备。</p>
+      <p style="margin-bottom:10px">使用 AI 时，问题、近期对话及相关命盘或工具上下文会发送给所选服务商；默认的内置模型无需密钥，若自行配置第三方服务商，API Key 也会发送给该服务商，连接检测同样会发送。自进化偏好保存在本机，外部服务对请求内容的处理以其隐私政策为准，请勿输入不愿分享的敏感信息。</p>
+      <p style="margin-bottom:10px">打开菜单、穿搭或风水工具会尝试获取定位。授权后，坐标可能发送给 OpenStreetMap Nominatim 和 Open-Meteo 用于地点及天气查询；未授权时天气会尝试使用北京默认坐标。生成风水结果时，已授权坐标可能发送给 Overpass 查询周边。使用系统分享或导出时，所选内容会交给设备上的分享或保存功能。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">五、知识产权</div>
+      <p style="margin-bottom:10px">本应用的界面设计、算法逻辑、3D 星象场景、星座配图、图标素材及所有原创内容的知识产权归开发者所有。本应用基于 Three.js 等开源库构建，并遵守相应开源协议。未经书面许可，不得复制、修改、传播或用于商业目的。</p>
+
+      <div style="font-weight:700;font-size:1.05em;margin:16px 0 8px;color:var(--c-text-hi)">六、免责范围</div>
+      <p style="margin-bottom:10px">在法律允许的最大范围内，本应用及开发者对以下情况不承担责任：</p>
+      <ul style="padding-left:18px;margin-bottom:10px">
+        <li style="margin-bottom:4px">用户因依赖推演结果而做出的任何决策及其后果</li>
+        <li style="margin-bottom:4px">AI 生成内容的不准确、遗漏或误导</li>
+        <li style="margin-bottom:4px">3D 场景在不同设备上的渲染差异或性能波动</li>
+        <li style="margin-bottom:4px">因设备故障、网络问题等不可抗力导致的服务中断</li>
+        <li style="margin-bottom:4px">用户数据因设备丢失、损坏或未授权访问导致的泄露</li>
+      </ul>
+
+      <div style="margin-top:4px;padding:12px 14px;border-radius:12px;background:var(--c-surface-3);border:1px solid var(--c-border);font-size:.9em;color:var(--c-text-2);line-height:1.7">
+        <b style="color:var(--c-text-hi)">如您不同意以上声明：</b>请立即停止使用本应用。继续使用即视为您已仔细阅读并完全接受本声明的全部条款。
+      </div>
+<!-- PRODUCT:DISCLAIMER:END -->
+    </div>
+  </div>
+</div>
+</div>
+<div class="fm-overlay" id="fmOverlay"></div>
+<aside class="fm-drawer" id="fmDrawer" aria-label="菜单面板" aria-hidden="true" inert>
+  <div class="fm-header">
+    <img src="./icon.svg?v=35" alt="" class="fm-icon">
+    <span class="fm-title">问问大师</span>
+    <button class="fm-close" id="fmClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="fm-body">
+    <div class="fm-section">
+      <div class="fm-hd">每日建议</div>
+      <div class="fm-empty">暂无建议，推演后可查看每日运势提示</div>
+    </div>
+    <div class="fm-section">
+      <div class="fm-hd">最近推演</div>
+      <div id="fmRecent"></div>
+      <div class="fm-empty" id="fmRecentEmpty">暂无推演记录</div>
+    </div>
+    <div class="fm-section">
+      <div class="fm-hd">命盘档案</div>
+      <div id="fmProfiles"></div>
+      <div class="fm-empty" id="fmProfilesEmpty">暂无档案</div>
+    </div>
+  </div>
+  <div class="fm-footer">
+    <button type="button" data-panel="guide">使用指南</button>
+    <button type="button" data-panel="about">关于问问大师</button>
+    <button type="button" data-panel="disclaimer">免责声明</button>
+  </div>
+</aside>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s)};
+  /* 步数埋点：只记次数、不记任何个人信息，存本机 localStorage。
+     打开 funnel.html?stats 可查看本机计数。 */
+  function bump(key){
+    try{
+      var s=JSON.parse(localStorage.getItem('wen_funnel_stats_v1')||'{}');
+      s[key]=(s[key]||0)+1;
+      localStorage.setItem('wen_funnel_stats_v1',JSON.stringify(s));
+    }catch(e){}
+  }
+  if(/[?&]stats\b/.test(location.search)){
+    var s={};try{s=JSON.parse(localStorage.getItem('wen_funnel_stats_v1')||'{}');}catch(e){}
+    document.body.innerHTML='<div style="position:relative;z-index:2;max-width:520px;margin:0 auto;padding:40px 22px;font-size:16px;line-height:2.1">'
+      +'<h1 style="font-size:20px;margin-bottom:12px">漏斗步数（本机计数）</h1>'
+      +Object.keys(s).sort().map(function(k){return '<div>'+k+'：<b style="color:#d8a24a">'+s[k]+'</b></div>';}).join('')
+      +'<p style="margin-top:16px;font-size:13px;color:#c9bba6">只统计次数，不含任何个人信息；数字只存在这台设备的浏览器里。</p></div>';
+    window.__wenStatsMode=true;
+    return;
+  }
+  bump('entry_view');
+  /* 视频按屏懒加载：入口首屏只拉 entry 一段；沉浸过场 / 问卷 / 加载仪式
+     的视频等屏幕真正激活时才赋 src。具体路径由末尾引路人脚本通过
+     window.__wenScreenVideos 提供，分岔演出（look/sit）优先于问卷底视频。 */
+  function ensureVideo(el, src) {
+    if (!el || !src) return;
+    if (el.getAttribute('src') !== src) {
+      el.setAttribute('src', src);
+      el.setAttribute('preload', 'auto');
+      try { el.load(); } catch (e) {}
+    }
+  }
+  function syncScreenVideo(name) {
+    var map = window.__wenScreenVideos || {};
+    var el = name === 'immersion' ? $('#immVideo') : (name === 'loading' ? $('.load-video') : null);
+    if (!el) return;
+    ensureVideo(el, map.ritual);
+    var p = el.play(); if (p && p.catch) p.catch(function () {});
+  }
+  var screens={entry:$('#s-entry'),immersion:$('#s-immersion'),quiz:$('#s-quiz'),inter:$('#s-inter'),loading:$('#s-loading')};
+  var exitButton=$('#quitFunnel'),exitDialog=$('#funnelExitDialog');
+  var exitOpen=false,abandoned=false,handoffDue=false,exitFocus=null,exitBackground=[];
+  function show(name){
+    Object.keys(screens).forEach(function(k){screens[k].classList.toggle('active',k===name)});
+    document.documentElement.dataset.funnelScreen=name;
+    exitButton.hidden=name==='entry';
+    syncScreenVideo(name);
+    window.scrollTo(0,0);
+  }
+  function closeExitDialog(){
+    exitDialog.hidden=true;exitOpen=false;
+    exitBackground.forEach(function(item){if(!item.inert)item.el.removeAttribute('inert');});
+    exitBackground=[];
+    if(handoffDue){completeHandoff();return;}
+    if(exitFocus&&exitFocus.isConnected)exitFocus.focus();
+  }
+  exitButton.addEventListener('click',function(){
+    if(exitOpen)return;
+    exitOpen=true;exitFocus=document.activeElement;
+    exitBackground=Object.keys(screens).map(function(k){return {el:screens[k],inert:screens[k].hasAttribute('inert')};});
+    exitBackground.push({el:exitButton,inert:exitButton.hasAttribute('inert')});
+    exitBackground.forEach(function(item){item.el.setAttribute('inert','');});
+    exitDialog.hidden=false;
+    $('#cancelFunnelExit').focus();
+  });
+  $('#cancelFunnelExit').addEventListener('click',closeExitDialog);
+  $('#confirmFunnelExit').addEventListener('click',function(){
+    abandoned=true;
+    clearInterval(loadingInterval);
+    clearTimeout(handoffTimer);
+    // All draft answers live in memory until handoff. Reloading discards only
+    // this unfinished draft, not the selected guide or any saved profile.
+    location.replace('./funnel.html');
+  });
+  exitDialog.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){e.preventDefault();closeExitDialog();return;}
+    if(e.key!=='Tab')return;
+    var first=$('#confirmFunnelExit'),last=$('#cancelFunnelExit');
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
+  var A={who:'self',bd:'',timeStr:'',cityName:'',gen:'male',name:'',concerns:[]};
+
+  /* 入口 → 过场 */
+  var storyTimer=null;
+  $('#btnMenu').addEventListener('click',function(){ window.fmToggle?.(true); });
+  $('#btnStart').addEventListener('click',function(){
+    bump('quiz_start');
+    show('immersion');
+    var iv=$('#immVideo');if(iv){try{iv.currentTime=0;}catch(e){}var ipr=iv.play();if(ipr)ipr.catch(function(){});}
+    var lines=[].slice.call(document.querySelectorAll('[data-line]'));
+    lines.forEach(function(el,i){setTimeout(function(){el.classList.add('show')},500+i*1250);});
+    storyTimer=setTimeout(function(){$('#storyChoices').classList.add('show');},500+lines.length*1250+350);
+  });
+
+  /* 首屏「直接推演」快速填表弹窗：填写完毕后跳过过场动画直接进入结果报告页 */
+  var dcModal=$('#directCalcModal'),dcForm=$('#dcForm'),dcErr=$('#dcError');
+  var dcTrigger=$('#btnDirectCalc'),dcReturnFocus=null;
+  var DC_STYLE_HINTS={
+    companion:'先接住当下感受，再一起把问题拆小。',
+    rigorous:'重结构与条理，清晰列出论断依据。',
+    traditional:'贴近古籍命理语境，点明格局与喜忌。',
+    advisory:'聚焦行动建议，给出当下可落地的方向。'
+  };
+  function validDateStr(v){
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');
+    if(!m)return false;
+    var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+    if(y<1900||y>2100||mo<1||mo>12||d<1||d>31)return false;
+    var dt=new Date(Date.UTC(y,mo-1,d));
+    return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d;
+  }
+  function openDirectModal(){
+    if(!dcModal)return;
+    bump('direct_calc_open');
+    dcReturnFocus=document.activeElement;
+    if(dcErr)dcErr.textContent='';
+    var kicker=$('#dcGuideKicker');
+    var perspective=$('#personaPerspective');
+    if(kicker&&perspective){
+      var label=(perspective.textContent||'月白').split('·')[0].trim();
+      kicker.textContent=label+' · 快速起盘';
+    }
+    dcModal.hidden=false;
+    dcModal.setAttribute('aria-hidden','false');
+    requestAnimationFrame(function(){
+      dcModal.classList.add('open');
+      var title=$('#dcTitle');
+      if(title)try{title.focus({preventScroll:true});}catch(e){}
+    });
+  }
+  function closeDirectModal(restore){
+    if(!dcModal||dcModal.hidden)return;
+    dcModal.classList.remove('open');
+    dcModal.setAttribute('aria-hidden','true');
+    setTimeout(function(){if(!dcModal.classList.contains('open'))dcModal.hidden=true;},200);
+    if(restore&&dcReturnFocus&&dcReturnFocus.isConnected){
+      try{dcReturnFocus.focus({preventScroll:true});}catch(e){}
+    }
+  }
+  window.__wenCloseDirectModal=closeDirectModal;
+  if(dcTrigger)dcTrigger.addEventListener('click',openDirectModal);
+  if(dcModal){
+    dcModal.querySelectorAll('[data-dc-close]').forEach(function(el){
+      el.addEventListener('click',function(){closeDirectModal(true);});
+    });
+    dcModal.querySelectorAll('[data-dc-gen]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var val=btn.getAttribute('data-dc-gen')||'male';
+        var inp=$('#dcGen');if(inp)inp.value=val;
+        dcModal.querySelectorAll('[data-dc-gen]').forEach(function(b){
+          var on=b===btn;
+          b.classList.toggle('on',on);
+          b.setAttribute('aria-checked',String(on));
+        });
+      });
+    });
+    dcModal.querySelectorAll('[data-dc-style]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var val=btn.getAttribute('data-dc-style')||'companion';
+        var inp=$('#dcResultStyle');if(inp)inp.value=val;
+        var hint=$('#dcStyleHint');if(hint&&DC_STYLE_HINTS[val])hint.textContent=DC_STYLE_HINTS[val];
+        dcModal.querySelectorAll('[data-dc-style]').forEach(function(b){
+          var on=b===btn;
+          b.classList.toggle('on',on);
+          b.setAttribute('aria-checked',String(on));
+        });
+      });
+    });
+    var dcSw=$('#dcTrueSolar'),dcSwText=$('#dcTrueSolarText');
+    if(dcSw){
+      dcSw.addEventListener('click',function(){
+        var on=dcSw.classList.toggle('on');
+        dcSw.setAttribute('aria-checked',String(on));
+        if(dcSwText)dcSwText.textContent=(on?'开启':'关闭')+'真太阳时（按出生地经度与均时差校正）';
+      });
+    }
+  }
+  if(dcForm){
+    dcForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      var bd=($('#dcDate')&&$('#dcDate').value||'').trim();
+      var timeStr=($('#dcTime')&&$('#dcTime').value||'').trim()||'09:00';
+      var cityName=($('#dcCity')&&$('#dcCity').value||'').trim();
+      var gen=($('#dcGen')&&$('#dcGen').value)||'male';
+      var resultStyle=($('#dcResultStyle')&&$('#dcResultStyle').value)||'companion';
+      var useTrueSolar=!!($('#dcTrueSolar')&&$('#dcTrueSolar').classList.contains('on'));
+      if(!validDateStr(bd)){
+        if(dcErr)dcErr.textContent=bd?'请输入 1900–2100 之间的有效公历日期。':'请先选择出生日期，再开始推演。';
+        var df=$('#dcDate');if(df)df.focus();
+        return;
+      }
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr)){
+        if(dcErr)dcErr.textContent='请输入有效的出生时间（如 09:00）。';
+        var tf=$('#dcTime');if(tf)tf.focus();
+        return;
+      }
+      if(dcErr)dcErr.textContent='';
+      bump('direct_calc_submit');
+      var payload={
+        v:1,
+        applied:0,
+        direct:true,
+        skipAnim:true,
+        trait:personaKey(),
+        who:'self',
+        bd:bd,
+        timeStr:timeStr,
+        cityName:cityName,
+        gen:gen,
+        name:'',
+        concerns:[],
+        resultStyle:resultStyle,
+        useTrueSolar:useTrueSolar,
+        ts:Date.now()
+      };
+      var serialized=JSON.stringify(payload);
+      try{localStorage.removeItem('wen_load_profile_v1');}catch(err){}
+      try{sessionStorage.removeItem('wen_load_profile_v1');}catch(err){}
+      try{localStorage.setItem('wen_funnel_v1',serialized);}catch(err){}
+      try{sessionStorage.setItem('wen_funnel_v1',serialized);}catch(err){}
+      var shareQuery='';
+      try{
+        var sp=new URLSearchParams(location.search);
+        var sc=sp.get('sharecode');
+        if(sc)shareQuery='?sharecode='+encodeURIComponent(sc);
+      }catch(err){}
+      location.href='./index.html'+shareQuery;
+    });
+  }
+  $('#btnSkipStory').addEventListener('click',function(){if(storyTimer)clearTimeout(storyTimer);branchDone=true;if(branchTimer)clearTimeout(branchTimer);startQuiz();});
+  var branchTimer=null,branchDone=false;
+  var branchBg=null;
+  var PAN_LOOKS=['xiyao-look','muse-look','xingluo-look'];
+  function isPanSrc(src){for(var i=0;i<PAN_LOOKS.length;i++){if(src.indexOf(PAN_LOOKS[i])>=0)return true;}return false;}
+  function branchLoopFrom(v){if(!branchBg||branchBg.pan)return 0;var d=v.duration||6;return Math.max(0,d-1.6);}
+  function useBranchBg(v){
+    if(!branchBg||!v)return;
+    if(v.getAttribute('src')!==branchBg.src){v.src=branchBg.src;try{v.load();}catch(e){}}
+    v.loop=false;
+    try{v.currentTime=branchLoopFrom(v);}catch(e){}
+    var pr=v.play();if(pr)pr.catch(function(){});
+  }
+  function playBranch(src){
+    var iv=$('#immVideo');if(!iv||!src){startQuiz();return;}
+    branchDone=false;
+    branchBg={src:src,pan:isPanSrc(src)};
+    document.getElementById('s-immersion').classList.add('branching');
+    iv.loop=false;iv.src=src;iv.load();
+    try{iv.currentTime=0;}catch(e){}
+    var pr=iv.play();if(pr&&pr.catch)pr.catch(function(){});
+    var finish=function(){if(branchDone)return;branchDone=true;if(branchTimer)clearTimeout(branchTimer);iv.removeEventListener('ended',finish);startQuiz();};
+    iv.addEventListener('ended',finish);
+    branchTimer=setTimeout(finish,9000);
+  }
+  [].slice.call(document.querySelectorAll('#storyChoices button')).forEach(function(b){
+    b.addEventListener('click',function(){
+      if(storyTimer)clearTimeout(storyTimer);
+      var act=b.getAttribute('data-act');bump('story_'+act);
+      var B=window.__wenBranchSrc||{};var src=B[act]||'';
+      if(src)playBranch(src);else startQuiz();
+    });
+  });
+
+  /* 问卷定义 */
+  var QUESTIONS=[
+    {key:'who',title:'这一盘，是为谁起的？',hint:'',type:'opts',options:[
+      {v:'self',t:'为我自己',s:'盘随人走，看得最真'},
+      {v:'other',t:'为别人',s:'填对方的生辰即可'}]},
+    {key:'bd',title:'出生日期是哪一天？',hint:'按公历填写，盘面会自己换算农历与节气。',type:'date'},
+    {key:'timeStr',title:'出生时间呢？',hint:'时辰定命宫与时柱。不知道也没关系，可以先跳过，报告会注明时柱待校。',type:'time',skip:true},
+    {key:'cityName',title:'出生在哪座城市？',hint:'用于真太阳时校正，让时柱更贴近出生地。填城市名即可，如「北京市」。',type:'text',ph:'如：北京市',skip:true,skipLabel:'稍后再填'},
+    {key:'gen',title:'性别是？',hint:'大运顺逆按性别排布，需要这一项。',type:'opts',options:[
+      {v:'male',t:'男'},{v:'female',t:'女'}]},
+    {key:'name',title:'怎么称呼？',hint:'报告里会这样称呼你（或对方）。不填也可以。',type:'text',ph:'名字或昵称',skip:true},
+    {key:'concerns',title:'最近心里压着的是什么事？',hint:'可多选。会在报告里先看这几处。',type:'multi',options:[
+      {v:'career',t:'事业与金钱'},{v:'love',t:'感情与婚姻'},{v:'health',t:'健康状态'},
+      {v:'family',t:'家人关系'},{v:'direction',t:'人生方向'}],skip:true}
+  ];
+  var qi=-1;
+  function startQuiz(){
+    var iv=$('#immVideo');if(iv)iv.pause();
+    show('quiz');qi=0;renderQ();
+    var qv=document.querySelector('#s-quiz .quiz-bg');
+    if(branchBg&&qv){
+      useBranchBg(qv);
+      if(!qv.__branchLoop){qv.__branchLoop=true;qv.addEventListener('timeupdate',function(){
+        if(branchBg&&qv.getAttribute('src')===branchBg.src&&qv.duration&&qv.currentTime>=qv.duration-0.08){try{qv.currentTime=branchLoopFrom(qv);}catch(e){}}
+      });}
+    }else if(qv){
+      var map=window.__wenScreenVideos||{};
+      ensureVideo(qv,map.quiz);qv.loop=true;
+      var pr=qv.play();if(pr&&pr.catch)pr.catch(function(){});
+    }
+  }
+  /* 选项层叠入场：问卷挂载区内的直接子元素逐个升起 */
+  function staggerIn(){
+    var nodes=document.querySelectorAll('#qmount .opts .opt, #qmount .field, #qmount .rowbtns');
+    nodes.forEach(function(el,i){
+      el.classList.add('stag');
+      el.style.transitionDelay=(i*45)+'ms';
+    });
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      nodes.forEach(function(el){el.classList.add('in');});
+      setTimeout(function(){nodes.forEach(function(el){el.classList.remove('stag','in');el.style.transitionDelay='';});},700);
+    });});
+  }
+  function renderQ(){
+    bump('step_'+(qi+1));
+    var q=QUESTIONS[qi];
+    $('#pcount').textContent=(qi+1)+' / '+QUESTIONS.length;
+    $('#pbar').style.width=((qi)/QUESTIONS.length*100)+'%';
+    $('#btnBack').classList.toggle('on',qi>0);
+    $('#qerr').textContent='';
+    if(q.key==='name'&&A.who==='other'){$('#qtitle').textContent='对方怎么称呼？';}
+    else{$('#qtitle').textContent=q.title;}
+    $('#qhint').textContent=q.hint||'';
+    var m=$('#qmount');m.innerHTML='';
+    if(q.type==='opts'){
+      var box=document.createElement('div');box.className='opts';
+      q.options.forEach(function(o){
+        var b=document.createElement('button');b.className='opt';b.innerHTML=o.t+(o.s?'<small>'+o.s+'</small>':'');
+        b.addEventListener('click',function(){A[q.key]=o.v;next();});
+        box.appendChild(b);
+      });
+      m.appendChild(box);
+    }else if(q.type==='multi'){
+      var box2=document.createElement('div');box2.className='opts';
+      var picked=new Set(A.concerns);
+      q.options.forEach(function(o){
+        var b=document.createElement('button');b.className='opt'+(picked.has(o.v)?' sel':'');b.textContent=o.t;
+        b.addEventListener('click',function(){
+          if(picked.has(o.v)){picked.delete(o.v);b.classList.remove('sel');}
+          else{picked.add(o.v);b.classList.add('sel');}
+        });
+        box2.appendChild(b);
+      });
+      m.appendChild(box2);
+      m.appendChild(btnRow('继续',function(){A.concerns=Array.from(picked);next();},'跳过',function(){A.concerns=[];next();}));
+    }else{
+      var f=document.createElement('div');f.className='field';
+      var inp=document.createElement('input');
+      inp.type=q.type==='date'?'date':(q.type==='time'?'time':'text');
+      if(q.ph)inp.placeholder=q.ph;
+      if(q.key==='bd'&&A.bd)inp.value=A.bd;
+      if(q.key==='timeStr'&&A.timeStr)inp.value=A.timeStr;
+      if(q.key==='cityName'&&A.cityName)inp.value=A.cityName;
+      if(q.key==='name'&&A.name)inp.value=A.name;
+      f.appendChild(inp);m.appendChild(f);
+      var confirm=function(){
+        var v=(inp.value||'').trim();
+        if(q.key==='bd'){
+          if(!v){$('#qerr').textContent='先选一个出生日期，才好起盘。';return;}
+          A.bd=v;
+        }else if(q.key==='timeStr'){A.timeStr=v;}
+        else if(q.key==='cityName'){A.cityName=v;}
+        else if(q.key==='name'){A.name=v;}
+        next();
+      };
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter')confirm();});
+      m.appendChild(btnRow('确认',confirm,q.skip?(q.skipLabel||'跳过'):null,function(){
+        if(q.key==='timeStr')A.timeStr='';if(q.key==='cityName')A.cityName='';if(q.key==='name')A.name='';
+        next();
+      }));
+      setTimeout(function(){if(!exitOpen&&!abandoned)try{inp.focus({preventScroll:true});}catch(e){}},80);
+    }
+    staggerIn();
+  }
+  function btnRow(primary,fn,skipLabel,skipFn){
+    var r=document.createElement('div');r.className='rowbtns';
+    var p=document.createElement('button');p.className='btn primary';p.textContent=primary;p.addEventListener('click',fn);r.appendChild(p);
+    if(skipLabel){var s=document.createElement('button');s.className='btn ghost';s.textContent=skipLabel;s.addEventListener('click',skipFn);r.appendChild(s);}
+    return r;
+  }
+  /* 题目滑动切换：旧题向左滑出淡去，新题从右侧滑入（返回时方向相反） */
+  var qAnimating=false,pendingNav=null;
+  var interShown=false;
+  var flowLocked=false; /* 中段过场期间不接受上一题 / 下一题，避免定时器与动画互相抢状态 */
+  function showInter(target){
+    flowLocked=true;pendingNav=null;qAnimating=false;
+    show('inter');
+    var v=document.querySelector('#s-inter .inter-video');
+    if(v){
+      if(branchBg){useBranchBg(v);}
+      else{var map=window.__wenScreenVideos||{};ensureVideo(v,map.quiz);v.loop=true;try{v.currentTime=0;}catch(e){}var pr=v.play();if(pr)pr.catch(function(){});}
+    }
+    setTimeout(function(){flowLocked=false;show('quiz');qi=target;renderQ();},2300);
+  }
+  function transitionTo(target,dir){
+    if(target>=QUESTIONS.length){finish();return;}
+    if(dir>0&&qi===3&&target===4&&!interShown){interShown=true;showInter(target);return;}
+    if(qAnimating){pendingNav=[target,dir];return;}
+    qAnimating=true;
+    var body=document.querySelector('.qbody');
+    body.style.transition='opacity .18s ease,transform .18s ease';
+    body.style.opacity='0';
+    body.style.transform='translateX('+(dir>0?-20:20)+'px)';
+    setTimeout(function(){
+      qi=target;renderQ();
+      body.style.transition='none';
+      body.style.opacity='0';
+      body.style.transform='translateX('+(dir>0?24:-24)+'px)';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        body.style.transition='opacity .32s cubic-bezier(.22,.9,.24,1),transform .32s cubic-bezier(.22,.9,.24,1)';
+        body.style.opacity='1';
+        body.style.transform='none';
+        setTimeout(function(){
+          qAnimating=false;
+          if(pendingNav){var p=pendingNav;pendingNav=null;transitionTo(p[0],p[1]);}
+        },340);
+      });});
+    },190);
+  }
+  function next(){if(flowLocked)return;transitionTo(qi+1,1);}
+  $('#btnBack').addEventListener('click',function(){if(flowLocked)return;if(qi>0)transitionTo(qi-1,-1);});
+
+  /* 加载仪式 → 交接 */
+  var LINES_BY_PERSONA={diyan:['焱绒正在为你算财…','财星落位，用神归仓…','大运流年，逐年盘点中…','最后一笔账，焱绒再替你算一遍…'],yuchen:['玉宸正在为你看事业…','命宫落定，官星归位…','大运流年，逐年拆解中…','最后一处关窍，玉宸再替你看一眼…'],moonfox:['月白正在为你翻册…','四柱落定，十神归位…','东西两面的盘，一并展开…','最后一页，月白再替你看一眼…'],xiyao:['夕瑶正在为你看姻缘…','红线牵定，配偶宫开…','桃花与流年，逐一对上中…','最后一段缘，夕瑶再替你看一眼…'],xingluo:['星罗正在为你观星…','星盘展开，宫位落定…','行星相位，逐一对照中…','最后一颗星，星罗再替你看一眼…'],muse:['絮羽正在为你洗牌…','牌阵展开，元素归位…','月亮与水星，逐一对照中…','最后一张牌，絮羽再替你翻开…']};
+  /* 引路人可以在问卷途中切换，加载文案必须在提交那一刻重新读取，
+     不能沿用页面加载时缓存的 LINES。 */
+  function personaKey(){
+    var k=window.__wenSelectedPersona;
+    try{k=k||localStorage.getItem('wen_funnel_persona');}catch(e){}
+    return LINES_BY_PERSONA[k]?k:'moonfox';
+  }
+  var finished=false,loadingInterval=null,handoffTimer=null;
+  function completeHandoff(){
+    if(abandoned)return;
+    if(exitOpen){handoffDue=true;return;}
+    handoffDue=false;
+    var payload={
+      v:1,applied:0,trait:personaKey(),who:A.who,bd:A.bd,timeStr:A.timeStr||'',cityName:A.cityName||'',
+      gen:A.gen,name:A.name||'',concerns:A.concerns,ts:Date.now()
+    };
+    /* Do not alter previous data until the visitor actually leaves the flow. */
+    var serialized=JSON.stringify(payload);
+    try{localStorage.removeItem('wen_load_profile_v1');}catch(e){}
+    try{sessionStorage.removeItem('wen_load_profile_v1');}catch(e){}
+    try{localStorage.setItem('wen_funnel_v1',serialized);}catch(e){}
+    try{sessionStorage.setItem('wen_funnel_v1',serialized);}catch(e){}
+    var shareQuery='';
+    try{
+      var sp=new URLSearchParams(location.search);
+      var sc=sp.get('sharecode');
+      if(sc)shareQuery='?sharecode='+encodeURIComponent(sc);
+    }catch(e){}
+    location.href='./index.html'+shareQuery;
+  }
+  function finish(){
+    if(finished)return; finished=true; /* 最后一题双击不能提交两次 */
+    bump('quiz_done');
+    var LINES=LINES_BY_PERSONA[personaKey()];
+    show('loading');
+    var lt=$('#ltext');
+    var i=0;lt.textContent=LINES[0];
+    loadingInterval=setInterval(function(){
+      i++;if(i>=LINES.length)return;
+      lt.classList.add('fadeout');
+      setTimeout(function(){lt.textContent=LINES[i];lt.classList.remove('fadeout');},190);
+    },1900);
+    handoffTimer=setTimeout(function(){clearInterval(loadingInterval);completeHandoff();},1900*LINES.length+500);
+  }
+})();
+
+/* 统计页已替换整个 body：跳过所有菜单/角色绑定，避免 null.addEventListener。 */
+(function(){
+  "use strict";
+  if(window.__wenStatsMode)return;
+/* 首屏菜单抽屉：与原首页菜单同源（档案读同一 IndexedDB），在本页打开，不跳页 */
+var fmLoaded=false;
+var fm$=function(s){return document.querySelector(s)};
+function fmToggle(open){
+  var dw=fm$('#fmDrawer'),ov=fm$('#fmOverlay');
+  dw.classList.toggle('open',open);ov.classList.toggle('open',open);
+  dw.setAttribute('aria-hidden',String(!open));
+  if(open)dw.removeAttribute('inert');else dw.setAttribute('inert','');
+  if(open&&!fmLoaded){fmLoaded=true;fmRender();}
+}
+window.fmToggle=fmToggle; /* 入口按钮的监听器在另一个 IIFE 里 */
+function fmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmCard(p,meta){
+  return '<button type="button" class="fm-card" data-pid="'+Number(p.id)+'"><span class="fm-ava">'+fmEsc(String(p.name||'未').charAt(0))+'</span><span class="fm-info"><span class="fm-name">'+fmEsc(p.name||'未命名')+'</span><span class="fm-meta" style="display:block">'+fmEsc(meta)+'</span></span><span class="fm-arrow">›</span></button>';
+}
+function fmRender(){
+  var req;
+  // Keep the version and schema in sync with initDB in src/main.js. Version 3
+  // also repairs empty v2 databases created by older versions of this menu.
+  try{ req=indexedDB.open('TJ_Bazi',3); }catch(e){ return; }
+  req.onupgradeneeded=function(){
+    var db=req.result;
+    var store=db.objectStoreNames.contains('profiles')
+      ? req.transaction.objectStore('profiles')
+      : db.createObjectStore('profiles',{keyPath:'id',autoIncrement:true});
+    if(!store.indexNames.contains('updatedAt'))store.createIndex('updatedAt','updatedAt',{unique:false});
+  };
+  req.onsuccess=function(){
+    var db=req.result;
+    db.onversionchange=function(){db.close();};
+    if(!db.objectStoreNames.contains('profiles')){db.close();return;}
+    var tx=db.transaction('profiles','readonly');
+    tx.oncomplete=tx.onerror=tx.onabort=function(){db.close();};
+    var get=tx.objectStore('profiles').getAll();
+    get.onsuccess=function(){
+      var list=(get.result||[]).slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+      if(!list.length)return;
+      fm$('#fmRecentEmpty').style.display='none';
+      fm$('#fmProfilesEmpty').style.display='none';
+      fm$('#fmRecent').innerHTML=list.slice(0,3).map(function(p){return fmCard(p,'最近关注：'+(p.q||'综合'));}).join('');
+      fm$('#fmProfiles').innerHTML=list.slice(0,8).map(function(p){return fmCard(p,(p.bd||'')+' · '+(p.gen==='female'?'女':'男'));}).join('');
+      document.querySelectorAll('.fm-card').forEach(function(el){
+        el.addEventListener('click',function(){
+          var pid=el.getAttribute('data-pid');
+          try{ localStorage.setItem('wen_load_profile_v1',pid); }catch(e){}
+          try{ sessionStorage.setItem('wen_load_profile_v1',pid); }catch(e){}
+          var shareQuery='';
+          try{
+            var sp=new URLSearchParams(location.search);
+            var sc=sp.get('sharecode');
+            if(sc)shareQuery='?sharecode='+encodeURIComponent(sc);
+          }catch(e){}
+          location.href='./index.html'+shareQuery;
+        });
+      });
+    };
+  };
+}
+fm$('#fmClose').addEventListener('click',function(){ fmToggle(false); });
+fm$('#fmOverlay').addEventListener('click',function(){ fmToggle(false); });
+document.querySelectorAll('.fm-footer button').forEach(function(b){
+  b.addEventListener('click',function(){ fmToggle(false); fmOpenPanel(b.getAttribute('data-panel')); });
+});
+
+/* 三个面板改为本页弹出（内容与原应用一致） */
+/* PRODUCT:GUIDE:BEGIN */
+var FM_GUIDE={
+  "tour": {
+    "k": "从这里开始",
+    "t": "一起看看，慢慢探索",
+    "d": "选择一位引路人，从自己的问题出发，一步步走进命盘。",
+    "steps": [
+      [
+        "选择引路人",
+        "首次进入在漏斗首屏挑选同行形象。每位引路人都有自己的阅读路线：决定先看哪张卡、切换东方或西方视图、打开哪款工具，以及带着什么问题去「问问」。引路人不参与命盘计算；进入报告后，可在菜单点「返回入口页」重新选择。"
+      ],
+      [
+        "填写出生信息",
+        "填写日期、时间与出生地后开始推演。时间和地点会影响时柱、上升与宫位，请尽量填写准确。结果出现后会停留，点击「查看报告」继续。"
+      ],
+      [
+        "阅读报告",
+        "先看合并后的「同行 / 引路人指引」卡：人物场景、真实速读与四步路线都在同一张卡里；点路线可直接跳到对应卡片、打开对应工具或预填一个追问。顶部切换东方与西方，底部切换命盘、运势和关系；专业数值默认收起，点「查看专业数值」展开核对。"
+      ],
+      [
+        "继续探索",
+        "预告页与报告里的路线会按引路人分别打开答案之书、事业大师、合盘助手、择日助手、塔罗大师或星座助手；「问问」也可结合当前命盘上下文继续追问。档案与偏好保存在本机浏览器。"
+      ]
+    ]
+  },
+  "eastern": {
+    "k": "东方命理",
+    "t": "先看一览，再看依据",
+    "d": "四柱和五行是一套传统的解读方式，不是对人生的定论。",
+    "steps": [
+      [
+        "日主与四柱",
+        "四柱由出生的年、月、日、时组成。日柱的天干称为日主，是阅读其余干支关系的起点。"
+      ],
+      [
+        "五行与用神",
+        "一览显示日主、强弱、用神和格局。先读结论，再打开「五行结构」查看分布与依据；不同方法的判断可能不同。"
+      ],
+      [
+        "时间与关系",
+        "在运势页查看大运、流年等时间线，在关系页阅读相处角度；结合现实处境判断，不必照单全收。"
+      ]
+    ]
+  },
+  "western": {
+    "k": "西方星象",
+    "t": "从太阳、月亮和上升开始",
+    "d": "出生时间和地点会影响结果。星盘按出生地时区及历史夏令时计算；夏令时切换时的重复或不存在的时间可能产生偏差。",
+    "steps": [
+      [
+        "认识三个起点",
+        "太阳、月亮和上升分别是占星解读中常用的三个视角。继续阅读可查看行星、宫位和相位。"
+      ],
+      [
+        "与星盘互动",
+        "拖动场景可旋转视角，点击人物可收起立绘，再用「显示立绘」恢复。鼠标滚轮可缩放，复位按钮可返回初始视角。设备不支持 3D 时仍可阅读文字报告。"
+      ],
+      [
+        "查看星座参考",
+        "星座运势文字和分值按日期与星座生成，不是实时天象或现实事件预测；六维图也是星座模板，并非科学测量。"
+      ],
+      [
+        "探索灵数",
+        "关系页也提供基于出生日期的生命灵数体验。它是另一种解读框架，并非科学测量。"
+      ]
+    ]
+  },
+  "glossary": {
+    "k": "常用术语",
+    "t": "遇到生词，先看这里",
+    "d": "这些解释帮助你理解报告里的基本概念。",
+    "terms": [
+      [
+        "四柱",
+        "东方",
+        "出生年、月、日、时对应的四组干支。"
+      ],
+      [
+        "日主",
+        "东方",
+        "日柱的天干，是四柱解读的参照。"
+      ],
+      [
+        "用神",
+        "东方",
+        "传统命理中用于分析命局平衡的要素。"
+      ],
+      [
+        "大运 / 流年",
+        "东方",
+        "分别指较长阶段与单年的时间线索。"
+      ],
+      [
+        "上升",
+        "西方",
+        "出生时东方地平线升起的星座，受时间和地点影响。"
+      ],
+      [
+        "相位",
+        "西方",
+        "星盘中天体之间的特定角度关系。"
+      ],
+      [
+        "引路人",
+        "体验",
+        "陪你阅读报告的叙事角色：在一张同行 / 引路人卡里决定先看哪张卡、打开哪款工具与追问方向；「问问」也会借用这位引路人的口吻与判断路径作答，但排盘与结论不参与、不改写。"
+      ],
+      [
+        "速读与专业数值",
+        "阅读",
+        "报告先给结论与行动建议；表格、结构表等专业数值默认收起，可按需展开核对。"
+      ]
+    ]
+  },
+  "faq": {
+    "k": "常见问题",
+    "t": "使用前，了解这些",
+    "d": "信息越准确，越方便你理解这份报告的计算前提。",
+    "faqs": [
+      [
+        "不记得出生时间怎么办？",
+        "请尽量核实。表单默认时间是 09:00；如果不确定，结果只是按所填时间计算，时柱和上升等内容可能不同。"
+      ],
+      [
+        "引路人会影响命盘吗？",
+        "不会。引路人决定的是阅读路线：先看哪张卡、用东方还是西方视图、打开哪款工具、预填哪个追问；「问问」回答时会代入这位引路人的性格、语气与偏向路径，但排盘、评分与结论都不参与、不改写。在报告菜单点「返回入口页」可以重新选择。"
+      ],
+      [
+        "报告里的专业数据在哪里看？",
+        "命理、运势与关系分区顶部先给速读与行动建议，星相分区直接用标签切换星盘、黄道与灵数；表格、结构表等专业数值默认收起，点「查看专业数值」即可展开核对。"
+      ],
+      [
+        "信息会保存或发送吗？",
+        "出生信息在本地参与计算；档案和部分偏好保存在本机浏览器。问问对话默认使用内置模型，问题和相关上下文会发送给所选服务商；若自行配置第三方 API Key，密钥也会发送给该服务商。请避免输入敏感信息并留意其隐私政策。"
+      ],
+      [
+        "天气和定位如何使用？",
+        "打开菜单、穿搭或风水工具会尝试定位并联网查询。未授权时天气会尝试使用北京默认值；风水周边查询也会向外部服务发送坐标。"
+      ],
+      [
+        "结果可以用来做决定吗？",
+        "不建议。报告和 AI 回答可能不准确，仅供文化体验与自我反思。医疗、法律、财务等重要决定请结合现实情况并咨询专业人士。"
+      ]
+    ]
+  }
+};
+/* PRODUCT:GUIDE:END */
+function fmGuideRender(key){
+  var c=FM_GUIDE[key];if(!c)return;
+  var h='<div class="ng-kicker">'+c.k+'</div><h3 class="ng-title">'+c.t+'</h3><p class="ng-desc">'+c.d+'</p>';
+  if(c.steps)h+=c.steps.map(function(s,i){return '<div class="ng-step-card"><span class="step-num">'+String(i+1).padStart(2,'0')+'</span><div class="step-content"><h4>'+s[0]+'</h4><p>'+s[1]+'</p></div></div>';}).join('');
+  if(c.terms)h+=c.terms.map(function(s){return '<div class="ng-glossary-item"><div class="term-hd"><span class="term-name">'+s[0]+'</span><span class="term-tag">'+s[1]+'</span></div><p class="term-desc">'+s[2]+'</p></div>';}).join('');
+  if(c.faqs)h+=c.faqs.map(function(s){return '<div class="ng-faq-item"><h4 class="faq-q">'+s[0]+'</h4><p class="faq-a">'+s[1]+'</p></div>';}).join('');
+  fm$('#fmGuideBody').innerHTML=h;
+  document.querySelectorAll('.fm-tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-gtab')===key);});
+}
+document.querySelectorAll('.fm-tabs button').forEach(function(b){
+  b.addEventListener('click',function(){ fmGuideRender(b.getAttribute('data-gtab')); });
+});
+function fmOpenPanel(name){
+  var el=name==='guide'?fm$('#fmGuide'):name==='about'?fm$('#aboutModal'):fm$('#disclaimerModal');
+  if(!el)return;
+  if(name==='guide')fmGuideRender('tour');
+  el.classList.add('open');el.setAttribute('aria-hidden','false');
+}
+document.querySelectorAll('#fmPanels [data-fmclose]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var m=el.closest('.modal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');}
+  });
+});
+
+/* 首屏右上角选择引路人，全漏斗换人。 */
+var PERSONAS={
+  diyan:{name:'焱绒',title:'财富',focus:'财富推演',entry:'./art/diyan-entry2.mp4?v=76',entryPoster:'./art/diyan-entry2-poster.webp',
+    ritual:'./art/diyan-ritual.mp4?v=76',ritualPoster:'./art/diyan-ritual-poster.webp',look:'./art/diyan-look.mp4?v=76',sit:'./art/diyan-sit.mp4?v=76',
+    quiz:'./art/diyan-quiz.mp4?v=76',poster:'./art/diyan-lord.webp',firstLine:'焱绒正在为你算财…'},
+  yuchen:{name:'玉宸',title:'事业',focus:'事业推演',entry:'./art/yuchen-entry.mp4?v=76',entryPoster:'./art/yuchen-lord.webp',
+    ritual:'./art/yuchen-ritual.mp4?v=76',ritualPoster:'./art/yuchen-lord.webp',look:'./art/yuchen-look.mp4?v=76',sit:'./art/yuchen-sit2.mp4?v=76',
+    quiz:'./art/yuchen-quiz.mp4?v=76',poster:'./art/yuchen-lord.webp',firstLine:'玉宸正在为你看事业…'},
+  moonfox:{name:'月白',title:'神秘人',focus:'全能推演',entry:'./art/yuebai-entry.mp4?v=76',entryPoster:'./art/yuebai-lord.webp',
+    ritual:'./art/yuebai-ritual.mp4?v=76',ritualPoster:'./art/yuebai-lord.webp',look:'./art/yuebai-look.mp4?v=76',sit:'./art/yuebai-sit.mp4?v=76',
+    quiz:'./art/yuebai-quiz.mp4?v=76',poster:'./art/yuebai-lord.webp',firstLine:'月白正在为你翻册…'},
+  xiyao:{name:'夕瑶',title:'姻缘',focus:'姻缘推演',entry:'./art/xiyao-entry.mp4?v=76',entryPoster:'./art/xiyao-lord.webp',
+    ritual:'./art/xiyao-ritual.mp4?v=76',ritualPoster:'./art/xiyao-lord.webp',look:'./art/xiyao-look.mp4?v=76',sit:'./art/xiyao-sit.mp4?v=76',
+    quiz:'./art/xiyao-quiz.mp4?v=76',poster:'./art/xiyao-lord.webp',firstLine:'夕瑶正在为你看姻缘…'},
+  xingluo:{name:'星罗',title:'占星术',focus:'占星推演',entry:'./art/xingluo-entry.mp4?v=76',entryPoster:'./art/xingluo-lord.webp',
+    ritual:'./art/xingluo-ritual.mp4?v=76',ritualPoster:'./art/xingluo-lord.webp',look:'./art/xingluo-look.mp4?v=76',sit:'./art/xingluo-sit.mp4?v=76',
+    quiz:'./art/xingluo-quiz.mp4?v=76',poster:'./art/xingluo-lord.webp',firstLine:'星罗正在为你观星…'},
+  muse:{name:'絮羽',title:'卡罗大师',focus:'塔罗推演',entry:'./art/muse-entry.mp4?v=76',entryPoster:'./art/muse-lord.webp',
+    ritual:'./art/muse-ritual.mp4?v=76',ritualPoster:'./art/muse-lord.webp',look:'./art/muse-look.mp4?v=76',sit:'./art/muse-sit.mp4?v=76',
+    quiz:'./art/muse-quiz.mp4?v=76',poster:'./art/muse-lord.webp',firstLine:'絮羽正在为你洗牌…'}
+};
+/* 引路人阅读路线：chips 与 src/ui/guide-route.js 的 GUIDE_ROUTES 逐值一致。
+   funnel.html 是 public/ 下的独立页，不能用 ES module 导入，故保留这份小表；
+   tools/test-guide-route.mjs 会校验两处不漂移。 */
+var GUIDE_ROUTES={
+  "moonfox":{"chips":["四柱与日主","星盘三核","答案之书","问问追问"]},
+  "yuchen":{"chips":["人生时间线","年度趋势","事业大师","问问追问"]},
+  "xiyao":{"chips":["亲密关系","八字合盘","合盘助手","问问追问"]},
+  "diyan":{"chips":["年度趋势","人生时间线","择日助手","问问追问"]},
+  "muse":{"chips":["当下关注","梅花易数","塔罗大师","问问追问"]},
+  "xingluo":{"chips":["星盘三核","十大星曜","星座助手","问问追问"]}
+};
+/* 首屏按钮的「对应元素」：与 src/ui/entry-personas.js 的 GUIDE_ELEMENTS 逐值一致，
+   tools/test-guide-cta-shape.mjs 校验两处不漂移。六位共用 art/cta-foil.webp 精致贴图，
+   各自只按主题块的 --cta-foil-hue 旋色并显示自己的元素徽记。 */
+var CTA_ELEMENTS={
+  "moonfox":{"element":"月与水","shape":"月牙水波贴图","motif":"蓝色狐火 / 水面 / 狐面具","texture":"art/cta-foil.webp","foilHue":"157deg"},
+  "yuchen":{"element":"玉与木","shape":"玉圭贴图","motif":"绿玉凤冠 / 玉印 / 竹影回廊","texture":"art/cta-foil.webp","foilHue":"26deg"},
+  "xiyao":{"element":"桃花与红线","shape":"四瓣桃花贴图","motif":"红线 / 桃花簪 / 同心结","texture":"art/cta-foil.webp","foilHue":"-71deg"},
+  "diyan":{"element":"金与铜钱","shape":"元宝金锭贴图","motif":"金算盘 / 铜钱串 / 元宝","texture":"art/cta-foil.webp","foilHue":"-8deg"},
+  "muse":{"element":"羽与牌","shape":"斜角塔罗牌贴图","motif":"悬浮牌弧 / 羽毛","texture":"art/cta-foil.webp","foilHue":"-3deg"},
+  "xingluo":{"element":"星与黄道","shape":"星芒贴图","motif":"星图卷 / 黄道环 / 星座连线","texture":"art/cta-foil.webp","foilHue":"180deg"}
+};
+/* 沉浸过场三句与问卷中段过场：随引路人切换（V6.1 文案，一人一版）。 */
+var IMMERSION_BY_PERSONA={
+  moonfox:['庭院的水面静了，狐火为你亮着。','你心里压着的那件事，<span class="hl">不必先说出口</span>。','报上生辰，我替你翻开那一页。'],
+  yuchen:['回廊的灯已经点上了。','事业这一局，落子之前，<span class="hl">先看清盘面</span>。','报上生辰，容我细看。'],
+  xiyao:['桃树下的红线，已经为你留好了。','心里的那个人、那件事，<span class="hl">不必先说出口</span>。','报上生辰，我替你翻一翻姻缘簿。'],
+  diyan:['藏宝阁的门，为你开了一扇。','财路进退，<span class="hl">心里先有个数</span>。','报上生辰，我替你拨一拨这盘账。'],
+  muse:['牌已经洗好了，烛光正静。','问题先放在心里，<span class="hl">牌会自己说话</span>。','报上生辰，我们一张一张看。'],
+  xingluo:['观星台的穹顶已经打开了。','你出生那一刻的星空，<span class="hl">一直在等你回头看</span>。','报上生辰，我替你把它重新画出来。']
+};
+var INTER_BY_PERSONA={
+  moonfox:'根基已定。<br>再陪我走几步。',
+  yuchen:'根基已定。<br>再问你几句要紧的。',
+  xiyao:'日子记下了。<br>再问你几句心里话。',
+  diyan:'底细摸清了。<br>再问你几句关键的。',
+  muse:'前半副牌已成形。<br>再抽几张。',
+  xingluo:'星位已锚定。<br>再确认几处坐标。'
+};
+/* 首屏自动应用一次：look/sit 预取推迟到空闲，避免与 entry 视频抢带宽。 */
+var firstPersonaApply=true;
+function fmSetVideo(sel,src,poster){
+  var v=fm$(sel);if(!v)return;
+  if(poster)v.setAttribute('poster',poster);
+  if(v.getAttribute('src')!==src){
+    v.setAttribute('src',src);v.load();
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+  }
+}
+function fmPersona(){
+  try{var p=localStorage.getItem('wen_funnel_persona');return PERSONAS[p]?p:'moonfox';}catch(e){return 'moonfox';}
+}
+function fmApplyPersona(key){
+  var P=PERSONAS[key];if(!P)return;
+  window.__wenSetFunnelTheme(key);
+  window.__wenSelectedPersona=key;
+  window.__wenBranchSrc={look:P.look||'',sit:P.sit||''};
+  /* 供按屏懒加载使用的视频路径表；漏斗首屏只保留 entry 一段视频。 */
+  window.__wenScreenVideos={entry:P.entry,ritual:P.ritual,quiz:P.quiz};
+  /* 首屏加载时不与 entry 视频抢带宽：look/sit 预取推迟到空闲；
+     引路人手动切换时仍然立即预取。 */
+  var deferPrefetch = firstPersonaApply;
+  var prefetch = function () { [P.look, P.sit].forEach(function (u) { if (u) { try { fetch(u).catch(function () {}); } catch (e) {} } }); };
+  if (deferPrefetch && typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(prefetch, { timeout: 4000 });
+  } else if (deferPrefetch) {
+    setTimeout(prefetch, 1500);
+  } else {
+    prefetch();
+  }
+  try{localStorage.setItem('wen_funnel_persona',key);}catch(e){}
+  fmSetVideo('#entryVideo',P.entry,P.entryPoster);
+  var bn=fm$('#brandName');if(bn)bn.textContent=P.name;
+  var ev=fm$('#entryVideo');if(ev)ev.setAttribute('aria-label',P.name);
+  /* 已激活过（已赋过 src）的视频跟着换人；未激活的屏幕等到 show() 时再加载 */
+  var imm=fm$('#immVideo');if(imm&&imm.hasAttribute('src'))fmSetVideo('#immVideo',P.ritual,P.ritualPoster);
+  var qb=fm$('.quiz-bg');if(qb&&qb.hasAttribute('src'))fmSetVideo('.quiz-bg',P.quiz,P.poster);
+  var iv=fm$('.inter-video');if(iv&&iv.hasAttribute('src'))fmSetVideo('.inter-video',P.quiz,P.poster);
+  var lv=fm$('.load-video');if(lv&&lv.hasAttribute('src'))fmSetVideo('.load-video',P.ritual,P.ritualPoster);
+  var qi=fm$('#qwhoImg');if(qi)qi.src=P.poster;
+  var qn=fm$('#qwhoName');if(qn)qn.textContent=P.name+' 问';
+  var la=fm$('#loadAvatar');if(la)la.src=P.poster;
+  var lt=fm$('#ltext');if(lt)lt.textContent=P.firstLine;
+  var im=IMMERSION_BY_PERSONA[key];
+  if(im)document.querySelectorAll('#s-immersion [data-line]').forEach(function(el,i){if(im[i]!=null)el.innerHTML=im[i];});
+  var il=fm$('#s-inter .inter-line');if(il&&INTER_BY_PERSONA[key])il.innerHTML=INTER_BY_PERSONA[key];
+  fm$('#personaLabel').textContent=P.name;
+  fm$('#personaPerspective').textContent=P.name+' · '+P.focus;
+  var gr=GUIDE_ROUTES[key];
+  var routeEl=fm$('#personaRoute');
+  if(routeEl&&gr)routeEl.textContent=gr.chips.join(' → ');
+  var ce=CTA_ELEMENTS[key],startBtn=fm$('#btnStart');
+  if(startBtn&&ce){startBtn.dataset.guideElement=ce.element;
+    startBtn.setAttribute('title',P.name+' · '+ce.element+' · '+ce.shape);}
+  fm$('#personaToggle').setAttribute('aria-label','当前引路人：'+P.name+'，切换引路人');
+  fm$('#personaToggle').setAttribute('data-persona',key);
+  document.querySelectorAll('#personaOptions [data-persona]').forEach(function(b){
+    var on=b.getAttribute('data-persona')===key;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  });
+  firstPersonaApply=false;
+}
+var personaToggle=fm$('#personaToggle'),personaOptions=fm$('#personaOptions');
+function fmSetPersonaOpen(open,restoreFocus){
+  personaOptions.hidden=!open;
+  personaToggle.setAttribute('aria-expanded',String(open));
+  if(restoreFocus)personaToggle.focus();
+}
+personaToggle.addEventListener('click',function(){fmSetPersonaOpen(personaOptions.hidden,false);});
+document.querySelectorAll('#personaOptions [data-persona]').forEach(function(b){
+  b.addEventListener('click',function(){
+    fmApplyPersona(b.getAttribute('data-persona'));
+    fmSetPersonaOpen(false,true);
+  });
+});
+document.addEventListener('click',function(e){
+  if(!personaOptions.hidden&&!e.target.closest('.persona-switch'))fmSetPersonaOpen(false,false);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var dc=document.getElementById('directCalcModal');
+  if(dc&&!dc.hidden&&dc.classList.contains('open')){e.preventDefault();window.__wenCloseDirectModal?.(true);return;}
+  if(!personaOptions.hidden){e.preventDefault();fmSetPersonaOpen(false,true);return;}
+  var panel=document.querySelector('#fmPanels .modal.open');
+  if(panel){e.preventDefault();panel.classList.remove('open');panel.setAttribute('aria-hidden','true');
+    if(guideRouteBtn)guideRouteBtn.focus();}
+});
+fmApplyPersona(fmPersona());
+/* 首屏不再复述「引路人做什么」：想看的人点路线条，进入已有的「使用指南」。 */
+var guideRouteBtn=fm$('#btnGuideRoute');
+if(guideRouteBtn)guideRouteBtn.addEventListener('click',function(){
+  fmOpenPanel('guide');
+  var close=fm$('#fmGuide .modal-close');if(close)close.focus();
+});
+})();
+</script>
+</body>
+</html>
