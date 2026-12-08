@@ -119,6 +119,7 @@ export function openResultView(secId = 's-ming') {
         btn.classList.toggle('active', on);
         btn.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+      syncTabGroupA11y(eastGroup);
     }
   }
   if (astroGroup) {
@@ -137,13 +138,14 @@ export function openResultView(secId = 's-ming') {
     const btnView = btn.dataset.view;
     const on = btnView === viewName;
     btn.classList.toggle('active', on);
-    btn.setAttribute('aria-current', on ? 'page' : 'false');
     if (on) activeDockBtn = btn;
   });
+  syncDockA11y(activeDockBtn);
   const aiFab = document.getElementById('aiFab');
   if (aiFab) {
     aiFab.classList.remove('active');
-    aiFab.setAttribute('aria-current', 'false');
+    aiFab.removeAttribute('aria-current');
+    aiFab.setAttribute('aria-pressed', 'false');
   }
   if (activeDockBtn) {
     requestAnimationFrame(() => moveTabIndicator(activeDockBtn));
@@ -182,6 +184,62 @@ export function switchTab(el) {
     openResultView(lastEastSec || 's-ming');
   } else {
     openResultView(sec);
+  }
+}
+
+/**
+ * Keyboard support for the bottom dock: it is one tab stop, and the arrow keys
+ * move between destinations (Material / ARIA tab-pattern behaviour). Enter /
+ * Space already work because the tabs are real <button> elements.
+ */
+function onGroupKeydown(e) {
+  const group = e.currentTarget;
+  const tabs = [...group.querySelectorAll('[role="tab"]')];
+  if (!tabs.length) return;
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  let next = null;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(index + 1) % tabs.length];
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(index - 1 + tabs.length) % tabs.length];
+  else if (e.key === 'Home') next = tabs[0];
+  else if (e.key === 'End') next = tabs[tabs.length - 1];
+  if (!next) return;
+  e.preventDefault();
+  next.focus();
+}
+
+/** Roving tabindex for a segmented tab group (one tab stop, arrows to move). */
+export function syncTabGroupA11y(group) {
+  if (!group) return;
+  const tabs = [...group.querySelectorAll('[role="tab"]')];
+  if (!tabs.length) return;
+  const active = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ||
+    tabs.find((t) => t.classList.contains('active')) || tabs[0];
+  tabs.forEach((t) => { t.tabIndex = t === active ? 0 : -1; });
+  if (!group.dataset.groupKeys) {
+    group.dataset.groupKeys = '1';
+    group.addEventListener('keydown', onGroupKeydown);
+  }
+}
+
+/** Keep roving tabindex / aria-selected in sync with the active destination. */
+export function syncDockA11y(activeBtn) {
+  const tabs = [...document.querySelectorAll('#tabBar .tab-item')];
+  if (!tabs.length) return;
+  const active = activeBtn || tabs.find((t) => t.classList.contains('active')) || tabs[0];
+  tabs.forEach((t) => {
+    const on = t === active;
+    t.setAttribute('role', 'tab');
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+    if (on) t.setAttribute('aria-current', 'page');
+    else t.removeAttribute('aria-current');
+  });
+  const bar = document.getElementById('tabBar');
+  if (bar) {
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', '报告主导航');
+    syncTabGroupA11y(bar);
   }
 }
 
@@ -314,4 +372,10 @@ export function initNavigationUI() {
     const active = document.querySelector('#tabBar .tab-item.active');
     if (active) moveTabIndicator(active);
   }, { passive: true });
+
+  // Bottom dock + top segmented switchers: semantic tablists with arrow-key
+  // navigation from the first paint (before any report is opened).
+  syncDockA11y();
+  syncTabGroupA11y(document.getElementById('eastModeGroup'));
+  syncTabGroupA11y(document.getElementById('astroModeGroup'));
 }

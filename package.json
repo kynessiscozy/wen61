@@ -36,6 +36,7 @@
     "test:home-offline": "npm run build && node tools/test-home-offline.mjs",
     "test:cache-upgrade": "node tools/test-service-worker-upgrade.mjs",
     "test:a11y": "node tools/contrast.mjs",
+    "test:uiux": "node tools/test-uiux-rules.mjs",
     "test:guide": "node tools/test-guide-dialog.mjs",
     "test:flow": "node tools/test-entry-flow.mjs",
     "test:guide-perspective": "node tools/test-guide-perspective.mjs",

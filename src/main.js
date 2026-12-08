@@ -8,6 +8,7 @@ import './character-calculation.css';
 import './character-report.css';
 import './chat-master.css';
 import './styles/95-editorial-polish.css';
+import './styles/97-uiux-polish.css';
 import { showToast } from './ui/toast.js';
 import { showFunnelTeaserIfNeeded } from './ui/funnel-teaser.js';
 import { focusSafely } from './ui/focus.js';
@@ -80,7 +81,7 @@ import {
   calcLayoffRisk, renderAll, switchStructureTab, toggleFullGods, calcRelation, copyReport
 } from './render/index.js';
 import {
-  applyTheme, jumpTo, showPage2, goBack, switchTab, openResultView, activateAstroTab, setGlassMode, moveTabIndicator, initNavigationUI, openAsk, closeAsk, openAskPage, closeAskPage, newAskChat, doAsk, doAskCustom, aiOnInputSuggest, setAiBasis, toggleAISettings, initAISettings, buildAISettingsPanel, applyThemePref, getThemePref
+  applyTheme, jumpTo, showPage2, goBack, switchTab, openResultView, activateAstroTab, setGlassMode, moveTabIndicator, initNavigationUI, syncDockA11y, openAsk, closeAsk, openAskPage, closeAskPage, newAskChat, doAsk, doAskCustom, aiOnInputSuggest, setAiBasis, toggleAISettings, initAISettings, buildAISettingsPanel, applyThemePref, getThemePref
 } from './ui/index.js';
 import { initFontSize } from './font-size.js';
 import { initWeather } from './ui/weather.js';
@@ -1004,6 +1005,9 @@ function focusSwitchTab(btn){
   if(!isMobile){
     const dot=document.getElementById('tjCursorDot');
     const ring=document.getElementById('tjCursorRing');
+    /* 先声明「本机有自定义光标」，body 才允许隐藏系统光标；
+       没有脚本或开启减少动态效果时不加这个类，用户始终看得到真实指针。 */
+    if(dot&&ring&&!reducedMotion.matches)document.body.classList.add('has-custom-cursor');
     if(dot&&ring){
       let mx=window.innerWidth/2,my=window.innerHeight/2;
       let dx=mx,dy=my,rx=mx,ry=my,frame=0,hasPointer=false;

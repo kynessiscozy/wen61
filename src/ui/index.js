@@ -13,6 +13,7 @@ export {
   setGlassMode,
   moveTabIndicator,
   initNavigationUI,
+  syncDockA11y,
 } from './navigation.js';
 export {
   openAsk,
