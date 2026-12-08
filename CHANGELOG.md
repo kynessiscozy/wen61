@@ -4,6 +4,25 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · 日历工具重构（万年历 / 流日）
+
+### 修复
+
+- **从首页打不开日历（根因在 HTML）**：`index.html` 里 `<div class="page hidden" id="page2">` **缺少收尾的 `</div>`**，浏览器把它后面的所有浮层（工具弹窗、日历、月份弹窗、AI 设置…）都解析成了 `#page2` 的子元素；而 `#page2` 带着 `translateX(100%)` 的离场变换，祖先的 transform 会把 `position: fixed` 的浮层一起带出视口——从首页点「万年历 / 流日」时整块日历停在屏幕外。现在补齐结构，并让 `#toolModal` 挂在 body 层。
+- **流日正文永远是空的**：日历读的是 `copy.summary / copy.body / copy.yi / copy.ji`，而 `buildDailyCopy` 根本没有这些字段（真实结构是 `label/headline/energy/gz/role/domain/sections`），于是流日摘要恒为空、「宜 / 忌」永远是写死的兜底文案。改为渲染真实字段（headline / role / domain / energy + sections 明细）。
+- **Tools 2.0 调色板断链**：`styles/tools2.css` 里 309 处 `var(--tw-*)` 引用找不到定义（裁剪时把变量定义块弄丢了），整片工具弹窗的底色、描边、文字色全部失效。已恢复 `--tw-* → --tool-*` 的映射，并新增「CSS 里每个 var(--x) 都必须有定义」这条令牌守卫（顺带又抓到 `--c-bg-3`、`--result-character-accent`、`var(--i)` 三处悬空引用）。
+- **选中日状态不更新**：状态被快照成常量而不是实时读取，导致点击 / 键盘移动后 `aria-selected` 不变。
+- **日历浮层被安装入口压住**：`安装到桌面` 按钮浮在工具弹窗底部，盖住「参考依据 / 问问大师解读」。弹窗打开时收起该入口。
+
+### 变更
+
+- **独立成模块**：日历从 `src/tools2/life-tools.js`（13 个工具、1033 行）拆到 `src/tools2/calendar-tool.js`，自带状态、事件与无障碍语义。
+- **结构与状态分离**：DOM 只建一次，切换月份才重建网格；选中日变化只更新格子状态与详情面板，AI 面板不重建、不丢答案；事件全部委托到根节点并在下次打开前统一卸载（不再每次打开都多一个 `tj:profile-ready` 监听）。
+- **日历语义的无障碍**：`role=grid` + `role=row/gridcell/columnheader`，漫游 tabindex（只有选中日可 Tab），方向键 / Home / End / PageUp / PageDown 可改选中日；选中用 `aria-selected`（不再误用 `aria-pressed`），今天用 `aria-current="date"`，详情区 `aria-live=polite`。
+- **数据口径修正**：农历按月缓存（原来逐格重算 31 次）；干支只算一次；补上 12 节（节气）提示；切月时保留「几号」（原来总是跳回 1 号）；农历角标统一用 `lunarDateLabel`，闰月有标记。
+- **样式独立成层**：新增 `src/styles/calendar.css`（唯一来源，全部走令牌），删除 `unslop.css` 里旧的两套词汇（`.cal-cell` / `.cal-day`）与 `tools2.css` 里 22 条从未被渲染的 `.tw-cal-*` 死规则。
+- **回归**：新增 `tools/test-calendar-tool.mjs`（35 项：网格语义、选中语义、月导航、键盘导航、详情非空、生命周期不泄漏、令牌可解析、首页入口可见），`npm run test:calendar` 一键跑。
+
 ## [Unreleased] - 2026-12-08 · Dock 玻璃强度修正 + 预览缓存修复
 
 ### 修复

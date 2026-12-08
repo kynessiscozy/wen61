@@ -1,6 +1,9 @@
 /**
- * Eastern, Life Decision, Relationship, Fun & Calendar Interactive Tools for Tools 2.0:
- * calendar, career, date, fengshui, daily, relation, zodiac, answerbook, oracle, name, lottery, wealth, layoff
+ * Eastern, Life Decision, Relationship & Fun Interactive Tools for Tools 2.0:
+ * career, date, fengshui, daily, relation, zodiac, answerbook, oracle, name, lottery, wealth, layoff
+ *
+ * 日历（万年历 / 流日）已独立到 ./calendar-tool.js：它是长期停留、可反复交互的一屏，
+ * 需要独立的状态管理、事件委托与网格无障碍语义，不适合挤在这里。
  */
 
 import { getCtx } from '../state/context.js';
@@ -85,131 +88,9 @@ const SX_SANHE = [
   ['猪', '兔', '羊'],
 ];
 
-function getTodayStr(d = new Date()) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
 function focusToolControl(root, selector) {
   const control = root.querySelector(selector);
   if (control && typeof control.focus === 'function') control.focus({ preventScroll: true });
-}
-
-export function renderCalendarTool(root) {
-  let cursor = new Date();
-  let selected = new Date();
-
-  const render = () => {
-    const ctx = getCtx();
-    const year = cursor.getFullYear();
-    const month = cursor.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const startWeekday = firstDay.getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const todayStr = getTodayStr(new Date());
-    const selStr = getTodayStr(selected);
-
-    const cells = [];
-    for (let i = 0; i < startWeekday; i++) {
-      cells.push('<div class="cal-cell is-muted"></div>');
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dt = new Date(year, month, d);
-      const ds = getTodayStr(dt);
-      const lun = solarToLunar(year, month + 1, d);
-      const lunTxt = lun ? (lun.day === 1 ? `${lun.month}月` : lunarDateLabel(lun).slice(-2)) : '';
-      const cls = ['cal-cell'];
-      if (ds === todayStr) cls.push('is-today');
-      if (ds === selStr) cls.push('is-selected');
-      cells.push(`<button type="button" class="${cls.join(' ')}" data-cal-day="${d}" aria-label="${year}年${month + 1}月${d}日${lunTxt ? `，农历${lunTxt}` : ''}${ds === todayStr ? '，今天' : ''}" aria-pressed="${ds === selStr ? 'true' : 'false'}"${ds === todayStr ? ' aria-current="date"' : ''}><b>${d}</b><small>${esc(lunTxt)}</small></button>`);
-    }
-
-    const selGZ = getDayGZ(selected);
-    const selLun = solarToLunar(selected.getFullYear(), selected.getMonth() + 1, selected.getDate());
-    const liuri = ctx?.b ? calcLiuRi(ctx.b, ctx.wx?.ys, selected) : null;
-    const copy = liuri ? buildDailyCopy(liuri) : null;
-
-    root.innerHTML = `
-      <div class="tw-shell">
-        <div class="tw-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
-          <div>
-            <span class="tw-kicker">PERPETUAL CALENDAR · 万年历与流日</span>
-            <h2 class="tw-title">${year} 年 ${month + 1} 月</h2>
-          </div>
-          <div class="cal-toolbar">
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="-1" aria-label="上一个月">‹ 上月</button>
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="0" aria-label="回到今天">今天</button>
-            <button type="button" class="tw-btn tw-btn-ghost" data-cal-nav="1" aria-label="下一个月">下月 ›</button>
-            <button type="button" class="tw-btn" data-fill onclick="TJOpenForm()">${ctx ? '切换生辰' : '填写生辰'}</button>
-          </div>
-        </div>
-
-        <div class="tw-card">
-          <div class="cal-grid" style="margin-bottom:6px;text-align:center;font-size:.76rem;color:var(--c-text-3)">
-            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-          </div>
-          <div class="cal-grid">${cells.join('')}</div>
-        </div>
-
-        <div class="tw-card">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-            <b style="font-size:1.05rem;font-family:var(--serif)">${selected.getFullYear()}年${selected.getMonth() + 1}月${selected.getDate()}日 · ${esc(selGZ.gz)}日</b>
-            <span class="tw-pill">农历 ${esc(selLun ? lunarDateLabel(selLun) : '—')}</span>
-          </div>
-          ${copy
-            ? `<div style="font-size:.86rem;line-height:1.75;color:var(--c-text-hi);margin-bottom:6px"><b>${esc(copy.headline || dailyOneLiner(liuri))}</b></div>
-               <div style="font-size:.82rem;line-height:1.7;color:var(--c-text-2)">${esc(copy.summary || copy.body || '')}</div>
-               <div style="margin-top:8px;font-size:.8rem"><b style="color:#4f9d69">宜：</b>${esc((copy.yi || []).join(' · ') || '稳步推进')}　<b style="color:#d4654a">忌：</b>${esc((copy.ji || []).join(' · ') || '急躁冒进')}</div>`
-            : `<div style="font-size:.84rem;color:var(--c-text-2);line-height:1.7">当日干支为 <b>${esc(selGZ.gz)}</b>。填写出生信息后，可解锁结合你个人日主与用神的专属流日宜忌。</div>`
-          }
-        </div>
-        <div id="twCalAI"></div>
-      </div>
-    `;
-
-    root.querySelectorAll('[data-cal-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const step = Number(btn.dataset.calNav);
-        if (step === 0) {
-          cursor = new Date();
-          selected = new Date();
-        } else {
-          cursor = new Date(year, month + step, 1);
-          selected = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-        }
-        render();
-        focusToolControl(root, `[data-cal-nav="${step}"]`);
-      });
-    });
-
-    root.querySelectorAll('[data-cal-day]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const day = Number(btn.dataset.calDay);
-        selected = new Date(year, month, day);
-        render();
-        focusToolControl(root, `[data-cal-day="${day}"]`);
-      });
-    });
-
-    const aiBox = root.querySelector('#twCalAI');
-    if (aiBox) {
-      attachToolAI({
-        root: aiBox,
-        type: 'calendar',
-        typeLabel: '万年历流日',
-        getSource: () => `所选日期：${selStr}（${selGZ.gz}日，农历${selLun ? lunarDateLabel(selLun) : ''}）。${copy ? `个人流日：${copy.headline || ''} ${copy.summary || ''}` : '通用干支日历查询。'}`,
-      });
-    }
-  };
-
-  const onProfileReady = () => {
-    if (root.isConnected) render();
-    else window.removeEventListener('tj:profile-ready', onProfileReady);
-  };
-  window.addEventListener('tj:profile-ready', onProfileReady);
-  render();
 }
 
 export function renderDailyTool(root) {

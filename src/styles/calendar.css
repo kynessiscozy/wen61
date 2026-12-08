@@ -1,0 +1,249 @@
+/* ============================================================
+   日历工具层（万年历 / 流日）
+   ------------------------------------------------------------
+   单独成层的原因：日历是长期停留的一屏，交互密度高，
+   需要一套稳定的选择器（.cal-*）而不是散落在全局精修层里。
+
+   规则：
+     · 只用 tokens.css 的令牌，不写裸色 / 裸间距；
+     · 触控尺寸走 --tap-min，命中区不小于 44×44；
+     · 选中态用 .is-selected（语义在 aria-selected 上）；
+     · 今天用 .is-today（语义在 aria-current="date" 上）；
+     · 焦点环由 styles/a11y.css 提供，这里不再重复定义。
+   ============================================================ */
+
+/* ---------- 1. 头部与工具条 ---------- */
+.cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.cal-head-main {
+  min-width: 0;
+}
+
+.cal-title {
+  margin: 0;
+}
+
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 520px) {
+  .cal-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .cal-toolbar > .tw-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- 2. 网格 ---------- */
+.cal-card {
+  padding: var(--sp-4);
+}
+
+.cal-days {
+  /* 网格容器本身只负责纵向排列；每一行才是 7 列的 grid */
+  display: block;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-1);
+  align-items: stretch;
+}
+
+.cal-dow {
+  margin-bottom: var(--sp-2);
+}
+
+.cal-dow-cell {
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.cal-week {
+  margin-bottom: var(--sp-1);
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--sp-1) 2px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text-hi);
+  font-family: var(--sf);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.cal-cell:hover {
+  border-color: var(--c-accent);
+  transform: translateY(-1px);
+}
+
+.cal-cell b {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  line-height: 1.1;
+}
+
+.cal-cell small {
+  font-size: var(--fs-micro);
+  line-height: 1.2;
+  /* 农历角标是 11px 小字，用 --c-text-2 保证 4.5:1 */
+  color: var(--c-text-2);
+}
+
+.cal-cell.is-muted {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cal-cell.is-today {
+  border-color: var(--c-accent);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+
+.cal-cell.is-today b {
+  color: var(--c-accent-text);
+}
+
+.cal-cell.is-selected {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-on-accent);
+  box-shadow: none;
+}
+
+.cal-cell.is-selected b,
+.cal-cell.is-selected small {
+  color: var(--c-on-accent);
+}
+
+.cal-cell.is-selected small {
+  opacity: .86;
+}
+
+/* 闰月：农历角标加一点标记，不靠颜色单独表意 */
+.cal-cell.is-leap small {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+/* 节气日：角标前加一个小点，屏幕阅读器另有 aria-label */
+.cal-cell.has-term small::before {
+  content: '·';
+  margin-right: 1px;
+  color: var(--c-accent);
+}
+
+.cal-cell.is-selected.has-term small::before {
+  color: var(--c-on-accent);
+}
+
+@media (max-width: 380px) {
+  .cal-cell {
+    min-height: var(--tap-min);
+  }
+}
+
+/* ---------- 3. 选中日详情 ---------- */
+.cal-detail {
+  padding: var(--sp-4);
+}
+
+.cal-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.cal-detail-date {
+  font-family: var(--serif);
+  font-size: var(--fs-lg);
+  color: var(--c-text-hi);
+}
+
+.cal-detail-term {
+  border-color: var(--c-accent);
+  color: var(--c-accent-text);
+}
+
+.cal-detail-headline {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-hi);
+}
+
+.cal-detail-meta {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text-3);
+}
+
+.cal-detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.cal-detail-row {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) 1fr;
+  gap: var(--sp-3);
+  align-items: baseline;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  color: var(--c-text-2);
+}
+
+.cal-detail-row b {
+  color: var(--c-text-hi);
+  font-weight: var(--fw-semibold);
+}
+
+.cal-detail-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  color: var(--c-text-2);
+}
+
+/* ---------- 4. 减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cal-cell {
+    transition: none;
+  }
+
+  .cal-cell:hover {
+    transform: none;
+  }
+}

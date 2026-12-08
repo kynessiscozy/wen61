@@ -47,7 +47,9 @@
     '@media (min-width:640px){.wb-pwa-tip{left:auto;right:16px;max-width:360px}}',
     /* 漏斗首屏与结果页均避免遮挡底部主按钮与内容区 */
     'html[data-funnel-persona] .wb-pwa-btn{bottom:auto;top:calc(100px + env(safe-area-inset-top, 0px))}',
-    'body.report-active .wb-pwa-btn{display:none!important}'
+    'body.report-active .wb-pwa-btn{display:none!important}',
+    /* 弹窗打开时收起安装入口：它会压在工具弹窗的底部操作区上 */
+    'body:has(#toolModal.open) .wb-pwa-btn,body:has(.modal.open) .wb-pwa-btn,body:has(.ai-sheet.open) .wb-pwa-btn{display:none!important}'
   ].join('');
 
   var ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>';

@@ -721,52 +721,7 @@
   color: var(--c-text-2, #6b6a65);
 }
 
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.cal-dow {
-  text-align: center;
-  font-size: 11px;
-  color: var(--c-text-3, #8a8984);
-  padding: 4px 0;
-}
-
-.cal-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--c-surface, #fff);
-  color: var(--c-text-hi, #262624);
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.cal-day small {
-  font-size: 9.5px;
-  color: var(--c-text-3, #8a8984);
-}
-
-.cal-day.is-today {
-  border-color: var(--c-accent, #d97757);
-}
-
-.cal-day.is-selected {
-  background: var(--c-accent, #d97757);
-  color: var(--c-on-accent, #fff);
-}
-
-.cal-day.is-selected small {
-  color: var(--c-on-accent, #fff);
-  opacity: 0.85;
-}
+/* 日历样式已迁至 styles/calendar.css（唯一来源）。 */
 
 @media (max-width: 480px) {
   .funnel-teaser-steps,
@@ -855,31 +810,7 @@
   .tw-shell *, .tw-shell *::before, .tw-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Mini-tool specific interaction surfaces: calendar and tarot. */
-.tw-shell .cal-grid { gap: 5px; }
-.tw-shell button.cal-cell {
-  display: flex;
-  min-width: 0;
-  min-height: 58px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 5px 2px;
-  border: 1px solid var(--c-border, rgba(0,0,0,.1));
-  border-radius: 12px;
-  background: var(--c-surface, #fff);
-  color: var(--c-text-hi, #262624);
-  cursor: pointer;
-  transition: background .16s ease, border-color .16s ease, transform .16s ease;
-}
-.tw-shell button.cal-cell:hover { border-color: var(--c-accent, #a67c3d); transform: translateY(-1px); }
-.tw-shell button.cal-cell b { font-size: 14px; line-height: 1.2; }
-.tw-shell button.cal-cell small { color: var(--c-text-3, #777); font-size: 9px; line-height: 1.2; }
-.tw-shell button.cal-cell.is-today { border-color: var(--c-accent, #a67c3d); }
-.tw-shell button.cal-cell.is-selected { border-color: var(--c-accent, #a67c3d); background: var(--c-accent, #a67c3d); color: var(--c-on-accent, #fff); }
-.tw-shell button.cal-cell.is-selected small { color: inherit; opacity: .86; }
-.tw-shell .cal-cell.is-muted { min-height: 58px; }
+/* Mini-tool specific interaction surfaces: tarot. */
 .tarot-deck-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 14px 0; }
 .tw-shell .tarot-card-btn {
   display: flex;
@@ -902,8 +833,6 @@
 .tw-shell .tarot-slot-label { color: var(--c-text-3, #777); font-size: 11px; text-align: center; }
 .tw-shell .tw-name-copy { width: 100%; }
 @media (max-width: 380px) {
-  .tw-shell button.cal-cell, .tw-shell .cal-cell.is-muted { min-height: 46px; }
-  .tw-shell .cal-grid { gap: 3px; }
   .tarot-deck-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

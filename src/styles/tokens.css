@@ -359,6 +359,11 @@
   --r: var(--r-xl);
   --rs: var(--r-md);
   --rx: var(--r-sm);
+  /* 历史圆角别名（claude-ui / claude-refine 仍在用，值与圆角刻度一致） */
+  --c-r-sm: var(--r-sm);
+  --c-r: var(--r-md);
+  --c-r-lg: var(--r-lg);
+  --c-r-xl: var(--r-xl);
 
   color-scheme: var(--c-scheme);
 }

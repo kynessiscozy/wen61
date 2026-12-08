@@ -749,6 +749,10 @@
 </aside>
 
 <!-- AI 设置弹窗 -->
+<!-- /#page2：报告页结束。其后的浮层（弹窗 / 工具 / 日历）属于 body 层，
+     不能嵌在带离场变换的 #page2 里，否则 fixed 定位会被祖先 transform 带出视口。 -->
+</div>
+
 <div class="modal" id="globalSettingsModal">
   <div class="modal-bg" onclick="closeGlobalSettings()"></div>
   <div class="modal-sheet glass gs-sheet">
@@ -918,14 +922,6 @@
   </div>
 </div>
 
-<div class="tool-modal" id="toolModal" role="dialog" aria-modal="true" aria-label="工具详情">
-  <div class="tool-modal-bg" onclick="closeToolPage()"></div>
-  <div class="tool-sheet">
-    <button class="tool-sheet-close" type="button" onclick="closeToolPage()" aria-label="关闭" title="关闭">×</button>
-    <div id="toolModalContent"></div>
-  </div>
-</div>
-
 <div class="modal-month" id="monthModal">
   <div class="mm-bg" onclick="closeMonthModal()"></div>
   <div class="mm-sheet">
@@ -1069,5 +1065,15 @@
   </div>
 </div>
 <script type="module" src="/src/home.js"></script>
+<!-- 工具弹窗放在 body 层：#page2 带着 translateX(100%) 的离场变换，
+     嵌在里面的 fixed 定位会被祖先变换带出视口（从首页打开的日历曾经整块在屏幕外）。 -->
+<div class="tool-modal" id="toolModal" role="dialog" aria-modal="true" aria-label="工具详情">
+  <div class="tool-modal-bg" onclick="closeToolPage()"></div>
+  <div class="tool-sheet">
+    <button class="tool-sheet-close" type="button" onclick="closeToolPage()" aria-label="关闭" title="关闭">×</button>
+    <div id="toolModalContent"></div>
+  </div>
+</div>
+
 </body>
 </html>

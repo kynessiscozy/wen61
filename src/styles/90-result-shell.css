@@ -58,12 +58,12 @@
 }
 #page2 .report-summary-card:hover { transform: translateY(-1px); }
 #page2 .report-summary-card:active { transform: scale(.99); }
-#page2 .report-summary-card:focus-visible { outline: 2px solid var(--result-character-accent); outline-offset: 2px; }
+#page2 .report-summary-card:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 #page2 .report-summary-kicker {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .14em;
-  color: var(--result-character-accent);
+  color: var(--c-accent);
 }
 #page2 .report-fact-grid {
   display: grid;

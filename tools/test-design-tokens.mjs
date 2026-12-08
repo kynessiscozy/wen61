@@ -78,6 +78,41 @@ for (const name of [
   assert.ok(tokens.includes(`${name}:`), `tokens.css 缺少尺度令牌 ${name}`);
 }
 
+/* ---------- 2b. 引用即有定义：CSS 里每个 var(--x) 都必须能解析 ---------- */
+/* 这条守卫曾抓到 tools2.css 的 --tw-* 定义被裁剪丢失（309 处悬空引用）。 */
+const jsVars = new Set();
+for (const dir of ['src', 'public']) {
+  const walkJs = async (d) => {
+    for (const entry of await readdir(path.join(root, d), { withFileTypes: true })) {
+      const rel = `${d}/${entry.name}`;
+      if (entry.isDirectory()) { await walkJs(rel); continue; }
+      if (!/\.(js|mjs|ts|html)$/.test(entry.name)) continue;
+      const body = await read(rel);
+      for (const m of body.matchAll(/setProperty\(\s*['"](--[A-Za-z0-9_-]+)['"]/g)) jsVars.add(m[1]);
+      for (const m of body.matchAll(/style=["']([^"']*)["']/g)) {
+        for (const v of m[1].matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) jsVars.add(v[1]);
+      }
+    }
+  };
+  await walkJs(dir);
+}
+const definedVars = new Set();
+for (const file of cssFiles) {
+  const body = (await read(file)).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of body.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) definedVars.add(m[1]);
+}
+const unresolved = [];
+for (const file of cssFiles) {
+  const body = (await read(file)).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of body.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)\s*(,|\))/g)) {
+    const name = m[1];
+    if (m[2] === ',') continue;             // 带兜底值的写法合法
+    if (definedVars.has(name) || jsVars.has(name)) continue;
+    unresolved.push(`${file}: ${name}`);
+  }
+}
+assert.deepEqual(unresolved, [], `CSS 引用了未定义的变量：\n${unresolved.join('\n')}`);
+
 /* ---------- 3. 跨页同色 ---------- */
 for (const [id, persona] of Object.entries(GUIDE_V61)) {
   /* 应用侧按角色主题键着色（data-home-theme），漏斗侧按引路人 id（data-funnel-persona） */

@@ -32,6 +32,7 @@
 | L8 | `styles/tools2.css` | 工具弹窗杂志风（调色板已并入全局令牌） |
 | L9 | `styles/a11y.css` | 焦点环 / 触控 / 降级（收口） |
 | L10 | `unslop.css` | 遗留精修 |
+| L11 | `styles/calendar.css` | 万年历 / 流日（长期停留的一屏，选择器唯一来源） |
 
 动态层（`src/main.js` 懒加载，不阻塞首帧）：`enhance` / `evolve` / `guide` / `character-calculation` /
 `character-report` / `chat-master` / `styles/95-editorial-polish` / `styles/97-uiux-polish` / `share-studio`。

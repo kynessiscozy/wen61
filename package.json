@@ -36,7 +36,7 @@
     "test:home-offline": "npm run build && node tools/test-home-offline.mjs",
     "test:cache-upgrade": "node tools/test-service-worker-upgrade.mjs",
     "test:a11y": "node tools/contrast.mjs",
-    "test:uiux": "node tools/test-uiux-rules.mjs",
+    "test:uiux": "node tools/test-uiux-rules.mjs && node tools/test-design-tokens.mjs",
     "test:guide": "node tools/test-guide-dialog.mjs",
     "test:flow": "node tools/test-entry-flow.mjs",
     "test:guide-perspective": "node tools/test-guide-perspective.mjs",
@@ -51,7 +51,8 @@
     "test:share": "node tools/test-share-studio.mjs",
     "test:security": "node tools/test-security-fixes.mjs",
     "test:theme": "node tools/test-theme-cascade.mjs",
-    "test:funnel-report": "node tools/test-funnel-report-handoff.mjs"
+    "test:funnel-report": "node tools/test-funnel-report-handoff.mjs",
+    "test:calendar": "node tools/test-calendar-tool.mjs"
   },
   "devDependencies": {
     "astronomy-engine": "^2.1.19",

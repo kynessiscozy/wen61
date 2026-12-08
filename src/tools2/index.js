@@ -6,7 +6,6 @@
 
 import { renderHoroscopeTool, renderTarotTool, renderMbtiTool } from './western-tools.js';
 import {
-  renderCalendarTool,
   renderDailyTool,
   renderDateTool,
   renderFengshuiTool,
@@ -19,6 +18,7 @@ import {
   renderLotteryTool,
   renderStyleTool,
 } from './life-tools.js';
+import { renderCalendarTool } from './calendar-tool.js';
 import { openToolPage as legacyOpenToolPage } from '../tools/center.js';
 import { focusSafely } from '../ui/focus.js';
 

@@ -1365,7 +1365,7 @@ body.report-active .home-menu-drawer{display:none}
 }
 .save-archive-card:hover{
   border-color:var(--c-accent);
-  background:var(--c-bg-3);
+  background:var(--c-surface-3);
 }
 .save-archive-card:active{
   transform:scale(.98);

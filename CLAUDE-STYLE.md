@@ -50,6 +50,7 @@ index.html  →  src/styles.css（唯一入口，内部按 L0–L10 分层 @impo
 | L8 工具 | `styles/tools2.css` | 工具弹窗杂志风（调色板引用全局令牌） |
 | L9 无障碍 | `styles/a11y.css` | 焦点环、44px 触控、reduced-motion / contrast / forced-colors 兜底 |
 | L10 精修 | `unslop.css` | 遗留精修（含工具弹窗 HIG 精修，必须在其后） |
+| L11 日历 | `styles/calendar.css` | 万年历 / 流日的专属选择器（`.cal-*`），唯一来源 |
 | 收口 | `styles/97-uiux-polish.css` | 触控 44px、等宽数字、按压反馈、打印（不使用 `!important`） |
 
 约束：
@@ -58,6 +59,8 @@ index.html  →  src/styles.css（唯一入口，内部按 L0–L10 分层 @impo
 - 样式入口唯一：`index.html` 只引 `/src/styles.css`。
 
 `tools/test-design-tokens.mjs` 会检查入口唯一 / 真源唯一 / 跨页同色 / 基线唯一，
+并检查「CSS 里每个 `var(--x)` 都有定义」，
+`tools/test-calendar-tool.mjs` 会检查日历的网格语义、选中语义、键盘导航与入口可见性，
 `tools/test-uiux-rules.mjs` 会检查 Dock 规则只出现在 `dock.css`，
 `tools/test-theme-cascade.mjs` 会检查六位引路人的强调色与房间底色映射正确。
 

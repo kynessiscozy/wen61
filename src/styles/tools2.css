@@ -9,6 +9,51 @@
    真正会渲染到的选择器，其余历史规则不再进入产物。
    ============================================================ */
 
+/* —— 纸感杂志基色：与全局令牌同源（--tw-* 只是语义别名） —— */
+.tw-content {
+  --tw-paper: var(--tool-paper);
+  --tw-card: var(--tool-card);
+  --tw-ink: var(--tool-ink);
+  --tw-ink-2: var(--tool-ink-2);
+  --tw-ink-3: var(--tool-ink-3);
+  --tw-line: var(--tool-line);
+  --tw-line-2: var(--tool-line-2);
+  --tw-accent: var(--tool-accent);
+  --tw-sel: var(--tool-sel);
+  --tw-sel-ink: var(--tool-sel-ink);
+  --tw-glow: var(--tool-glow);
+  /* 语义色：与全局状态色同源 */
+  --tw-g:    var(--wx-mu);    /* 绿 · 顺势/合/低险 */
+  --tw-g2:   var(--wx-mu);    /* 浅绿 · 平稳过渡 */
+  --tw-b:    var(--c-teal);   /* 蓝 · 平稳/准备 */
+  --tw-y:    var(--c-yellow); /* 黄 · 摩擦/中险 */
+  --tw-r:    var(--c-red);    /* 红 · 冲/高险 */
+  --tw-o:    var(--c-orange); /* 金橙 · 宜收 */
+  --tw-gray: var(--c-text-3); /* 灰 · 中性 */
+  --tw-radius: var(--tool-radius);
+  --tw-radius-sm: var(--tool-radius-sm);
+  --tw-radius-lg: var(--tool-radius-lg);
+  --tw-serif: var(--serif);
+  --tw-sans: var(--sf);
+  color: var(--tw-ink);
+  font-family: var(--tw-sans);
+}
+
+/* —— 墨感杂志基色（深色）：同一套语义别名，值随主题切换 —— */
+[data-theme="dark"] .tw-content {
+  --tw-paper: var(--c-surface);
+  --tw-card: color-mix(in srgb, var(--c-surface) 76%, var(--c-bg));
+  --tw-ink: var(--c-text-hi);
+  --tw-ink-2: var(--c-text-2);
+  --tw-ink-3: var(--c-text-3);
+  --tw-line: var(--c-border-2);
+  --tw-line-2: var(--c-border-3);
+  --tw-accent: var(--c-accent);
+  --tw-sel: var(--c-text-hi);
+  --tw-sel-ink: var(--c-bg);
+  --tw-glow: color-mix(in srgb, var(--c-accent) 22%, transparent);
+}
+
 /* —— 覆盖弹窗容器 —— */
 .tool-modal.open{
  --tw-side: 22px; 
@@ -18,7 +63,7 @@
 
   background: var(--tw-paper);
   border: none;
-  border-radius: var(--tw-r-lg);
+  border-radius: var(--tw-radius-lg);
   box-shadow: 0 24px 64px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.18);
   padding-top: 0;                       /* 顶部留白移交 .tw-content，滚动区顶部=弹窗可视顶 */
   padding-left: var(--tw-side);
@@ -106,7 +151,7 @@
   margin: 14px 0 2px; padding: 14px 16px;
   background: var(--tw-card); border: 1px solid var(--tw-line);
   border-left: 3px solid var(--tw-accent);
-  border-radius: var(--tw-r-sm); line-height: 1.75; font-size:calc(13.5px * var(--font-scale, 1)); color: var(--tw-ink);
+  border-radius: var(--tw-radius-sm); line-height: 1.75; font-size:calc(13.5px * var(--font-scale, 1)); color: var(--tw-ink);
   animation: tw-ai-in .25s ease both;
 
 }
@@ -156,7 +201,7 @@
 }
 .tw-fu-turn{
 
-  padding: 9px 12px; border-radius: var(--tw-r-sm);
+  padding: 9px 12px; border-radius: var(--tw-radius-sm);
   font-size:calc(13px * var(--font-scale, 1)); line-height: 1.7; max-width: 92%;
 
 }
@@ -181,7 +226,7 @@
 .tw-fu-input{
 
   flex: 1; min-width: 0; padding: 10px 12px;
-  border: 1px solid var(--tw-line-2); border-radius: var(--tw-r-sm);
+  border: 1px solid var(--tw-line-2); border-radius: var(--tw-radius-sm);
   background: var(--tw-card); color: var(--tw-ink);
   font-size:calc(13.5px * var(--font-scale, 1)); font-family: inherit; outline: none;
   transition: border-color .15s;
@@ -209,7 +254,7 @@
 .tw-field select, .tw-field input, .tw-field textarea{
 
   width: 100%; padding: 12px 14px;
-  border: 1px solid var(--tw-line-2); border-radius: var(--tw-r-sm);
+  border: 1px solid var(--tw-line-2); border-radius: var(--tw-radius-sm);
   background: var(--tw-card); color: var(--tw-ink);
   font-size:calc(14px * var(--font-scale, 1)); font-family: inherit; outline: none;
   transition: border-color .15s;
@@ -518,12 +563,6 @@
 .tw-result-ops .tw-btn{
  border-radius: var(--tw-r); 
 }
-@keyframes twSpark{
-
-  0% { transform: translate(-50%,0) scale(.3); opacity: .9; }
-  100% { transform: translate(calc((var(--i) - 3.5) * 26px), -96px) scale(1); opacity: 0; }
-
-}
 @keyframes twCardIn{
 
   0% { opacity: 0; transform: perspective(700px) rotateX(16deg) scale(.92) translateY(12px); }
@@ -536,70 +575,11 @@
 @keyframes twPop{
  0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } 
 }
-.tw-cal-dt .tag{
- margin-left: auto; font-size:calc(10.5px * var(--font-scale, 1)); font-weight: 800; letter-spacing: .16em; padding: 3px 9px; border: 1px solid; border-radius: 999px; 
-}
-.tw-cal-rows .it{
- display: flex; gap: 8px; padding: 5px 0; font-size:calc(12.5px * var(--font-scale, 1)); line-height: 1.7; 
-}
-.tw-cal-rows .it b{
- flex-shrink: 0; font-size:calc(11px * var(--font-scale, 1)); letter-spacing: .1em; color: var(--tw-accent); padding-top: 2px; min-width: 52px; 
-}
-.tw-cal-rows .it span{
- color: var(--tw-ink-2); 
-}
-.tw-cal-mood .tt{
- font-size:calc(11px * var(--font-scale, 1)); font-weight: 700; letter-spacing: .1em; color: var(--tw-ink-3); flex-shrink: 0; 
-}
-.tw-cal-todo .hd{
- display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; 
-}
-.tw-cal-todo .hd .tt{
- font-size:calc(11px * var(--font-scale, 1)); font-weight: 700; letter-spacing: .1em; color: var(--tw-ink-3); 
-}
-.tw-cal-todo .hd .cnt{
- font-size:calc(10.5px * var(--font-scale, 1)); color: var(--tw-ink-3); 
-}
-.tw-cal-todo .it{
- display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--tw-r-sm); background: var(--tw-paper); border: 1px solid var(--tw-line); 
-}
-.tw-cal-todo .it.done{
- opacity: .55; 
-}
-.tw-cal-todo .it.done .tx{
- text-decoration: line-through; color: var(--tw-ink-3); 
-}
-.tw-cal-todo .it .ck{
 
-  width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%;
-  border: 1.5px solid var(--tw-line-2); background: transparent;
-  color: var(--tw-paper); font-size:calc(11px * var(--font-scale, 1)); line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  transition: background .15s, border-color .15s;
-
-}
-.tw-cal-todo .it.done .ck{
- background: var(--tw-g); border-color: var(--tw-g); color: var(--tw-paper); 
-}
-.tw-cal-todo .it .tx{
- flex: 1; font-size:calc(12.5px * var(--font-scale, 1)); color: var(--tw-ink); line-height: 1.5; word-break: break-all; 
-}
-.tw-cal-todo .it .del{
-
-  width: 22px; height: 22px; flex-shrink: 0; border: none; background: transparent;
-  color: var(--tw-ink-3); font-size:calc(15px * var(--font-scale, 1)); cursor: pointer; line-height: 1;
-  transition: color .15s;
-
-}
-.tw-cal-todo .it .del:hover{
- color: var(--tw-r); 
-}
 /* —— 日历模式：移动端显示优化 —— */
 @media (max-width: 480px){
 
 .tool-modal.cal-fullscreen .tool-sheet { padding-left: 12px; padding-right: 12px; }
-  .tw-cal-day { min-height: 52px; }
-  .tw-cal-day .gz { font-size:calc(9.5px * var(--font-scale, 1)); }
-  .tw-cal-day .bar { width: 16px; }
 
 }
 /* 日历全屏模式：弹窗铺满视口（无边框留白），顶部圆角收小 */
