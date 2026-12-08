@@ -6,17 +6,19 @@ import { HOME_THEMES } from '../src/ui/home-theme.js';
 import { readAllStyles } from './read-styles.mjs';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const tokens = await readFile(new URL('../src/theme-claude.css', import.meta.url), 'utf8');
+const tokens = await readFile(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+const personaTokens = await readFile(new URL('../src/styles/personas.css', import.meta.url), 'utf8');
 const base = await readAllStyles();
 const ui = await readFile(new URL('../src/claude-ui.css', import.meta.url), 'utf8');
 const character = await readFile(new URL('../src/character-theme.css', import.meta.url), 'utf8');
-assert.ok(html.indexOf('/src/styles.css') < html.indexOf('/src/theme-claude.css'), '令牌必须在基础样式之后加载');
-assert.match(tokens, /html\[data-home-theme\]\s*\{/);
-assert.match(tokens, /html\[data-home-theme\]\[data-theme="dark"\]\s*\{/);
+const styleLinks = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)];
+assert.equal(styleLinks.length, 1, '样式入口唯一：index.html 只引 src/styles.css');
+assert.match(personaTokens, /html\[data-home-theme\]\s*\{/);
+assert.match(personaTokens, /html\[data-home-theme\]\[data-theme="dark"\]\s*\{/);
 const root = base.match(/:root\{([^}]*)\}/)?.[1] || '';
 for (const name of ['accent', 'accent-h', 'ac', 'ac1', 'glass-border', 'glass-shadow', 'sf']) {
   assert.doesNotMatch(root, new RegExp(`--${name}\\s*:`), `${name} 不应在基础样式重复定义`);
-  assert.match(tokens, new RegExp(`--${name}\\s*:`), `${name} 应由主题令牌提供`);
+  assert.match(tokens + personaTokens, new RegExp(`--${name}\\s*:`), `${name} 应由主题令牌提供`);
 }
 assert.doesNotMatch(ui, /:root\s*\{/);
 assert.doesNotMatch(character, /html\[data-home-theme\]\s*\{/);
@@ -74,9 +76,11 @@ try {
       assert.equal(result.values['--trait-color'].toLowerCase(), theme.accent.toLowerCase(), `${mode}/${id}: 角色强调色与角色主题一致`);
       assert.deepEqual(result.summary, {
         hidden: false,
-        label: persona.name,
-        description: `${persona.title} · ${persona.focus}`,
-      }, `${mode}/${id}: 当前选定的引路人说明同步可用`);
+        label: theme.name,
+        /* 首页特质卡描述的是「当前角色」的职责（HOME_THEMES.role），
+           引路人的头衔与方向由漏斗页承担，两处文案不重复。 */
+        description: theme.role,
+      }, `${mode}/${id}: 当前角色说明同步可用`);
 
       const surface = Object.fromEntries(sharedSurfaceKeys.map(key => [key, result.values[key]]));
       if (sharedSurface) assert.deepEqual(surface, sharedSurface, `${mode}/${id}: 共享表面不随人物色相漂移`);

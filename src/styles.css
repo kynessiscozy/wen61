@@ -1,12 +1,30 @@
 /* ============================================================
-   问问大师 · 样式入口
+   样式入口 · 层级清单（index.html 只引这一个文件）
    ------------------------------------------------------------
-   按功能拆到 src/styles/ 下，本文件只负责顺序聚合。
-   顺序即层叠优先级：后面的文件可以覆盖前面的同名规则，
-   新增样式请追加到对应分区的文件末尾，不要在这里直接写规则。
+   L0 令牌      styles/tokens.css        尺度 / 表面 / 语义 / 别名（唯一真源）
+   L1 人物      styles/personas.css      六位引路人的强调色与房间氛围
+   L2 基础      styles/00-base.css       reset + 通用组件（历史层，待拆分）
+   L3 功能      styles/10…80-*.css       对话 / 工具 / 报告 / 引导 等功能层
+   L4 表现      ig-dock / claude-ui / claude-refine / liquid-glass
+   L5 结果壳    styles/90-result-shell.css
+   L6 角色      character-theme / entry-flow
+   L7 工具      styles/tools2.css        工具弹窗杂志风（自身调色板已改为全局令牌）
+   L8 无障碍    styles/a11y.css          焦点环 / 触控 / 降级（收口）
+   L9 精修      unslop.css               遗留精修（含工具弹窗的 HIG 精修，必须在其后）
+   ------------------------------------------------------------
+   动态层（src/main.js 懒加载，不阻塞首帧）：
+     enhance / evolve / guide / character-calculation / character-report /
+     chat-master / styles/95-editorial-polish / share-studio
    ============================================================ */
 
+/* L0 · 令牌 */
+@import './styles/tokens.css';
+/* L1 · 人物主题 */
+@import './styles/personas.css';
+
+/* L2 · 基础 */
 @import './styles/00-base.css';
+/* L3 · 功能层 */
 @import './styles/10-chat.css';
 @import './styles/20-conn-status.css';
 @import './styles/30-ai-settings.css';
@@ -14,9 +32,30 @@
 @import './styles/42-tool-result-parts.css';
 @import './styles/45-tool-modal.css';
 @import './styles/48-tool-banner.css';
-@import './styles/50-system-mode.css';
 @import './styles/55-western.css';
 @import './styles/60-tools-cards.css';
 @import './styles/70-long-report.css';
 @import './styles/75-novice-guide.css';
 @import './styles/80-carousel.css';
+
+/* L4 · 表现层 */
+@import './ig-dock.css';
+@import './claude-ui.css';
+@import './claude-refine.css';
+@import './liquid-glass.css';
+
+/* L5 · 结果壳 */
+@import './styles/90-result-shell.css';
+
+/* L6 · 角色与入口 */
+@import './character-theme.css';
+@import './entry-flow.css';
+
+/* L7 · 工具弹窗 */
+@import './styles/tools2.css';
+
+/* L8 · 无障碍与动效基线 */
+@import './styles/a11y.css';
+
+/* L9 · 遗留精修 */
+@import './unslop.css';

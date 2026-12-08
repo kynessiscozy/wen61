@@ -95,6 +95,8 @@ const CORE_ASSETS = [
   'manifest.webmanifest', 'pwa-install.js', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'icon-twins-128.png', 'icon-twins-192.png', 'icon-twins-512.png',
   'icon-twins-maskable-192.png', 'icon-twins-maskable-512.png', 'apple-touch-icon-twins.png',
+  // 漏斗页样式（漏斗已从内联 <style> 抽成独立文件，离线必须一起缓存）
+  'funnel.css',
 ];
 
 self.addEventListener('install', (e) => {

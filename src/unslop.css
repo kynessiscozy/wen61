@@ -929,17 +929,12 @@
 :where(h1, h2, h3, h4, [role="heading"]) { text-wrap: balance; }
 :where(a) { text-underline-offset: .18em; }
 :where([aria-live], [role="status"], [role="alert"]) { overflow-wrap: anywhere; }
-:focus-visible {
-  outline: 3px solid var(--hig-focus-ring, var(--c-accent));
-  outline-offset: 3px;
-}
+/* 焦点环统一由 styles/a11y.css 提供（单一真源）。 */
 
 @media (prefers-contrast: more) {
-  :focus-visible { outline-width: 4px; }
   :where(button, input, select, textarea, [role="button"]) { border-color: var(--c-border-3); }
 }
 @media (forced-colors: active) {
-  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
   :where(button, input, select, textarea, [role="button"]) { forced-color-adjust: auto; }
 }
 @media (prefers-reduced-motion: reduce) {

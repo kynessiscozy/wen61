@@ -758,8 +758,9 @@ html[data-theme] body #aiSheet .ai-send.is-ready:active { transform: scale(.94);
   margin: 0;
   padding: 8px 18px 11px;
   text-align: center;
-  color: var(--c-text-4);
-  font-size: calc(10px * var(--font-scale, 1));
+  /* 免责提示也要过 4.5:1：--c-text-4 在浅色纸面上只有 3.5:1 */
+  color: var(--c-text-3);
+  font-size: var(--fs-micro);
   line-height: 1.4;
 }
 html[data-theme] body #aiSheet button:focus-visible,

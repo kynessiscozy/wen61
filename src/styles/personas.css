@@ -1,0 +1,380 @@
+/* ============================================================
+   05 · 人物主题（引路人配色）—— 唯一真源
+   ------------------------------------------------------------
+   六位引路人 = 六套「强调色 + 房间氛围」，但：
+     · 强调色族（--accent-h/s/l、--c-accent、--trait-color 等）按人物覆盖；
+     · 房间氛围（--home-*）描述首页立绘场景，与强调色同源；
+     · 控件表面（--c-surface 等）属于 tokens.css，不随人物变化，
+       避免同一套按钮在六个人物下变成六种对比度。
+
+   跨页一致性：这里的 color 必须与 src/ui/entry-personas.js 的
+   GUIDE_V61[].color 完全一致（由 tools/test-design-tokens.mjs 校验）。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   契约：任何人物都必须提供这组变量（未定义的键回落到通用块）
+   ------------------------------------------------------------ */
+html[data-home-theme] {
+  /* 强调色默认值 = 月白寒月银蓝，人物块会覆盖 */
+  --accent-h: 204;
+  --accent-s: 58%;
+  --accent-l: 78%;
+  --trait-h: 204;
+  --trait-color: #b9dbef;
+
+  /* 房间氛围默认值（具体人物在下方覆盖） */
+  --home-bg: #302434;
+  --home-text: #fff6ec;
+  --home-muted: #ead0c4;
+  --home-card: #493646;
+  --home-card-hover: #604a58;
+  --home-accent: #eec3a2;
+  --home-accent-dark: #ffe2bd;
+  --home-purple: #e2bdd4;
+  --home-icon-bg: #604552;
+  --home-button: #edc09a;
+  --home-button-text: #30212f;
+  --home-control-border: rgba(255, 220, 195, .32);
+  --home-control-sheen: linear-gradient(145deg, rgba(255, 239, 219, .12), rgba(255, 224, 204, .02) 70%);
+  --home-control-shadow: inset 0 1px rgba(255, 239, 221, .12), 0 5px 16px rgba(25, 13, 27, .16);
+  --home-focus: #ffe4bd;
+  --camera-shade: 27, 17, 29;
+  --backdrop-opacity: .88;
+  --backdrop-top: rgba(30, 17, 29, .32);
+  --backdrop-middle: rgba(30, 17, 29, .1);
+  --backdrop-lower-middle: rgba(30, 17, 29, .14);
+  --backdrop-bottom: rgba(30, 17, 29, .65);
+}
+
+/* 深色人物契约：强调色的悬停 / 文字态在深底上提亮 */
+html[data-home-theme][data-theme="dark"] {
+  --c-accent: var(--persona-accent, #b9dbef);
+  --c-accent-hover: var(--persona-accent-hover, #d4e8f5);
+  --c-accent-soft: var(--persona-accent-soft, rgba(185, 219, 239, .13));
+  --c-accent-text: var(--persona-accent-text, #d4e8f5);
+  --c-on-accent: var(--persona-on-accent, #09131d);
+  --c-accent-rgb: var(--persona-accent-rgb, 185, 219, 239);
+  --c-shade-rgb: var(--persona-shade-rgb, 9, 15, 23);
+}
+
+/* 浅色人物契约：同一色相压低明度，保证纸面上的对比度 */
+html[data-home-theme][data-theme="light"] {
+  --c-accent: var(--persona-accent-light, #2c5773);
+  --c-accent-hover: var(--persona-accent-hover-light, #1e4259);
+  --c-accent-soft: var(--persona-accent-soft-light, rgba(44, 87, 115, .09));
+  --c-accent-text: var(--persona-accent-text-light, #21455c);
+  --c-on-accent: #ffffff;
+}
+
+/* ------------------------------------------------------------
+   1. 月白 Moonfox — 寒月银蓝
+   ------------------------------------------------------------ */
+html[data-home-theme="moonfox"],
+html[data-home-theme="wenwen"] {
+  --accent-h: 204; --accent-s: 58%; --accent-l: 78%;
+  --trait-h: 203; --trait-color: #81cfff;
+  --persona-accent: #b9dbef;
+  --persona-accent-hover: #d4e8f5;
+  --persona-accent-soft: rgba(185, 219, 239, .13);
+  --persona-accent-text: #d4e8f5;
+  --persona-on-accent: #09131d;
+  --persona-accent-rgb: 185, 219, 239;
+  --persona-shade-rgb: 9, 15, 23;
+  --c-btn-top: #315d7a;
+  --c-btn-bottom: #18374e;
+  --result-scene-bg: #090f17;
+}
+html[data-home-theme="moonfox"][data-theme="light"],
+html[data-home-theme="wenwen"][data-theme="light"] {
+  --accent-h: 204; --accent-s: 45%; --accent-l: 31%;
+  --persona-accent-light: #2c5773;
+  --persona-accent-hover-light: #1e4259;
+  --persona-accent-soft-light: rgba(44, 87, 115, .09);
+  --persona-accent-text-light: #21455c;
+  --result-scene-bg: #0e1a27;
+}
+html[data-home-theme="moonfox"] #page1,
+html[data-home-theme="wenwen"] #page1 {
+  --home-bg: #091a30;
+  --home-text: #f1f8ff;
+  --home-muted: #d0e8f8;
+  --home-card: #173755;
+  --home-card-hover: #254e70;
+  --home-accent: #b8ddf5;
+  --home-accent-dark: #d8f1ff;
+  --home-purple: #c5def6;
+  --home-icon-bg: #244664;
+  --home-button: #c4e5f7;
+  --home-button-text: #123750;
+  --home-control-border: rgba(190, 225, 249, .36);
+  --home-control-sheen: linear-gradient(145deg, rgba(224, 245, 255, .15), rgba(165, 212, 245, .025) 70%);
+  --home-control-shadow: inset 0 1px rgba(224, 244, 255, .16), 0 5px 18px rgba(1, 12, 29, .26);
+  --home-focus: #d5f1ff;
+  --camera-shade: 5, 17, 33;
+  --backdrop-opacity: .94;
+  --backdrop-top: rgba(4, 16, 34, .25);
+  --backdrop-middle: rgba(6, 20, 41, .04);
+  --backdrop-lower-middle: rgba(5, 18, 36, .1);
+  --backdrop-bottom: rgba(4, 15, 31, .64);
+}
+
+/* ------------------------------------------------------------
+   2. 焱绒 Diyan — 沉金玄火
+   ------------------------------------------------------------ */
+html[data-home-theme="diyan"],
+html[data-home-theme="zhiya"] {
+  --accent-h: 36; --accent-s: 62%; --accent-l: 65%;
+  --trait-h: 34; --trait-color: #f0b86e;
+  --persona-accent: #dfb36c;
+  --persona-accent-hover: #f0d6a6;
+  --persona-accent-soft: rgba(223, 179, 108, .14);
+  --persona-accent-text: #f0d6a6;
+  --persona-on-accent: #1a1106;
+  --persona-accent-rgb: 223, 179, 108;
+  --persona-shade-rgb: 14, 10, 7;
+  --c-btn-top: #8a6428;
+  --c-btn-bottom: #4a3212;
+  --result-scene-bg: #0e0a07;
+}
+html[data-home-theme="diyan"][data-theme="light"],
+html[data-home-theme="zhiya"][data-theme="light"] {
+  --accent-h: 36; --accent-s: 56%; --accent-l: 33%;
+  --persona-accent-light: #825c24;
+  --persona-accent-hover-light: #67471a;
+  --persona-accent-soft-light: rgba(130, 92, 36, .09);
+  --persona-accent-text-light: #6a4919;
+  --result-scene-bg: #171009;
+}
+html[data-home-theme="diyan"] #page1,
+html[data-home-theme="zhiya"] #page1 {
+  --home-bg: #100a0c;
+  --home-text: #fff1e5;
+  --home-muted: #f3c9b7;
+  --home-card: #421c1b;
+  --home-card-hover: #5c2823;
+  --home-accent: #ffbf93;
+  --home-accent-dark: #ffe0b8;
+  --home-purple: #e8b0a6;
+  --home-icon-bg: #552421;
+  --home-button: #efad80;
+  --home-button-text: #38130f;
+  --home-control-border: rgba(255, 188, 143, .38);
+  --home-control-sheen: linear-gradient(145deg, rgba(255, 210, 168, .13), rgba(166, 58, 39, .02) 70%);
+  --home-control-shadow: inset 0 1px rgba(255, 212, 184, .15), 0 5px 18px rgba(0, 0, 0, .3);
+  --home-focus: #ffd0a3;
+  --camera-shade: 21, 5, 7;
+  --backdrop-opacity: .98;
+  --backdrop-top: rgba(15, 4, 7, .18);
+  --backdrop-middle: rgba(15, 4, 7, .02);
+  --backdrop-lower-middle: rgba(15, 4, 7, .04);
+  --backdrop-bottom: rgba(10, 3, 5, .72);
+}
+
+/* ------------------------------------------------------------
+   3. 玉宸 Yuchen — 青玉苍金
+   ------------------------------------------------------------ */
+html[data-home-theme="yuchen"],
+html[data-home-theme="qinglan"] {
+  --accent-h: 72; --accent-s: 42%; --accent-l: 76%;
+  --trait-h: 156; --trait-color: #68d3a8;
+  --persona-accent: #d3dda6;
+  --persona-accent-hover: #e9efc8;
+  --persona-accent-soft: rgba(211, 221, 166, .13);
+  --persona-accent-text: #e9efc8;
+  --persona-on-accent: #131a10;
+  --persona-accent-rgb: 211, 221, 166;
+  --persona-shade-rgb: 16, 20, 14;
+  --c-btn-top: #566440;
+  --c-btn-bottom: #313e26;
+  --result-scene-bg: #10140e;
+}
+html[data-home-theme="yuchen"][data-theme="light"],
+html[data-home-theme="qinglan"][data-theme="light"] {
+  --accent-h: 86; --accent-s: 26%; --accent-l: 29%;
+  --persona-accent-light: #4c5d37;
+  --persona-accent-hover-light: #3b4a2a;
+  --persona-accent-soft-light: rgba(76, 93, 55, .10);
+  --persona-accent-text-light: #3a4929;
+  --result-scene-bg: #131a12;
+}
+html[data-home-theme="yuchen"] #page1,
+html[data-home-theme="qinglan"] #page1 {
+  --home-bg: #0c1712;
+  --home-text: #fff7df;
+  --home-muted: #e8dbb8;
+  --home-card: #264438;
+  --home-card-hover: #355849;
+  --home-accent: #e4ce96;
+  --home-accent-dark: #fff0bd;
+  --home-purple: #e7dcb9;
+  --home-icon-bg: #264438;
+  --home-button: #e8d39c;
+  --home-button-text: #283023;
+  --home-control-border: rgba(238, 217, 159, .38);
+  --home-control-sheen: linear-gradient(145deg, rgba(249, 232, 185, .13), rgba(143, 179, 137, .02) 70%);
+  --home-control-shadow: inset 0 1px rgba(249, 230, 180, .15), 0 5px 18px rgba(0, 0, 0, .3);
+  --home-focus: #fce5a8;
+  --camera-shade: 8, 22, 16;
+  --backdrop-opacity: .95;
+  --backdrop-top: rgba(7, 17, 13, .25);
+  --backdrop-middle: rgba(7, 17, 13, .04);
+  --backdrop-lower-middle: rgba(7, 17, 13, .09);
+  --backdrop-bottom: rgba(5, 15, 11, .72);
+}
+
+/* ------------------------------------------------------------
+   4. 夕瑶 Xingling — 绯霞胭脂
+   ------------------------------------------------------------ */
+html[data-home-theme="xingling"],
+html[data-home-theme="rongrong"] {
+  --accent-h: 334; --accent-s: 88%; --accent-l: 78%;
+  --trait-h: 342; --trait-color: #f5a9c0;
+  --persona-accent: #ff9ac6;
+  --persona-accent-hover: #ffd6e8;
+  --persona-accent-soft: rgba(255, 154, 198, .14);
+  --persona-accent-text: #ffd6e8;
+  --persona-on-accent: #220d1a;
+  --persona-accent-rgb: 255, 154, 198;
+  --persona-shade-rgb: 27, 13, 24;
+  --c-btn-top: #b05082;
+  --c-btn-bottom: #7a2f59;
+  --result-scene-bg: #1b0d18;
+}
+html[data-home-theme="xingling"][data-theme="light"],
+html[data-home-theme="rongrong"][data-theme="light"] {
+  --accent-h: 330; --accent-s: 43%; --accent-l: 39%;
+  --persona-accent-light: #8f3964;
+  --persona-accent-hover-light: #732b4f;
+  --persona-accent-soft-light: rgba(143, 57, 100, .09);
+  --persona-accent-text-light: #742b50;
+  --result-scene-bg: #241020;
+}
+html[data-home-theme="xingling"] #page1,
+html[data-home-theme="rongrong"] #page1 {
+  --home-bg: #18132c;
+  --home-text: #fbf3ff;
+  --home-muted: #e6d5f4;
+  --home-card: #453760;
+  --home-card-hover: #594a79;
+  --home-accent: #dcc7f6;
+  --home-accent-dark: #f5eaff;
+  --home-purple: #d9c7ef;
+  --home-icon-bg: #493b63;
+  --home-button: #dfcff5;
+  --home-button-text: #35264e;
+  --home-control-border: rgba(228, 207, 250, .35);
+  --home-control-sheen: linear-gradient(145deg, rgba(248, 233, 255, .14), rgba(178, 143, 220, .025) 70%);
+  --home-control-shadow: inset 0 1px rgba(248, 233, 255, .16), 0 5px 18px rgba(15, 5, 28, .28);
+  --home-focus: #f4e1ff;
+  --camera-shade: 18, 9, 31;
+  --backdrop-opacity: .97;
+  --backdrop-top: rgba(14, 8, 31, .2);
+  --backdrop-middle: rgba(17, 10, 33, .03);
+  --backdrop-lower-middle: rgba(17, 10, 33, .08);
+  --backdrop-bottom: rgba(11, 6, 25, .7);
+}
+
+/* ------------------------------------------------------------
+   5. 星罗 Xingluo — 深空星靛
+   ------------------------------------------------------------ */
+html[data-home-theme="xingluo"],
+html[data-home-theme="luye"] {
+  --accent-h: 225; --accent-s: 76%; --accent-l: 80%;
+  --trait-h: 221; --trait-color: #91b4ff;
+  --persona-accent: #a9bcf5;
+  --persona-accent-hover: #d5defc;
+  --persona-accent-soft: rgba(169, 188, 245, .14);
+  --persona-accent-text: #d5defc;
+  --persona-on-accent: #0b1026;
+  --persona-accent-rgb: 169, 188, 245;
+  --persona-shade-rgb: 10, 13, 32;
+  --c-btn-top: #46548c;
+  --c-btn-bottom: #2a3460;
+  --result-scene-bg: #0a0d20;
+}
+html[data-home-theme="xingluo"][data-theme="light"],
+html[data-home-theme="luye"][data-theme="light"] {
+  --accent-h: 226; --accent-s: 36%; --accent-l: 37%;
+  --persona-accent-light: #3d4d82;
+  --persona-accent-hover-light: #2e3b68;
+  --persona-accent-soft-light: rgba(61, 77, 130, .09);
+  --persona-accent-text-light: #2f3d6c;
+  --result-scene-bg: #0e132b;
+}
+html[data-home-theme="luye"] #page1 {
+  --home-bg: #111c1d;
+  --home-text: #fff5e8;
+  --home-muted: #dfd1bd;
+  --home-card: #334447;
+  --home-card-hover: #43595a;
+  --home-accent: #e9cba1;
+  --home-accent-dark: #ffebc9;
+  --home-purple: #d6ded7;
+  --home-icon-bg: #304346;
+  --home-button: #f0d5af;
+  --home-button-text: #30291f;
+  --home-control-border: rgba(232, 206, 168, .4);
+  --home-control-sheen: linear-gradient(145deg, rgba(255, 233, 196, .14), rgba(145, 193, 189, .03) 70%);
+  --home-control-shadow: inset 0 1px rgba(255, 233, 196, .16), 0 5px 18px rgba(1, 10, 14, .3);
+  --home-focus: #ffdfae;
+  --camera-shade: 11, 17, 18;
+  --backdrop-opacity: .98;
+  --backdrop-top: rgba(8, 13, 17, .14);
+  --backdrop-middle: rgba(8, 14, 16, .02);
+  --backdrop-lower-middle: rgba(8, 14, 16, .06);
+  --backdrop-bottom: rgba(7, 12, 14, .66);
+}
+
+/* ------------------------------------------------------------
+   6. 絮羽 Muse — 暮紫鎏金
+   ------------------------------------------------------------ */
+html[data-home-theme="muse"],
+html[data-home-theme="suyan"] {
+  --accent-h: 42; --accent-s: 58%; --accent-l: 75%;
+  --trait-h: 267; --trait-color: #c9a6f5;
+  --persona-accent: #e6cf9a;
+  --persona-accent-hover: #f4e7c3;
+  --persona-accent-soft: rgba(230, 207, 154, .14);
+  --persona-accent-text: #f4e7c3;
+  --persona-on-accent: #1a101f;
+  --persona-accent-rgb: 230, 207, 154;
+  --persona-shade-rgb: 22, 13, 26;
+  --c-btn-top: #6b3f7a;
+  --c-btn-bottom: #43224f;
+  --result-scene-bg: #160d1a;
+}
+html[data-home-theme="muse"][data-theme="light"],
+html[data-home-theme="suyan"][data-theme="light"] {
+  --accent-h: 282; --accent-s: 30%; --accent-l: 36%;
+  --persona-accent-light: #674178;
+  --persona-accent-hover-light: #513160;
+  --persona-accent-soft-light: rgba(103, 65, 120, .09);
+  --persona-accent-text-light: #533262;
+  --result-scene-bg: #1d1124;
+}
+
+/* 絮羽 / 星罗 / 江江 三个角色沿用同一间「暮紫」房间（深色更沉一档） */
+html[data-home-theme="muse"][data-theme="dark"] #page1,
+html[data-home-theme="suyan"][data-theme="dark"] #page1,
+html[data-home-theme="xingluo"][data-theme="dark"] #page1,
+html[data-home-theme="wenwen"][data-theme="dark"] #page1 {
+  --home-bg: #211a2b;
+  --home-text: #fff4e9;
+  --home-muted: #dfccca;
+  --home-card: #392c3d;
+  --home-card-hover: #4d3d4e;
+  --home-accent: #edbca5;
+  --home-accent-dark: #f4d1b6;
+  --home-purple: #d9bfdc;
+  --home-icon-bg: #4b3948;
+  --home-button: #e8bd9a;
+  --home-button-text: #2d202c;
+  --home-control-border: rgba(247, 215, 198, .27);
+  --home-control-sheen: linear-gradient(145deg, rgba(255, 235, 220, .1), rgba(255, 224, 204, .015) 70%);
+  --home-control-shadow: inset 0 1px rgba(255, 239, 221, .1), 0 5px 16px rgba(0, 0, 0, .22);
+  --backdrop-opacity: .8;
+  --backdrop-top: rgba(24, 17, 30, .44);
+  --backdrop-middle: rgba(29, 19, 30, .17);
+  --backdrop-bottom: rgba(24, 17, 30, .72);
+}
+
