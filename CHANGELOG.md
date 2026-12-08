@@ -4,6 +4,35 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · 答案之书工具改造（收藏 / 双视图）
+
+### 修复
+
+- **收藏功能整体丢失**：上一轮迭代把答案之书的「我的收藏」整块删掉了，只剩下「翻一句文案」——
+  但 `tools/test-answerbook.mjs` 仍在断言收藏面板、收藏写入、旧收藏读取与删除（该测试一直红着），
+  `tools2.css` 里也还留着 `.tw-ab-saved-item` 的孤儿规则。本次按既有契约把功能重建。
+- **工具弹窗底板半透明**：`liquid-glass.css` 用 `!important` 把工具 sheet 压成 `color-mix(--c-surface 92%, transparent)`，
+  底下的首页文字会透上来，读长句时干扰明显。改为不透明表面并去掉 `!important`，层叠顺序重新交给
+  `styles.css` 的层级清单决定（tools2 纸面层在其后，仍可覆盖）。
+- **`--tw-*` 别名作用域过窄**：别名只定义在 `.tw-content` 上，而弹窗底板 `.tool-sheet` 同样要读
+  `--tw-paper` / `--tw-r-lg`，导致这些声明在底板处无效（回落到别的背景）。作用域扩到 `.tool-modal`。
+- **`[hidden]` 被作者样式盖掉**：`.tw-head` / `.ab-view` 有 `display:flex/block`，盖掉了 `hidden` 的 UA 样式，
+  两个视图的头部会同时显示（在界面上表现为「我的收藏」和「返回答案之书」并排出现）。已显式压回。
+
+### 变更
+
+- **独立成模块**：`src/tools2/answer-book-tool.js`（从 `life-tools.js` 移出），自带状态、事件与存储逻辑。
+- **双视图状态机**：提问视图 ↔ 收藏视图各自有标题（答案之书 / 我的收藏），切换不整页重绘，
+  输入的问题不丢；收藏入口显示条数徽标。
+- **收藏存储**：主存储 `tj_answerbook_saved_v2`，历史 `tj_answerbook_saved` 作为回退读取路径一起展示；
+  删除按「来源 + 下标」精确命中，同一时间戳的两条记录不会互相误删。
+- **交互**：输入框回车即可翻开；收藏后按钮禁用防重复；连续翻页最近 5 句不重复；
+  删除后焦点落到下一条删除按钮（空列表则回到返回按钮）。
+- **样式独立成层**：`src/styles/answer-book.css`（唯一来源、全令牌），删除 `tools2.css` 里 5 条
+  答案之书的孤儿规则与旧关键帧。
+- **回归**：扩展 `tools/test-answerbook.mjs`（视图切换不丢输入、计数徽标、连续翻页不重复、回车翻开、
+  收藏不重复写入、空态引导），并修复该测试长期失败的问题。
+
 ## [Unreleased] - 2026-12-08 · 日历工具重构（万年历 / 流日）
 
 ### 修复

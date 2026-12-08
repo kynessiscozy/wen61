@@ -1,0 +1,214 @@
+/* ============================================================
+   答案之书工具层
+   ------------------------------------------------------------
+   独立成层的原因：这是 Tools 2.0 里唯一「两个视图 + 跨会话收藏」的工具，
+   选择器与状态较多，收在自己的文件里才不会到处漏样式。
+
+   规则：只用 tokens.css 的令牌；焦点环由 styles/a11y.css 提供；
+   动效尊重 prefers-reduced-motion。
+   ============================================================ */
+
+/* ---------- 0. 视图显隐 ----------
+   .tw-head / .ab-view 都有 display 规则，会盖掉 [hidden] 的 UA 样式，
+   这里显式压回去，否则两个头部会同时出现。 */
+.ab-head[hidden],
+.ab-view[hidden] {
+  display: none !important;
+}
+
+/* ---------- 1. 头部 ---------- */
+.ab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.ab-head-main {
+  min-width: 0;
+}
+
+.ab-saved-entry {
+  flex: none;
+}
+
+/* ---------- 2. 提问区 ---------- */
+.ab-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* label 是辅助说明，比输入内容弱一级 */
+.ab-ask .tw-field label {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.ab-open {
+  /* 主行动居中：与下方「收藏这一页」同一基线，避免两个按钮左右各站一个 */
+  align-self: center;
+  min-width: 168px;
+}
+
+/* ---------- 3. 答案卡 ---------- */
+.ab-answer-card {
+  margin-top: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5) var(--sp-7);
+  text-align: center;
+}
+
+.tw-ab-answer {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--sp-4);
+}
+
+.tw-ab-answer blockquote {
+  margin: 0;
+  position: relative;
+  max-width: 34ch;
+  font-family: var(--serif);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-loose);
+  color: var(--c-text-hi);
+  text-wrap: balance;
+  animation: ab-reveal var(--dur-slower) var(--ease-entrance) both;
+}
+
+/* 引号用装饰层呈现，保证文本内容与收藏条目完全一致 */
+.tw-ab-answer blockquote::before,
+.tw-ab-answer blockquote::after {
+  position: absolute;
+  font-size: 1.6em;
+  line-height: 1;
+  color: var(--c-accent);
+  opacity: .5;
+}
+
+.tw-ab-answer blockquote::before {
+  content: '「';
+  top: -.15em;
+  left: -.45em;
+}
+
+.tw-ab-answer blockquote::after {
+  content: '」';
+  bottom: -.1em;
+  right: -.45em;
+}
+
+.ab-answer-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.ab-answer-foot .tw-tool-note {
+  margin: 0;
+}
+
+.ab-save {
+  min-width: 148px;
+}
+
+.ab-save[disabled] {
+  opacity: .55;
+  cursor: default;
+}
+
+@keyframes ab-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-ab-answer blockquote {
+    animation: none;
+  }
+}
+
+/* ---------- 4. 收藏面板 ---------- */
+.tw-ab-saved {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.tw-ab-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.ab-saved-head b {
+  font-size: var(--fs-lg);
+  font-family: var(--serif);
+  color: var(--c-text-hi);
+}
+
+.tw-ab-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.ab-empty {
+  margin: 0;
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+  color: var(--c-text-3);
+  border: 1px dashed var(--c-border-2);
+  border-radius: var(--r-md);
+}
+
+.tw-ab-saved-item {
+  padding: var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.tw-ab-saved-item blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--fs-md);
+  line-height: var(--lh-base);
+  color: var(--c-text-hi);
+}
+
+.tw-ab-saved-item .q {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+.tw-ab-saved-item .meta {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-micro);
+  letter-spacing: .06em;
+  color: var(--c-text-3);
+}
+
+.tw-ab-saved-item .acts {
+  display: flex;
+  justify-content: flex-end;   /* 破坏性操作靠右，避免误触 */
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.tw-ab-saved-item .acts [data-act="del"] {
+  color: var(--c-red);
+  border-color: var(--c-border-2);
+}
+
+.tw-ab-saved-item .acts .tw-btn {
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-sm);
+}

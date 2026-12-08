@@ -51,6 +51,7 @@ index.html  →  src/styles.css（唯一入口，内部按 L0–L10 分层 @impo
 | L9 无障碍 | `styles/a11y.css` | 焦点环、44px 触控、reduced-motion / contrast / forced-colors 兜底 |
 | L10 精修 | `unslop.css` | 遗留精修（含工具弹窗 HIG 精修，必须在其后） |
 | L11 日历 | `styles/calendar.css` | 万年历 / 流日的专属选择器（`.cal-*`），唯一来源 |
+| L12 答案之书 | `styles/answer-book.css` | 答案之书的专属选择器（`.tw-ab-*` / `.ab-*`），唯一来源 |
 | 收口 | `styles/97-uiux-polish.css` | 触控 44px、等宽数字、按压反馈、打印（不使用 `!important`） |
 
 约束：

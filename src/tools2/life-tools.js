@@ -1,6 +1,6 @@
 /**
  * Eastern, Life Decision, Relationship & Fun Interactive Tools for Tools 2.0:
- * career, date, fengshui, daily, relation, zodiac, answerbook, oracle, name, lottery, wealth, layoff
+ * career, date, fengshui, daily, relation, zodiac, oracle, name, lottery, wealth, layoff
  *
  * 日历（万年历 / 流日）已独立到 ./calendar-tool.js：它是长期停留、可反复交互的一屏，
  * 需要独立的状态管理、事件委托与网格无障碍语义，不适合挤在这里。
@@ -15,32 +15,6 @@ import { SIGNS as ZODIAC_LIST } from '../engines/zodiac-data.js';
 import { attachToolAI } from './ai-insight.js';
 import { esc } from './escape.js';
 
-const ANSWER_BOOK_LINES = [
-  '先把手头最重要的一件事做完，答案自然会清晰。',
-  '现在不是仓促拍板的最佳时机，再多观察三天。',
-  '把标准放低一格，把行动提前一步。',
-  '你心里已经偏向那个更真诚的选项了，相信它。',
-  '先问清楚对方的真实底线，再决定要不要让步。',
-  '主动开口沟通，比在心里反复推演省力十倍。',
-  '这件小事值得试一次，最坏结果也在你可控范围内。',
-  '把注意力收回到自己能掌控的 20% 上。',
-  '适当拒绝消耗你的人和事，好运才会腾出位置。',
-  '先做小成本验证，看到反馈再加码。',
-  '换一个时间、换一种语气再谈，结果会完全不同。',
-  '别急着证明自己，先安静把成果做出来。',
-  '你需要一顿好饭、一场好觉，而不是继续焦虑。',
-  '这次机会偏向长期主义，耐心一点更有回报。',
-  '把复杂问题拆成今天就能完成的 15 分钟小动作。',
-  '顺势借力，找一位有经验的人聊十分钟。',
-  '暂停不是放弃，是为了看清真正的方向。',
-  '诚实面对自己的感受，别再用「应该」勉强自己。',
-  '时机正在靠近，请把准备工作提前收尾。',
-  '保留备选方案，你就拥有说「不」的底气。',
-  '轻装上阵，放下那件已经无法改变的旧事。',
-  '值得期待，但请稳住节奏，不要透支精力。',
-  '重点不在速度，而在方向是否与你的核心一致。',
-  '现在就迈出第一步，行动本身会带来新的线索。',
-];
 
 const ORACLE_TEMPLES = {
   guanyin: {
@@ -560,58 +534,6 @@ export function renderZodiacTool(root) {
   };
 
   render();
-}
-
-export function renderAnswerBookTool(root) {
-  let currentAnswer = '';
-  let currentQ = '';
-
-  const reveal = () => {
-    currentQ = root.querySelector('#twAnsQ')?.value.trim() || '心中的问题';
-    const choices = ANSWER_BOOK_LINES.filter((line) => line !== currentAnswer);
-    currentAnswer = choices[Math.floor(Math.random() * choices.length)];
-    const out = root.querySelector('#twAnsOut');
-    if (out) {
-      out.innerHTML = `
-        <div class="tw-card" style="text-align:center;padding:26px 18px">
-          <div style="font-size:.76rem;letter-spacing:.22em;color:var(--c-accent);margin-bottom:10px">THE BOOK OF ANSWERS</div>
-          <p class="tw-tool-note">你问：${esc(currentQ)} · 以下内容用于启发思考，不替你做决定。</p>
-          <div style="font-family:var(--serif);font-size:1.25rem;line-height:1.65;color:var(--c-text-hi);font-weight:700">「${esc(currentAnswer)}」</div>
-        </div>
-      `;
-    }
-    const aiBox = root.querySelector('#twAnsAI');
-    if (aiBox) {
-      aiBox.innerHTML = '';
-      attachToolAI({
-        root: aiBox,
-        type: 'answerbook',
-        typeLabel: '答案之书',
-        getSource: () => `心中所问：${currentQ}；翻开的答案：「${currentAnswer}」。`,
-      });
-    }
-  };
-
-  root.innerHTML = `
-    <div class="tw-shell">
-      <div class="tw-head">
-        <span class="tw-kicker">BOOK OF ANSWERS</span>
-        <h2 class="tw-title">答案之书</h2>
-        <p class="tw-sub">静下心默念一个正在犹豫的问题，然后翻开属于此刻的一页启发。</p>
-      </div>
-      <div class="tw-card">
-        <div class="tw-field" style="margin-bottom:10px">
-          <label for="twAnsQ">写下或默念你的问题（可选）</label>
-          <input id="twAnsQ" class="tw-input" maxlength="80" placeholder="例如：这件事我应该再争取一次吗？">
-        </div>
-        <button type="button" class="tw-btn" id="twAnsBtn">翻开答案之书</button>
-      </div>
-      <div id="twAnsOut" aria-live="polite"></div>
-      <div id="twAnsAI"></div>
-    </div>
-  `;
-
-  root.querySelector('#twAnsBtn')?.addEventListener('click', reveal);
 }
 
 export function renderOracleTool(root) {

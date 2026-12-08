@@ -12,13 +12,13 @@ import {
   renderCareerTool,
   renderRelationTool,
   renderZodiacTool,
-  renderAnswerBookTool,
   renderOracleTool,
   renderNameTool,
   renderLotteryTool,
   renderStyleTool,
 } from './life-tools.js';
 import { renderCalendarTool } from './calendar-tool.js';
+import { renderAnswerBookTool } from './answer-book-tool.js';
 import { openToolPage as legacyOpenToolPage } from '../tools/center.js';
 import { focusSafely } from '../ui/focus.js';
 

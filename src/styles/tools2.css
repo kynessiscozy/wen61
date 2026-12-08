@@ -10,7 +10,8 @@
    ============================================================ */
 
 /* —— 纸感杂志基色：与全局令牌同源（--tw-* 只是语义别名） —— */
-.tw-content {
+/* 作用域是 .tool-modal（而非 .tw-content）：弹窗底板 .tool-sheet 同样要读这些别名 */
+.tool-modal {
   --tw-paper: var(--tool-paper);
   --tw-card: var(--tool-card);
   --tw-ink: var(--tool-ink);
@@ -40,7 +41,7 @@
 }
 
 /* —— 墨感杂志基色（深色）：同一套语义别名，值随主题切换 —— */
-[data-theme="dark"] .tw-content {
+[data-theme="dark"] .tool-modal {
   --tw-paper: var(--c-surface);
   --tw-card: color-mix(in srgb, var(--c-surface) 76%, var(--c-bg));
   --tw-ink: var(--c-text-hi);
@@ -59,7 +60,8 @@
  --tw-side: 22px; 
 }
 /* 弹窗左右内边距，供背景图层贴边 */
-.tool-modal.open .tool-sheet{
+/* 提高特异性：盖过 claude-ui 的半透明玻璃底板，工具弹窗用不透明的纸面 */
+html[data-theme] body .tool-modal.open .tool-sheet{
 
   background: var(--tw-paper);
   border: none;
@@ -431,21 +433,6 @@
 }
 .tw-r-rows .it .tag{
  margin-left: 4px; 
-}
-@keyframes twAbReveal{
- from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } 
-}
-.tw-ab-saved-item .q{
- margin-top: 6px; font-size:calc(12px * var(--font-scale, 1)); color: var(--tw-ink-2); 
-}
-.tw-ab-saved-item .meta{
- margin-top: 4px; font-size:calc(10.5px * var(--font-scale, 1)); letter-spacing: .06em; color: var(--tw-ink-3); 
-}
-.tw-ab-saved-item .acts{
- display: flex; gap: 8px; margin-top: 10px; 
-}
-.tw-ab-saved-item .acts .tw-btn{
- padding: 7px 14px; font-size:calc(12px * var(--font-scale, 1)); 
 }
 @keyframes twInvalid{
  0%,100% { border-color: var(--tw-line-2); } 50% { border-color: var(--tw-r); } 

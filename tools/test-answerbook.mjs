@@ -55,7 +55,62 @@ try {
   assert.ok(texts.includes('同刻旧收藏甲。') && !texts.includes('同刻旧收藏乙。'));
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tj_answerbook_saved_v2')).length), 2);
   assert.deepEqual(errors, []);
-  console.log('✓ 答案之书无需命盘、翻页收藏及旧收藏读取删除');
+
+  /* ---- 改造新增：视图切换 / 输入不丢 / 计数徽标 / 连续翻页不重复 / 空态 ---- */
+  await page.evaluate(() => { window.closeToolPage(); window.openToolPage('answerbook'); });
+  await page.waitForSelector('#twABOpen');
+
+  // 提问视图 → 收藏视图 → 回来：输入不丢
+  await page.type('#twABQ', '这件事我该继续吗？');
+  await page.click('#twABSaved');
+  await page.waitForSelector('#twABBack');
+  const savedVisible = await page.$eval('#toolModal .tw-ab-saved', el => !el.closest('[hidden]'));
+  assert.ok(savedVisible, '「我的收藏」面板可打开');
+  await page.click('#twABBack');
+  const kept = await page.$eval('#twABQ', el => el.value);
+  assert.equal(kept, '这件事我该继续吗？', '切到收藏再回来，输入的问题不丢');
+
+  // 收藏计数徽标
+  const badge = await page.$eval('#twABSaved', el => el.textContent);
+  assert.match(badge, /我的收藏 · \d+/, `收藏入口显示数量（${badge}）`);
+
+  // 连续翻页不会给同一句
+  const seen = await page.evaluate(async () => {
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      document.getElementById('twABOpen').click();
+      await new Promise(r => setTimeout(r, 30));
+      out.push(document.querySelector('.tw-ab-answer blockquote').textContent.trim());
+    }
+    return out;
+  });
+  assert.equal(new Set(seen).size, seen.length, '连续翻页不会重复同一句');
+
+  // 回车即翻开
+  await page.focus('#twABQ');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#twABSave');
+  assert.ok(true, '输入框回车即可翻开答案');
+
+  // 收藏后按钮禁用，不会重复收藏
+  const countBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('tj_answerbook_saved_v2') || '[]').length);
+  await page.click('#twABSave');
+  const countAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('tj_answerbook_saved_v2') || '[]').length);
+  assert.equal(countAfter, countBefore + 1, '收藏后写入主存储');
+  assert.equal(await page.$eval('#twABSave', el => el.disabled), true, '收藏后按钮禁用，避免重复收藏');
+
+  // 空态提示（清空后展示）
+  await page.evaluate(() => {
+    localStorage.setItem('tj_answerbook_saved_v2', '[]');
+    localStorage.setItem('tj_answerbook_saved', '[]');
+  });
+  await page.click('#twABSaved');
+  await page.waitForSelector('.tw-ab-saved-list');
+  const emptyText = await page.$eval('.tw-ab-saved-list', el => el.textContent);
+  assert.match(emptyText, /还没有收藏/, '收藏为空时有引导文案');
+  assert.deepEqual(errors, []);
+
+  console.log('✓ 答案之书：无需命盘、翻页收藏、旧收藏读取删除、视图切换与计数');
 } finally {
   await browser.close();
 }

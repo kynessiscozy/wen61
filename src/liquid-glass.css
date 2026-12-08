@@ -403,7 +403,9 @@ html[data-theme] body .form-modal-close {
 /* 结果页光球背景移除后，磨砂自然成框不再成立：sheet 恢复近实色表面 */
 html[data-theme] body .tool-modal.open .tool-sheet,
 html[data-theme] body .tool-sheet {
-  background: color-mix(in srgb, var(--c-surface) 92%, transparent) !important;
+  /* 近实色表面：92% 半透明会让底下的首页文字透上来，读长句时干扰明显；
+     这里改成不透明，并去掉 !important，让后面的层（tools2 纸面）仍可覆盖。 */
+  background: var(--c-surface);
   border: 0 !important;
   box-shadow: var(--glass-shadow) !important;
   backdrop-filter: blur(18px) saturate(124%) !important;
