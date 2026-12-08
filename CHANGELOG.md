@@ -4,6 +4,31 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · Liquid Glass 重做 / 档位开关修复 / Apple 设计层层叠治理
+
+### 变更（Liquid Glass：导航与浮层）
+
+- **三档开关修好了**：`liquid-glass.css` 把档位变量挂在 `body[data-glass="…"]`，而 `navigation.js`
+  把属性写在 `<html>` 上（`documentElement.setAttribute`），所以调色盘里「清澈 / 凝重」点了
+  一直没有反应。现在三档定义在 `html[data-glass]`，只改模糊 / 饱和度 / 底色占比，不动几何与 44pt 命中。
+- **玻璃重做为四层结构**：backdrop 模糊 + 顶亮底暗双内描边（厚度）+ 1px 折射环（切口）+
+  顶缘白→透明扫带（常驻控件专属）。深色下四项单独换值，避免玻璃边缘比内容还亮。
+- **范围钉死在控件层**：顶栏、Dock、七类 Sheet、遮罩走玻璃；`.glass` 报告卡等**内容层保持实色**
+  + `backdrop-filter: none`。长文放在半透明底上会把正文对比度拉到 4.5:1 以下，不做。
+- **遮罩按主题分算**：深色压暗层从「72% 暖白」改为「58% 黑」，否则弹窗底被暖白打亮、文字更难读。
+- `prefers-reduced-transparency: reduce` 下改写 `--apple-lg-*` 令牌整链退实色，而不是只关
+  `backdrop-filter`（那样会留下半透明描边，看着像脏了）。
+- **修掉 5 处畸形选择器**：`html[data-theme="dark"] html[data-theme] body …`（html 套 html，
+  永不命中），此前让 Dock 的深色投影与伪元素规则一直是死代码。
+
+### 新增（液态玻璃静态守卫）
+
+`npm run test:apple` 增加一组断言：`clear` / `tinted` 两档必须有 `html[data-glass]` 规则且改写
+`--apple-lg-blur`；禁止再出现 `body[data-glass]` 定义档位（永不命中）；默认档必须有根作用域兜底；
+顶栏 / Dock / 各 Sheet / 遮罩必须真的有 `backdrop-filter: var(--apple-lg-…)`；
+内容卡片必须实色。用三次注入回归验证过能抓住回归（把 `clear` 挪回 `body`、删掉 `tinted`、
+把 `.p2-top` 摘出玻璃组，三次都报错）。
+
 ## [Unreleased] - 2026-12-08 · Apple 设计层：层叠治理 / 死选择器清零 / 静态回归
 
 ### 变更（新增 Apple HIG 设计层 `src/apple-design.css`）

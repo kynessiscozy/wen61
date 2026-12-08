@@ -5,6 +5,12 @@
    ============================================================ */
 
 /* ---------- 1. 玻璃档位 ---------- */
+/* 注意：下面两条 body[data-glass] 规则是「惰性」的——data-glass 由
+   navigation.js 写在 <html> 上（documentElement.setAttribute），body 上永远没有这个属性，
+   所以 clear / tinted 两档从未生效，本文件里 4 处 var(--glass-*) 也一直只吃到
+   :root 的兜底值（等于只有一档）。
+   真正的三档已移到 src/apple-design.css 的 html[data-glass] 一节，并由
+   npm run test:apple 的液态玻璃守卫锁死。删除本文件的玻璃规则时一并删掉这两条。 */
 body[data-glass="clear"] {
   --glass-blur: 6px;
   --glass-saturate: 120%;

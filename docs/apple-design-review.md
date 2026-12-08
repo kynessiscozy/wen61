@@ -103,6 +103,56 @@
 - `src/apple-design.css` 必须最后加载（`index.html` 中在 `unslop.css` 之后）；漏斗页为独立静态页，其 Apple 层以内联 `<style>` 追加在原样式之后，不引入外部文件依赖。
 - 控件 tint 固定为 `#0066CC`（浅深共用填充，白字 5.9:1）；文字 tint 浅 `#0066CC` / 深 `#409CFF`（在各自底色上均 ≥4.5:1）。不要把 `--c-accent`（人物色）用作新控件颜色。
 
+## Liquid Glass：只给控件层，且三档必须真的联动
+
+### 边界（本轮明确取舍）
+
+玻璃**只用于导航与浮层**：顶栏 `.p2-top`、Dock `.ig-dock.tab-bar`、各类 Sheet
+（`.modal-sheet` / `.tool-sheet` / `.mm-sheet` / `.ai-sheet` / `.ai-settings-panel-modal` /
+`.form-modal-sheet` / `.ft-sheet`）、遮罩（`.ai-overlay` / `.modal-bg` / `.form-modal-backdrop`）。
+
+内容层（`.glass` 报告卡、`.tw-card`、`.qr-item`、列表行等）一律实色 + `backdrop-filter: none`。
+理由是可读性：长文放在半透明底上，背景一旦有图像或滚动内容经过，正文对比度会掉到 4.5:1 以下，
+而这块内容是这个产品的主体（命盘/报告要读很久）。玻璃是「控件材质」不是「内容容器」。
+
+### 三档材质（清澈 / 标准 / 凝重）
+
+`index.html` 右上角调色盘有三个 `.lg-opt`，写 `data-glass` 到 `<html>`。
+**关键修正**：旧 `liquid-glass.css` 把档位变量挂在 `body[data-glass="…"]` 上，
+而属性写在 `documentElement`，所以「清澈 / 凝重」两个开关一直点了没反应——这是本轮发现并修掉的真 bug。
+
+现在三档定义在 `html[data-glass]`，只改模糊 / 饱和度 / 底色占比，不改几何与命中尺寸：
+
+| 档位 | 模糊 | 底色占比 | 用途 |
+|---|---|---|---|
+| `clear` | `blur(10px) saturate(130%)` | surface 52% | 背景干净时最通透 |
+| `standard`（默认） | `blur(20px) saturate(180%)` | surface 78% | 兜底，未设属性时用它 |
+| `tinted` | `blur(30px) saturate(200%)` | surface 88% | 背景花、需要更强压底 |
+
+### 玻璃的四个构成
+
+不是「一个 backdrop-filter 就叫液态玻璃」。本层用四层叠出体积感：
+
+1. `backdrop-filter: var(--apple-lg-blur)` —— 背景模糊 + 提饱和，内容从下透出；
+2. `--apple-lg-sheen` —— 顶缘 50% 高的白→透明扫带，**作为第一层背景**绘制
+   （`background: var(--apple-lg-sheen), var(--apple-lg-tint)` + `background-size: 100% 50%`）；
+3. `--apple-lg-edge` —— 顶亮底暗的双内描边，模拟玻璃厚度；
+4. `--apple-lg-rim` —— 1px 半透明折射环，把浮层与内容「切开」。
+
+深色下四项全部换值（白边收到 16%、投影加深），否则玻璃边缘会比内容还亮。
+
+**为什么扫带用背景而不是伪元素**：`claude-ui.css` 把 `.p2-top` / `.ai-sheet` / `.tool-sheet` /
+`.modal-sheet` 的 `::before` 与 `::after` 全部 `display: none !important` 了，伪元素方案会被静默吃掉；
+背景层天然绘制在内容之下，也不会出现遮住图标的问题。Dock 的旧 `::before`（顶部聚光）与扫带重复，
+关掉；旧的 `::after`（底缘冷光反射）保留，正好补足玻璃厚度。
+
+### 回退
+
+- `prefers-reduced-transparency: reduce`：改写 `--apple-lg-*` 令牌让整条玻璃链退成实色，
+  同时去掉扫带——只关 `backdrop-filter` 会留下半透明描边，看起来像脏了。
+- `prefers-reduced-motion: reduce`：玻璃本身无动效，不受影响（mesh 环境动画已关闭）。
+- 不支持 `backdrop-filter` 的浏览器：`--apple-lg-tint` 本身就是带透明度的实色，仍有可读底色。
+
 ## 层叠治理：为什么整层都带 `html[data-theme] body`
 
 这是本轮最花时间、也最容易在后续改动里被破坏的部分，单独说明。

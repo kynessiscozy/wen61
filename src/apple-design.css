@@ -55,8 +55,25 @@ html[data-theme="light"] {
   --apple-material-thin: color-mix(in srgb, var(--c-surface) 55%, transparent);
   --apple-material-regular: color-mix(in srgb, var(--c-surface) 78%, transparent);
   --apple-material-thick: color-mix(in srgb, var(--c-surface) 92%, transparent);
-  --apple-glass-blur: blur(20px) saturate(180%);
-  --apple-glass-blur-soft: blur(12px) saturate(160%);
+
+  /* ---- Liquid Glass（导航层专用）----
+     档位由 <html data-glass="clear|standard|tinted"> 驱动，默认 standard。
+     注意档位变量必须挂在 html 上：data-glass 由 navigation.js 写在
+     documentElement，挂到 body 的规则（liquid-glass.css 第 1 节的写法）永不命中——
+     那就是「清澈 / 凝重两个开关点了没反应」的真正原因。
+     三档只改「模糊强度 / 饱和度 / 底色占比」，不改几何与命中尺寸。 */
+  --apple-lg-blur: blur(20px) saturate(180%);
+  --apple-lg-blur-soft: blur(12px) saturate(160%);
+  --apple-lg-tint: var(--apple-material-regular);
+  /* 边缘光：顶亮底暗，模拟玻璃厚度 */
+  --apple-lg-edge: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(0, 0, 0, .06);
+  /* 折射描边：1px 半透明白环，让浮层与内容之间有「玻璃切口」 */
+  --apple-lg-rim: rgba(255, 255, 255, .42);
+  /* 底部投影：玻璃浮在内容之上，需要一点距离感，但不能重到像卡片 */
+  --apple-lg-shadow: 0 8px 24px rgba(38, 32, 26, .14);
+  /* 顶部高光扫带（::before 用），只出现在导航与浮层 */
+  /* 顶缘扫带：50% 高度内从白到透明，配合 background-size 只铺顶部 */
+  --apple-lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
 
   /* Text Styles 字阶（accessibility.md：默认 17 / 最小 11） */
   --apple-fs-large-title: 34px;
@@ -314,8 +331,11 @@ html[data-theme] body #page1 .home-card {
   -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
 }
 
-/* 导航/瞬态控件层：Liquid Glass Regular（保可读性，内容可从下透出） */
-/* 前缀策略：旧层普遍用 `html[data-theme] body .x`（约 0,2,1～0,3,1）锁材质，
+/* 导航/瞬态控件层：Liquid Glass（保可读性，内容可从下透出）。
+   只有这一层用玻璃，内容卡片一律实色（见上一节）——玻璃是「控件材质」，
+   不是「内容容器」，两者混用会让长文阅读对比度崩掉。
+
+   前缀策略：旧层普遍用 `html[data-theme] body .x`（约 0,2,1～0,3,1）锁材质，
    本层必须同权重 + 后加载才压得住，所以导航层与表单控件都带这个前缀。 */
 html[data-theme] body .p2-top,
 html[data-theme] body .ig-dock.tab-bar,
@@ -326,18 +346,63 @@ html[data-theme] body .ai-sheet,
 html[data-theme] body .ai-settings-panel-modal,
 html[data-theme] body .form-modal-sheet,
 html[data-theme] body .ft-sheet {
-  background: var(--apple-material-regular) !important;
-  backdrop-filter: var(--apple-glass-blur) !important;
-  -webkit-backdrop-filter: var(--apple-glass-blur) !important;
+  /* 顶缘高光用「多层背景」叠出来，不用伪元素：
+     claude-ui.css 把 .p2-top / .ai-sheet / .tool-sheet / .modal-sheet 的 ::before/::after
+     全部 display:none !important 了，伪元素方案会被静默吃掉。
+     背景层天然绘制在内容之下，也不会出现遮住图标的问题。 */
+  background: var(--apple-lg-sheen), var(--apple-lg-tint) !important;
+  background-size: 100% 50%, auto !important;
+  background-repeat: no-repeat, repeat !important;
+  backdrop-filter: var(--apple-lg-blur) !important;
+  -webkit-backdrop-filter: var(--apple-lg-blur) !important;
+  /* 玻璃厚度：顶亮底暗的内描边 + 1px 折射环，替代旧的渐变高光堆叠 */
+  box-shadow: var(--apple-lg-edge) !important;
+  border: 1px solid var(--apple-lg-rim) !important;
+  /* 关键：让 backdrop-filter 只吃「后面」的内容，自己不做新的层叠上下文，
+     否则 iOS Safari 上会出现浮层内部文字发虚 */
+  isolation: isolate;
 }
 
-/* Dock 去掉多层渐变高光与呼吸，只留单材质 + 一道顶光 */
-html[data-theme] body .ig-dock.tab-bar::before,
-html[data-theme] body .ig-dock.tab-bar::after,
-html[data-theme="light"] html[data-theme] body .ig-dock.tab-bar::before,
-html[data-theme="light"] html[data-theme] body .ig-dock.tab-bar::after,
-html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar::before,
-html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar::after {
+/* 顶栏与 Dock 是常驻元素，额外给底部投影制造「浮在内容之上」的层次；
+   弹窗/Sheet 自带遮罩，不再叠投影，避免暗上加暗。 */
+html[data-theme] body .p2-top,
+html[data-theme] body .ig-dock.tab-bar {
+  box-shadow: var(--apple-lg-shadow), var(--apple-lg-edge) !important;
+}
+
+/* 三档材质：只改模糊 / 饱和度 / 底色占比，几何与命中尺寸不变。
+   变量挂在 html 上才和 navigation.js 写入的 data-glass 对得上。 */
+html[data-glass="clear"] {
+  --apple-lg-blur: blur(10px) saturate(130%);
+  --apple-lg-blur-soft: blur(6px) saturate(120%);
+  --apple-lg-tint: color-mix(in srgb, var(--c-surface) 52%, transparent);
+  --apple-lg-rim: rgba(255, 255, 255, .30);
+}
+
+html[data-glass="tinted"] {
+  --apple-lg-blur: blur(30px) saturate(200%);
+  --apple-lg-blur-soft: blur(18px) saturate(170%);
+  --apple-lg-tint: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  --apple-lg-rim: rgba(255, 255, 255, .50);
+}
+
+/* 深色下白边要收，否则玻璃边缘会比内容还亮 */
+html[data-theme="dark"] {
+  --apple-lg-edge: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(0, 0, 0, .30);
+  --apple-lg-rim: rgba(255, 255, 255, .16);
+  --apple-lg-shadow: 0 8px 24px rgba(0, 0, 0, .34);
+  --apple-lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
+}
+
+html[data-theme="dark"][data-glass="tinted"] {
+  --apple-lg-rim: rgba(255, 255, 255, .24);
+}
+
+/* Dock 的两层旧伪元素：::before 是顶部聚光、::after 是底缘冷光反射。
+   顶部聚光与本层「多层背景」的扫带重复，关掉；底缘反射正好补足玻璃厚度，保留。
+   （历史上这里把浅/深色变体写成了 `html[data-theme="dark"] html[data-theme] body …`
+   ——html 套 html，永远不命中，等于那几条全白写。现在统一用属性选择器，不再展开主题分支。） */
+html[data-theme] body .ig-dock.tab-bar::before {
   display: none !important;
   content: none !important;
   background: none !important;
@@ -525,9 +590,8 @@ html[data-theme] body .ig-dock.tab-bar {
   box-shadow: 0 8px 24px rgba(38, 32, 26, .14), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
 }
 
-html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
-}
+/* 深色 Dock 的投影已由 --apple-lg-shadow 按主题接管（见「材质」一节），
+   这里不再重复写死 rgba，避免两处数值各改各的。 */
 
 /* Dock 里是「图标 + 文字」：52px 只能放 24px 图标 + 10px 标签，
    而最小字号 11px 要求图标收到 24px 并压紧行高，否则 5 个入口会有一两个被裁。
@@ -866,15 +930,22 @@ html[data-theme] body .form-modal-close:active {
       Clear 规则给出足够暗度，避免下面内容与弹窗文字互相干扰。 */
 html[data-theme] body .ai-overlay {
   background: var(--apple-material-thick) !important;
-  backdrop-filter: var(--apple-glass-blur) !important;
-  -webkit-backdrop-filter: var(--apple-glass-blur) !important;
+  backdrop-filter: var(--apple-lg-blur) !important;
+  -webkit-backdrop-filter: var(--apple-lg-blur) !important;
 }
 
 html[data-theme] body .modal-bg,
 html[data-theme] body .form-modal-backdrop {
   background: color-mix(in srgb, var(--apple-bg) 72%, transparent) !important;
-  backdrop-filter: var(--apple-glass-blur-soft) !important;
-  -webkit-backdrop-filter: var(--apple-glass-blur-soft) !important;
+  backdrop-filter: var(--apple-lg-blur-soft) !important;
+  -webkit-backdrop-filter: var(--apple-lg-blur-soft) !important;
+}
+
+/* 深色压暗层要更沉：72% 的暖白底在深色下等于把弹窗底下打亮，
+   文字反而更难读。这里按主题换比例，而不是共用一个数值。 */
+html[data-theme="dark"] body .modal-bg,
+html[data-theme="dark"] body .form-modal-backdrop {
+  background: color-mix(in srgb, #000 58%, transparent) !important;
 }
 
 /* 对话面板（底部 Sheet 几何，小屏顶圆角贴底） */
@@ -1043,6 +1114,12 @@ html[data-theme] body .mesh,
 html[data-theme] body .particles { display: none !important; }
 
 }
+/* 减少透明度：整条玻璃链退成实色。这里同时改写 --apple-lg-* 令牌，
+   否则顶栏的 inset 白边与半透明描边会留在实色底上，看起来像脏了。 */
+@media (prefers-reduced-transparency: reduce) {
+  html { --apple-lg-tint: var(--apple-surface); --apple-lg-rim: var(--apple-separator); --apple-lg-sheen: none; }
+}
+
 @media (prefers-reduced-transparency: reduce) {html[data-theme] body .p2-top,
 html[data-theme] body .ig-dock.tab-bar,
 html[data-theme] body .modal-sheet,

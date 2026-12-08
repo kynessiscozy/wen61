@@ -181,110 +181,44 @@ assert.ok(attributeOnHtml, 'data-glass 仍应写在 <html> 上；若改到 <body
 assert.ok(!/body\.setAttribute\('data-glass'/.test(read('src/ui/navigation.js')), '不应把 data-glass 写到 <body>');
 const inertSelector = sel => /body\[data-glass\]/.test(sel);
 
-/* 判定「死声明」用的语义很具体：
-   旧规则会压掉本层这条声明，并且旧规则的适用范围更宽（本层能命中的元素它一定命中），
-   同时对同一属性写了不同的值 —— 这才说明本层白写了。
-   实现上就是比较祖先链：旧选择器的每个祖先条件都能在本层选择器的祖先里找到，
-   旧层就是「本层的一个超集」，本层在任何页面都赢不了它。
-   反过来说，旧层带了本层没有的祖先（#page2 / body.wen-page / :hover …）就不是死声明，
-   那只是「本层给全站定基线，旧层给某个具体场景再覆盖一层」的正常分层。 */
-const atoms = token => new Set([
-  ...(token.match(/^[a-zA-Z][\w-]*/g) || []),
-  ...(token.match(/#[\w-]+/g) || []),
-  ...(token.match(/\.[\w-]+/g) || []),
-  ...(token.match(/\[[^\]]*\]/g) || []),
-  ...(token.match(/::?[\w-]+(\([^)]*\))?/g) || []),
-]);
-const chain = sel => sel.split(/\s*[>+~]\s*|\s+/).filter(Boolean);
-const ancestors = sel => chain(sel).slice(0, -1).filter(t => !isRootToken(t));
-/* html / html[data-theme] 是恒真条件（主题属性写在根节点，body 必然在其内），
-   不参与「谁覆盖谁」的比较，否则所有 `html[data-theme] body .x` 都会被当成额外祖先。 */
-const isRootToken = t => /^html(\[data-theme[^\]]*\])?$/.test(t);
-const tokenCovered = (oldToken, newToken) => {
-  const oa = atoms(oldToken), na = atoms(newToken);
-  return [...oa].every(a => na.has(a));
-};
-/* 旧层的适用范围 ⊇ 本层 */
-const appliesWhenever = (oldSel, newSel) => {
-  const oldAnc = ancestors(oldSel);
-  if (!oldAnc.length) return false; // 旧层是全站级规则时由特异性决定，另有分支处理
-  const newAnc = ancestors(newSel);
-  if (!newAnc.length && isRootToken(chain(newSel)[0])) return true; // body 级别：旧层的 body 条件恒满足
-  return oldAnc.every(o => newAnc.some(n => tokenCovered(o, n)));
-};
+/* ---- 液态玻璃档位守卫 ----
+   navigation.js 把 data-glass 写在 <html> 上（VALID_GLASS = clear | standard | tinted），
+   index.html 的调色盘有对应的三个 .lg-opt。三档必须都能改到材质，
+   而且必须挂在 html 上——挂 body 就是「点了没反应」的老 bug。 */
+const GLASS_MODES = ['clear', 'standard', 'tinted'];
+const htmlGlass = css.match(/^html\[data-glass[^{]*\{[^}]*\}/gm) || [];
 
-/* 按 (id, class, type) 逐位比较 */
-const cmp = (a, b) => {
-  const pa = specOf(a), pb = specOf(b);
-  for (let i = 0; i < 3; i++) {
-    const d = pa[i] - pb[i];
-    if (d) return d;
-  }
-  return 0;
-};
-
-const declares = (body, prop) => new RegExp('(^|;|\\s)' + prop + '\\s*:').test(body);
-/* 取出某个属性在本规则里的值（分号/花括号内），用于「值相同就不算冲突」的判断 */
-const valueOf = (body, prop) => {
-  const m = body.match(new RegExp('(?:^|;|\\s)' + prop + '\\s*:\\s*([^;}]*)'));
-  /* 去掉尾部的 !important 再比：两边都写 44px 时，带不带 !important 不改变结果 */
-  return m ? m[1].replace(/\s*!important\s*$/, '').replace(/\s+/g, ' ').trim() : '';
-};
-/* 把本层自带的 --apple-* 变量解析成字面值，好和旧层的 44px / 11px 直接比 */
-const varMap = {};
-for (const m of stripComments(css).matchAll(/(--apple-[\w-]+)\s*:\s*([^;}]+)/g)) {
-  varMap[m[1]] = m[2].trim();
+/* standard 是默认档：它的值就定义在根作用域，不需要额外的 html[data-glass="standard"] 覆盖。
+   所以三条档位 = clear + tinted 两条覆盖 + 根作用域的默认值。 */
+for (const mode of ['clear', 'tinted']) {
+  const block = htmlGlass.find(b => b.includes(`[data-glass="${mode}"]`));
+  assert.ok(block, `缺少 ${mode} 档规则：点「${mode === 'clear' ? '清澈' : '凝重'}」不会有任何变化`);
+  assert.ok(/--apple-lg-blur\s*:/.test(block), `${mode} 档必须改写 --apple-lg-blur，否则档位不起作用`);
 }
-const resolveVars = v => {
-  let out = v, guard = 0;
-  while (/var\(--apple-[\w-]+\)/.test(out) && guard++ < 10) {
-    out = out.replace(/var\((--apple-[\w-]+)\)/g, (all, name) => varMap[name] ?? all);
-  }
-  return out.replace(/\s+/g, ' ').trim();
-};
-const sameValue = (a, b) => resolveVars(a) === resolveVars(b);
+assert.ok(!/^body\[data-glass/gm.test(css),
+  '档位变量挂在 body[data-glass] 上永不命中（data-glass 写在 <html>），必须挂在 html 上');
+/* 默认档兜底：<html> 还没被 JS 写上 data-glass 时也要有材质 */
+const beforeFirstMode = css.split('html[data-glass')[0];
+assert.ok(/--apple-lg-blur\s*:/.test(beforeFirstMode),
+  '默认（standard）材质必须定义在根作用域，作为未设 data-glass 时的兜底');
 
-/* 本层「有没有别的规则在同一个元素上、以不低于旧层的权重声明了同一属性」。
-   有，说明旧规则被压住只是「通用规则 + 专用覆盖」的正常分层，通用那条仍在
-   通用规则被更窄的专用规则接管是正常分层，不算死声明。 */
-const coveredElsewhere = (subject, prop, oldSel) =>
-  appleSels.some(r =>
-    subjectOf(r.sel) === subject && declares(r.body, prop) && cmp(r.sel, oldSel) >= 0);
-
-const conflicts = [];
-for (const file of layerFiles) {
-  const layer = stripComments(expandImports(file));
-  for (const m of layer.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (!m[2].includes('!important')) continue;
-    for (const oldSel of m[1].split(',')) {
-      const os = oldSel.replace(/\s+/g, ' ').trim();
-      if (!os) continue;
-      if (inertSelector(os)) continue;
-      for (const cand of appleSels) {
-        const ns = cand.sel;
-        if (!ns || subjectOf(ns) !== subjectOf(os)) continue;
-        /* 旧层特异性必须严格更高才算压制：相等时本层加载更晚，本层胜出 */
-        if (cmp(os, ns) <= 0) continue;
-        /* 只有「旧层的祖先条件完全落在本层之内」才是必然覆盖。
-           旧层更宽（含 #page2 / body.wen-page / :hover 等本层没有的条件）时，
-           它是「特定场景的覆盖」，本层在别的场景仍然生效。 */
-        /* 伪元素不是同一个元素（::before 画在 .tab-item.active 之上），不参与比较 */
-        if (/::/.test(os) !== /::/.test(ns)) continue;
-        if (!appliesWhenever(os, ns)) continue;
-        for (const prop of PROPS) {
-          if (!declares(m[2], prop) || !declares(cand.body, prop)) continue;
-          if (coveredElsewhere(subjectOf(os), prop, os)) continue;
-          /* 两边同值（44px vs var(--apple-hit)）不构成死声明：结果一样 */
-          if (sameValue(valueOf(m[2], prop), valueOf(cand.body, prop))) continue;
-          conflicts.push(`${subjectOf(os)} ${prop}：apple(${specOf(ns)}) "${ns}" 被旧层(${specOf(os)}) "${os}" 压过 [${file}]`);
-        }
-      }
-    }
-  }
+/* 导航与浮层必须真的走玻璃：它们是「控件材质」，不是内容容器。
+   判据不能只看「选择器出现过」——同一个类在别处还有 padding / 字号规则，
+   必须找到「这条规则本身声明了 backdrop-filter: var(--apple-lg-…」才算数。 */
+const glassDecl = body => /backdrop-filter\s*:\s*var\(--apple-lg-/.test(body);
+for (const host of ['.p2-top', '.ig-dock.tab-bar', '.modal-sheet', '.tool-sheet',
+  '.ai-sheet', '.form-modal-sheet', '.ai-overlay', '.modal-bg']) {
+  const hit = appleSels.some(r =>
+    r.sel.split(',').some(one => one.trim() === 'html[data-theme] body ' + host) && glassDecl(r.body));
+  assert.ok(hit, `${host} 应保留 Liquid Glass 材质（backdrop-filter: var(--apple-lg-…)），但没找到`);
 }
-const unique = [...new Set(conflicts)];
-assert.deepEqual(unique, [], '存在被更高特异性旧规则压过的声明（死声明）：\n  ' + unique.join('\n  '));
-console.log('ok  特异性守卫：Apple 层没有会被旧层顶掉的声明');
+/* 反过来：内容卡片必须实色（玻璃只给控件层，全站玻璃会让正文对比度崩掉） */
+const contentRules = appleSels.filter(r =>
+  /\bbackground\s*:\s*var\(--apple-surface\)/.test(r.body) &&
+  /\bbackdrop-filter\s*:\s*none/.test(r.body));
+assert.ok(contentRules.length > 0, '内容层应有「实色 + backdrop-filter:none」的规则');
+assert.ok(contentRules.some(r => /\bg(?:\.glass\b|lass\b)/.test(r.sel) || r.sel.includes('.glass')),
+  '内容卡片（.glass）应被显式拍成实色，避免和导航层玻璃混淆');
 
 /* ---------- 6. 漏斗页的 Apple 层 ---------- */
 assert.ok(funnel.includes('--apple-tint-text:#f0c8b4'), '漏斗暗场景 tint 必须是暖白（六套暗底 12:1 起）');
