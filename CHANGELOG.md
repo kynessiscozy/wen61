@@ -4,6 +4,37 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · Apple 设计层：层叠治理 / 死选择器清零 / 静态回归
+
+### 变更（新增 Apple HIG 设计层 `src/apple-design.css`）
+
+- 新层最后加载，覆盖排版字阶（Large Title 34 → Caption 2 11，最小 11px）、控件 tint、分组列表、
+  Sheet 几何、iOS 式分段控件、Dock 材质与 44pt 命中、三套减少偏好与 `forced-colors`。
+  令牌独立为 `--apple-*`；`--c-*` / `--ac*` 冻结，新代码不再引用。
+- **层叠治理（本轮重点）**：本层所有组件规则统一加 `html[data-theme] body` 前缀。原因是「最后加载」
+  只在特异性相同时生效，而旧层里有 `#page2 .glass`(1,0,0)、`#formModal .fd select`(1,0,1)、
+  `#aiSheet .ai-compose .ai-send`(1,0,2) 这类 ID 级规则，裸类选择器（0,1,0）会被静默压掉——
+  历史上 Dock 图标尺寸、分段控件 36px、弹窗关闭钮 40px 都因此「写了却没生效」。需要时再显式补
+  `#page2` / `#aiSheet` / `#toolModal` / `#formModal` 抬到 ID 级。
+- **修复的层叠缺陷**：分段控件三属性同改（旧层 `height/max-height:36px` 只改 `min-height` 无效，
+  min > max 时浏览器取 min）；Dock `.tab-item` 52px（24px 图标 + 11px 标签 + gap 2）；
+  `.ai-send` / `.ai-new` / `.ai-close` / `.tool-sheet-close` / `.modal-close` 全部 44×44；
+  `.p2-act` / `.p2-menu-btn` / `.back-to-top` 44×44；`.ig-dock .ai-fab` 46px。
+- **窄屏预算**：`.p2-top` >400px 需 356pt、≤400px 需 320pt，≤350px 由 `flex: 1 1 0` 继续压缩；
+  压缩时只收内边距与字号，44pt 命中高度不让。
+- **死选择器审计**：120 个类名全部对应真实标记；早期误报的 39 个类名已清零。
+
+### 新增（静态回归 `npm run test:apple`）
+
+`tools/test-apple-design.mjs` 做纯静态审计，无需浏览器：死类名 / 44pt 命中 / tint 对比度 /
+Primary 与 Secondary 的书写顺序 / **特异性守卫** / 漏斗首屏 / `data-glass` 惰性断言。
+特异性守卫的判据只有一条——旧选择器祖先条件是本层的超集且同属性不同值才算死声明，
+并排除「旧层更窄的正常分层」「两边同值」「伪元素不同元素」三类噪声；用注入回归（删掉
+`.ig-dock .tab-item` 的 `html[data-theme]`、删掉 `.qr-item` 前缀）验证过它能抓住真实缺陷。
+
+- `data-glass` 写在 `<html>` 上（`src/ui/navigation.js`），所以 `liquid-glass.css` 里 20 条
+  `body[data-glass]` 规则永不可能命中。守卫把这个前提固化为断言：若哪天挪到 `<body>`，测试立刻失败。
+
 ## [Unreleased] - 2026-11-12 · V6.1 引路人革新 / 首屏内容流 / 按钮元素化 / 卡片合并 / 结果页排版修正
 
 ### 变更（结果页重构：DOCK 五入口 · 报告 / 命理 / WEN / 星相 / 工具）

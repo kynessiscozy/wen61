@@ -50,7 +50,8 @@
     "test:share": "node tools/test-share-studio.mjs",
     "test:security": "node tools/test-security-fixes.mjs",
     "test:theme": "node tools/test-theme-cascade.mjs",
-    "test:funnel-report": "node tools/test-funnel-report-handoff.mjs"
+    "test:funnel-report": "node tools/test-funnel-report-handoff.mjs",
+    "test:apple": "node tools/test-apple-design.mjs"
   },
   "devDependencies": {
     "astronomy-engine": "^2.1.19",

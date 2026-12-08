@@ -524,6 +524,91 @@
   .persona-options button[data-persona="diyan"]::before,.persona-toggle[data-persona="diyan"]::before{content:"◎"}
   .persona-options button[data-persona="muse"]::before,.persona-toggle[data-persona="muse"]::before{content:"▱"}
   .persona-options button[data-persona="xingluo"]::before,.persona-toggle[data-persona="xingluo"]::before{content:"✦"}
+
+  /* ============================================================
+     Apple HIG 层（apple-design-skill）：漏斗为丰富媒体场景，
+     控件用 Clear 玻璃（materials-color），命中 44pt、最小字 11px、
+     焦点可见、减少动效时视频静帧。人物色与 CTA 箔纹保持不变。
+     ============================================================ */
+  /* 控件 tint：漏斗是"Clear 玻璃浮在视频上"的媒体场景，玻璃本身不着色；
+     主 CTA 用角色箔纹渐变（已锁定，不动），所以 tint 只承担焦点环与非 CTA
+     辅助控件。文字 tint 取暖白 #F0C8B4：六套暗底上 12.0–12.8:1；
+     填充 #B4471F 只配白字（5.44:1），绝不在暗底上当文字用（3.4:1）。 */
+  :root{
+    --apple-tint-fill:#b4471f; --apple-tint-on-fill:#ffffff;
+    --apple-tint-text:#f0c8b4;
+    --apple-hit:44px; --apple-spring:cubic-bezier(.22,.78,.25,1);
+  }
+  /* 命中尺寸：默认控件 44×44（accessibility.md） */
+  #s-entry .menu-btn{width:44px;height:44px}
+  .persona-toggle{min-height:44px}
+  .persona-options button{min-height:44px}
+  .persona-route{min-height:44px}
+  .fm-close{width:44px;height:44px}
+  .fm-footer button{min-height:44px}
+  .fm-tabs button{min-height:44px;padding:10px 16px}
+  .skip{min-height:44px;padding:10px 16px}
+  .back{min-width:44px;min-height:44px;padding:10px 12px}
+  .dc-close{width:44px;height:44px}
+  .dc-seg button{min-height:44px}
+  .dc-style-btn{min-height:44px}
+  .funnel-exit{min-height:44px}
+  .funnel-exit-actions button{min-height:44px}
+  /* 系统开关 51×31（iOS 标准尺寸，行高保证 44pt 命中） */
+  .dc-switch{width:51px;height:31px}
+  .dc-switch::after{width:24px;height:24px;top:3px;left:3px}
+  .dc-switch.on::after{transform:translateX(21px)}
+  .dc-switch-row{min-height:44px}
+  /* 最小字号 11px（Caption2） */
+  .persona-route b{font-size:11px}
+  .qhint{font-size:15px}
+  /* Clear 玻璃：浮在视频之上的控件（materials：Clear 只用于丰富媒体） */
+  #s-entry .menu-btn,.persona-toggle{
+    background:rgba(var(--shade-rgb),.5);
+    backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+  .persona-options{
+    background:rgba(var(--shade-rgb),.82);
+    backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+  /* 选中态不单独靠颜色：加字重（color：不单独依赖颜色） */
+  .dc-seg button.on,.dc-style-btn.on{font-weight:700}
+  /* 焦点：全局 2px 描边（components Buttons） */
+  .menu-btn:focus-visible,.persona-toggle:focus-visible,.persona-options button:focus-visible,
+  .fm-close:focus-visible,.fm-footer button:focus-visible,.fm-tabs button:focus-visible,
+  .fm-card:focus-visible,.skip:focus-visible,.back:focus-visible,.opt:focus-visible,
+  .btn:focus-visible,.dc-switch:focus-visible,.funnel-video-toggle:focus-visible{
+    outline:2px solid currentColor;outline-offset:2px}
+  /* 焦点环统一为 tint：暗场景暖白（对六套底色 12:1 起），浅色抽屉用深赭橙（4.9:1）。
+     原来按角色用 --gold-soft，夕瑶粉／玉宸浅绿等色相下环线几乎融进背景。 */
+  .fm-drawer :focus-visible{outline-color:var(--apple-tint-fill)}
+  /* 安全区：抽屉头部避开状态栏 */
+  .fm-header{padding-top:calc(16px + env(safe-area-inset-top, 0px))}
+  /* 浅色抽屉次级文字加深至 AA（原 #9b8b74 在白底仅 3.2:1） */
+  .fm-meta,.fm-empty{color:#7a6a52}
+  .fm-hd,.fm-guide-sub,#fmPanels .about-lead,.fm-gbody .term-tag{color:#755a28}
+  .fm-gbody .ng-desc{color:#6e5f47}
+  .fm-arrow{color:#8a7a5f}
+  #fmPanels .unslop-credit{color:#6e5f47}
+  /* 首屏视频暂停按钮（Clear 玻璃，44pt） */
+  .funnel-video-toggle{position:absolute;top:calc(70px + env(safe-area-inset-top, 0px));right:14px;z-index:6;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(var(--shade-rgb),.5);color:var(--ink);cursor:pointer;
+    display:grid;place-items:center;backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%)}
+  .funnel-video-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .funnel-video-toggle .icon-play{display:none}
+  .funnel-video-toggle[aria-pressed="true"] .icon-pause{display:none}
+  .funnel-video-toggle[aria-pressed="true"] .icon-play{display:block}
+  .funnel-video-toggle:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    .screen{transform:none !important}
+    #s-loading img{animation:none !important}
+    .entry-video{filter:brightness(.55)}
+  }
+  @media (prefers-contrast:more){
+    .fm-meta,.fm-empty{color:#5f5138}
+    .fm-hd,.fm-guide-sub,#fmPanels .about-lead,.fm-gbody .term-tag{color:#5c451c}
+    .fm-gbody .ng-desc{color:#55462f}
+  }
 </style>
 </head>
 <body>
@@ -547,6 +632,10 @@
       <button type="button" data-persona="muse" aria-pressed="false"><span>絮羽<small>塔罗 · 围绕问题读牌</small></span></button>
     </div>
   </div>
+  <button type="button" class="funnel-video-toggle" id="videoToggle" aria-pressed="false" aria-label="暂停背景视频" title="暂停背景视频">
+    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg>
+    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>
+  </button>
   <div class="entry-inner">
     <button class="menu-btn" id="btnMenu" type="button" aria-label="打开菜单" title="菜单"><span></span><span></span><span></span></button>
     <div class="entry-bottom">
@@ -1708,6 +1797,38 @@ if(guideRouteBtn)guideRouteBtn.addEventListener('click',function(){
   fmOpenPanel('guide');
   var close=fm$('#fmGuide .modal-close');if(close)close.focus();
 });
+})();
+</script>
+<script>
+/* 首屏背景视频：可暂停（Responsibility / Hearing·Vision）。
+   减少动效偏好下初始暂停，只留海报静帧。 */
+(function () {
+  var btn = document.getElementById('videoToggle');
+  var video = document.getElementById('entryVideo');
+  if (!btn || !video) return;
+  function sync() {
+    var paused = video.paused || video.ended;
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', paused ? '播放背景视频' : '暂停背景视频');
+    btn.setAttribute('title', paused ? '播放背景视频' : '暂停背景视频');
+  }
+  btn.addEventListener('click', function () {
+    if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    else video.pause();
+    sync();
+  });
+  video.addEventListener('play', sync);
+  video.addEventListener('pause', sync);
+  try {
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function applyReduced() {
+      if (mq.matches) { video.pause(); video.removeAttribute('autoplay'); }
+      sync();
+    }
+    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', applyReduced);
+    else if (mq.addListener) mq.addListener(applyReduced);
+    applyReduced();
+  } catch (_) { sync(); }
 })();
 </script>
 </body>

@@ -1,0 +1,1094 @@
+/* ============================================================
+   问问大师 · Apple HIG 设计层 (apple-design.css)
+   ------------------------------------------------------------
+   依据 apple-design-skill（Apple Human Interface Guidelines 蒸馏）：
+     references/principles.md        八大原则（逐条裁决见 docs/apple-design-review.md）
+     references/materials-color.md   Liquid Glass 只用于控件/导航层
+     references/typography-symbols.md Text Styles 字阶 + SF Symbols 描边/填充
+     references/layout.md            安全区 / size class / 分组与分隔线
+     references/accessibility.md     权威规格：默认 44×44 / 17pt，最小 11pt / 4.5:1
+     references/components.md        按钮 / Tab Bar / 工具栏 / 列表 / 分段控件
+
+   加载位置：必须在最后（index.html 中位于 unslop.css 之后），是全场唯一的新样式入口。
+   命名：新代码只用 --apple-*；--c-* / --ac* 视为 legacy 冻结（不再新增引用，只读复用）。
+   人物色 --c-accent 只用于内容装饰（立绘、报告主卡、漏斗 CTA 箔纹），
+   控件层统一 --apple-tint（见评审文档「有意保留的设计」）。
+
+   维护约定：本层每个选择器都必须对应真实存在于 index.html、public/funnel.html
+   或 src 下脚本里的类名；新增前先 grep 标记，避免写永不生效的死规则。
+   ============================================================ */
+/* ---------- 0. 令牌 ---------- */
+:root,
+html[data-theme="light"] {
+  /* 控件 tint：沿用产品赭橙并压深到 AA（HIG：自定义强调色需自带浅/深/高对比三套）。
+     fill #B4471F → 白字 5.44:1，与页面底 5.16:1；
+     text #A03F1A → 页面底 6.19:1 / 卡片 6.52:1 / hover 面 5.61:1。
+     不用系统蓝 #007AFF：白字仅 4.0:1 不达标，且会抹掉产品识别。 */
+  --apple-tint-fill: #b4471f;
+  --apple-tint-fill-hover: #9a3a17;
+  --apple-tint-fill-active: #853112;
+  --apple-tint-on-fill: #ffffff;
+  --apple-tint-text: #a03f1a;
+  --apple-tint-soft: color-mix(in srgb, #b4471f 12%, transparent);
+  --apple-tint-border: color-mix(in srgb, #b4471f 34%, transparent);
+
+  /* 语义层级（复用暖中性 legacy 令牌，保证与现有浅/深主题一致） */
+  --apple-bg: var(--c-bg);
+  --apple-bg-2: var(--c-bg-2);
+  --apple-surface: var(--c-surface);
+  --apple-surface-2: var(--c-surface-2);
+  --apple-surface-3: var(--c-surface-3);
+  --apple-surface-4: var(--c-surface-4);
+  --apple-label: var(--c-text);
+  --apple-label-2: var(--c-text-2);
+  --apple-label-3: var(--c-text-3);
+  --apple-separator: var(--c-border);
+  --apple-separator-strong: var(--c-border-2);
+
+  /* 系统语义色（文字版压暗到 AA；填充版只配图标/大字） */
+  --apple-red-text: #c0362c;
+  --apple-green-text: #248a3d;
+  --apple-red-fill: #d70015;
+  --apple-green-fill: #248a3d;
+
+  /* 标准材质（内容层结构用）+ Liquid Glass（仅导航/瞬态控件层） */
+  --apple-material-thin: color-mix(in srgb, var(--c-surface) 55%, transparent);
+  --apple-material-regular: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  --apple-material-thick: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  --apple-glass-blur: blur(20px) saturate(180%);
+  --apple-glass-blur-soft: blur(12px) saturate(160%);
+
+  /* Text Styles 字阶（accessibility.md：默认 17 / 最小 11） */
+  --apple-fs-large-title: 34px;
+  --apple-fs-title-1: 28px;
+  --apple-fs-title-2: 22px;
+  --apple-fs-title-3: 20px;
+  --apple-fs-headline: 17px;
+  --apple-fs-body: 17px;
+  --apple-fs-callout: 16px;
+  --apple-fs-subheadline: 15px;
+  --apple-fs-footnote: 13px;
+  --apple-fs-caption-1: 12px;
+  --apple-fs-caption-2: 11px;
+
+  /* 8pt 网格 + 圆角（连续角近似） */
+  --apple-space-1: 4px;
+  --apple-space-2: 8px;
+  --apple-space-3: 12px;
+  --apple-space-4: 16px;
+  --apple-space-5: 20px;
+  --apple-space-6: 24px;
+  --apple-space-7: 32px;
+  --apple-r-sm: 8px;
+  --apple-r: 12px;
+  --apple-r-lg: 16px;
+  --apple-r-xl: 20px;
+
+  /* 命中与动效 */
+  --apple-hit: 44px;
+  --apple-spring: cubic-bezier(.22, .78, .25, 1);
+  --apple-dur-fast: 160ms;
+  --apple-dur: 240ms;
+  --apple-focus: var(--apple-tint-text);
+}
+
+html[data-theme="dark"] {
+  /* 深色：填充用暖橙 #D97757（深色字 5.99:1、对底 4.86:1），
+     文字 tint 提亮到 #E89873（对底 6.62:1、卡片 6.01:1）。 */
+  --apple-tint-fill: #d97757;
+  --apple-tint-fill-hover: #e58e70;
+  --apple-tint-fill-active: #c96a4a;
+  --apple-tint-on-fill: #17110e;
+  --apple-tint-text: #e89873;
+  --apple-tint-soft: color-mix(in srgb, #d97757 18%, transparent);
+  --apple-tint-border: color-mix(in srgb, #d97757 40%, transparent);
+  --apple-red-text: #ff6961;
+  --apple-green-text: #30d158;
+  --apple-red-fill: #ff453a;
+  --apple-green-fill: #30d158;
+}
+
+/* 高对比：次级文字与分隔线加深（accessibility：Increase Contrast） */
+@media (prefers-contrast: more) {:root,
+html[data-theme="light"] {
+    --apple-label-2: #333331;
+    --apple-label-3: #4a4945;
+    --apple-separator: rgba(20, 20, 19, .28);
+    --apple-separator-strong: rgba(20, 20, 19, .42);
+  }
+
+html[data-theme="dark"] {
+    --apple-label-2: #d8d8d2;
+    --apple-label-3: #b8b8b0;
+    --apple-separator: rgba(245, 244, 238, .30);
+    --apple-separator-strong: rgba(245, 244, 238, .48);
+  }
+
+}
+
+/* ---------- 1. 基座：排版 / 焦点 ---------- */
+/* 关于本层统一带 `html[data-theme] body` 前缀：
+   这不是习惯写法，而是这个项目的硬约束。旧的六个样式层（claude-ui / claude-refine /
+   liquid-glass / 90-result-shell / character-theme / ig-dock）里散落着大量
+   `html[data-theme] body .x`、`#page2 .x`、`html[data-theme] body .ig-dock .x` 这类 0,2,1～1,0,2,2
+   量级的 !important 规则（#page2 / #toolModal / #aiSheet 这类 ID 也在其中）。
+   本层即使最后加载，裸类选择器（0,1,0）也会被它们静默压掉——历史上 Dock 图标尺寸、
+   分段控件 36px、弹窗关闭钮 40px 就是这样失效的。
+   所以：本层所有组件规则统一加 `html[data-theme] body` 前缀（0,2,1 起），
+   需要压过 ID 级旧规则的地方再显式补 #page2 / #aiSheet / #toolModal。
+   改动本层时请保持这个约定，tools/test-apple-design.mjs 会拦截任何新增的死声明。 */
+/* 尊重浏览器字号（Dynamic Type 的 Web 对应）；正文用 SF 无衬线 */
+html { font-size: 100%; }
+
+body {
+  font-family: var(--sf);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 中文控件不加宽字距、不做大小写变换（typography：字距/大小写是为拉丁文设计的） */
+html[data-theme] body .tw-btn,
+html[data-theme] body .pf-io-btn,
+html[data-theme] body .save-archives-btn,
+html[data-theme] body .gs-seg-opt,
+html[data-theme] body .mode-top-switch,
+html[data-theme] body .lg-opt,
+html[data-theme] body .result-style-option,
+html[data-theme] body .p2-menu-item,
+html[data-theme] body .save-btn,
+html[data-theme] body .ai-send,
+html[data-theme] body .funnel-teaser-cta,
+html[data-theme] body .funnel-teaser-skip,
+html[data-theme] body .ft-skip-top,
+html[data-theme] body .modal-close,
+html[data-theme] body .tool-sheet-close,
+html[data-theme] body .tab-item,
+html[data-theme] body .chip,
+html[data-theme] body .cta {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* 全局焦点：2px tint 描边 + 2px 间距（components Buttons / accessibility） */
+:focus-visible {
+  outline: 2px solid var(--apple-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------- 2. 排版：Text Styles 映射 + 最小字号 ---------- */
+/* 标题：展示衬线只保留给大标题 / 品牌句，界面标题走 SF（h1 在首页是隐藏标题，不动） */
+html[data-theme] body .modal-title,
+html[data-theme] body .tool-page-title,
+html[data-theme] body .tw-title,
+html[data-theme] body .card-tt {
+  font-size: var(--apple-fs-title-3) !important;
+  line-height: 1.3 !important;
+}
+
+/* 主要阅读文字按 Body 17；次级按 Footnote 13 */
+html[data-theme] body .at,
+html[data-theme] body .bb-text,
+html[data-theme] body .tr-text,
+html[data-theme] body .tw-sub,
+html[data-theme] body .tool-panel-note,
+html[data-theme] body .tw-tool-note {
+  font-size: var(--apple-fs-body) !important;
+  line-height: 1.6 !important;
+}
+
+html[data-theme] body .card-st,
+html[data-theme] body .tw-kicker,
+html[data-theme] body .tw-tool-feedback,
+html[data-theme] body .tw-pill,
+html[data-theme] body .sp-label,
+html[data-theme] body .meta {
+  font-size: var(--apple-fs-footnote) !important;
+}
+
+/* 最小字号 11px（Caption2）：把 em 链压出的 8–10px 抬回下限 */
+html[data-theme] body .card-st small,
+html[data-theme] body .tw-tool-note,
+html[data-theme] body .save-preview-item,
+html[data-theme] body .sp-info,
+html[data-theme] body .sp-value,
+html[data-theme] body .character-form-privacy,
+html[data-theme] body .character-form-defaults,
+html[data-theme] body .result-style-hint,
+html[data-theme] body .ai-setting-section-title,
+html[data-theme] body .p2-menu-item,
+html[data-theme] body .ig-nav-label,
+html[data-theme] body .gs-seg-opt,
+html[data-theme] body .lg-opt,
+html[data-theme] body .tw-tool-feedback,
+html[data-theme] body .ai-key-hint,
+html[data-theme] body .ai-setting-hint,
+html[data-theme] body .layoff-disclaimer,
+html[data-theme] body .character-footer {
+  font-size: var(--apple-fs-caption-2) !important;
+  line-height: 1.45 !important;
+}
+
+/* 大字号不裁切：弹性子项可收缩、长词换行（typography Dynamic Type） */
+html[data-theme] body .glass,
+html[data-theme] body .home-card,
+html[data-theme] body .tw-card,
+html[data-theme] body .tw-shell,
+html[data-theme] body .modal-sheet,
+html[data-theme] body .r-info,
+html[data-theme] body .tw-stat,
+html[data-theme] body .save-preview-item,
+html[data-theme] body .card-hd {
+  min-width: 0;
+}
+
+html[data-theme] body .card-tt,
+html[data-theme] body .tw-title,
+html[data-theme] body .r-name,
+html[data-theme] body .modal-title {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 3. 布局：安全区 / size class ---------- */
+/* 顶栏与 Dock 尊重安全区（layout Guides and safe areas） */
+html[data-theme] body .p2-top {
+  padding-top: max(12px, env(safe-area-inset-top, 0px)) !important;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+}
+
+/* size class：compact 单列 / regular 保持可读宽（layout Size classes）。
+   5 个顶层入口放得下 Tab Bar，不引入侧边栏（见评审文档）。 */
+@media (min-width: 768px) {html[data-theme] body .p2-inner { max-width: 720px !important; }
+
+}
+@media (min-width: 1024px) {html[data-theme] body .p2-inner { max-width: 760px !important; }
+
+}
+
+/* ---------- 4. 材质：内容层实色，导航层 Liquid Glass ---------- */
+/* 内容层：去掉玻璃模糊，改实色表面 + 1px 分隔线（materials：不要用 Liquid Glass 装内容） */
+/* 内容层：清掉液体玻璃的着色与模糊，改实色表面 + 1px 分隔线。
+   #page2 .glass / .ai-sum.glass 由 00-base 与 liquid-glass 用 ID 级选择器着色，
+   这里补 #page2 前缀到 1,0,2,3 量级才压得住（只影响结果页一级卡片）。 */
+html[data-theme] body .glass,
+html[data-theme] body #page2 .glass,
+html[data-theme] body .tw-card,
+html[data-theme] body .tw-stat,
+html[data-theme] body .tw-ai-box,
+html[data-theme] body .tool-panel,
+html[data-theme] body .qr-item,
+html[data-theme] body .beginner-brief,
+html[data-theme] body .about-section,
+html[data-theme] body .relation-block,
+html[data-theme] body .layoff-result-box {
+  background: var(--apple-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--apple-separator) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .glass,
+html[data-theme="dark"] body .tw-card,
+html[data-theme="dark"] body .tool-panel,
+html[data-theme="dark"] body .qr-item {
+  background: var(--apple-surface) !important;
+}
+
+/* 嵌套容器不重复画框（layout Grouping） */
+html[data-theme] body .glass .glass,
+html[data-theme] body .glass .tw-card,
+html[data-theme] body .glass .tool-panel,
+html[data-theme] body .glass .qr-item,
+html[data-theme] body .tw-card .tw-stat,
+html[data-theme] body .tw-card .tw-ai-box {
+  background: transparent !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 首页场景卡（角色立绘之上）保留人物主题，只收敛模糊强度 */
+html[data-theme] body #page1 .home-card {
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+}
+
+/* 导航/瞬态控件层：Liquid Glass Regular（保可读性，内容可从下透出） */
+/* 前缀策略：旧层普遍用 `html[data-theme] body .x`（约 0,2,1～0,3,1）锁材质，
+   本层必须同权重 + 后加载才压得住，所以导航层与表单控件都带这个前缀。 */
+html[data-theme] body .p2-top,
+html[data-theme] body .ig-dock.tab-bar,
+html[data-theme] body .modal-sheet,
+html[data-theme] body .tool-sheet,
+html[data-theme] body .mm-sheet,
+html[data-theme] body .ai-sheet,
+html[data-theme] body .ai-settings-panel-modal,
+html[data-theme] body .form-modal-sheet,
+html[data-theme] body .ft-sheet {
+  background: var(--apple-material-regular) !important;
+  backdrop-filter: var(--apple-glass-blur) !important;
+  -webkit-backdrop-filter: var(--apple-glass-blur) !important;
+}
+
+/* Dock 去掉多层渐变高光与呼吸，只留单材质 + 一道顶光 */
+html[data-theme] body .ig-dock.tab-bar::before,
+html[data-theme] body .ig-dock.tab-bar::after,
+html[data-theme="light"] html[data-theme] body .ig-dock.tab-bar::before,
+html[data-theme="light"] html[data-theme] body .ig-dock.tab-bar::after,
+html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar::before,
+html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
+/* 内容层环境动画关闭（Delight 不能盖过任务） */
+html[data-theme] body .mesh,
+html[data-theme] body .particles,
+html[data-theme] body .cursor-dot,
+html[data-theme] body .cursor-ring {
+  display: none !important;
+}
+
+html[data-theme] body .save-btn::before,
+html[data-theme] body .gs-seg-opt::before,
+html[data-theme] body .tw-btn::before {
+  animation: none !important;
+}
+
+/* ---------- 5. 按钮 ---------- */
+/* Primary（每视图 1–2 个，components Buttons）：tint 实心 + 17px/600 + ≥44pt + 圆角 10。
+   工具页主按钮 .tw-btn-primary / 对话发送 .ai-send / 表单提交 .save-btn 走这一档。 */
+html[data-theme] body .tw-btn-primary,
+html[data-theme] body .tw-btn-ai,
+html[data-theme] body .ai-send,
+html[data-theme] body .save-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: var(--apple-hit) !important;
+  padding: 12px 20px !important;
+  border-radius: 10px !important;
+  background: var(--apple-tint-fill) !important;
+  border: 1px solid var(--apple-tint-fill) !important;
+  color: var(--apple-tint-on-fill) !important;
+  font-size: var(--apple-fs-headline) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background var(--apple-dur-fast) ease, transform 80ms ease !important;
+}
+
+/* 出生信息表单的「生成命盘」是这一视图唯一主操作（Purpose：一屏一件事）。
+   原来它是 49px 高、人物色实心 + 彩色投影，现在与其余 Primary 同规格。 */
+html[data-theme] body #formModal .character-form-submit {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  padding: 14px 20px !important;
+  border-radius: 12px !important;
+  background: var(--apple-tint-fill) !important;
+  border: 1px solid var(--apple-tint-fill) !important;
+  color: var(--apple-tint-on-fill) !important;
+  font-size: var(--apple-fs-headline) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body #formModal .character-form-submit:hover {
+  background: var(--apple-tint-fill-hover) !important;
+  border-color: var(--apple-tint-fill-hover) !important;
+}
+
+html[data-theme] body #formModal .character-form-submit:active {
+  background: var(--apple-tint-fill-active) !important;
+  transform: scale(.99) !important;
+}
+
+/* 用 flex 居中时块级子元素必须显式占满，否则按钮内的「生成命盘 ↗」会被压成一行内联流 */
+html[data-theme] body #formModal .character-form-submit > * { flex: 0 0 auto; }
+
+/* 漏斗预告罩层（#funnelTeaser）：人物立绘 + 视频之上的 Clear 玻璃控件。
+   materials：Clear 只用于浮在丰富媒体上的控件，这里不再是"毛玻璃卡片"——
+   按钮只留 1px 细边 + 极淡底，主 CTA 仍用引路人主题渐变（品牌资产，不动）。 */
+html[data-theme] body .funnel-teaser-cta,
+html[data-theme] body .funnel-teaser-skip,
+html[data-theme] body .ft-skip-top {
+  min-height: var(--apple-hit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body .ft-skip-top {
+  min-width: var(--apple-hit) !important;
+  border-radius: 999px !important;
+  padding: 10px 14px !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme] body .funnel-teaser-skip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px 16px !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme] body .funnel-teaser-skip:hover { background: rgba(255, 255, 255, .10) !important; }
+
+html[data-theme] body .funnel-teaser-cta:active { transform: scale(.985) !important; }
+
+html[data-theme] body .funnel-teaser-step {
+  min-height: var(--apple-hit) !important;
+  font-size: var(--apple-fs-footnote) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 首页角色主 CTA 保留人物主题渐变与云纹贴图（品牌资产），只统一命中与字距 */
+html[data-theme] body .character-btn-primary {
+  min-height: 56px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+html[data-theme] body .tw-btn-primary:hover,
+html[data-theme] body .tw-btn-ai:hover,
+html[data-theme] body .ai-send:hover,
+html[data-theme] body .save-btn:hover {
+  background: var(--apple-tint-fill-hover) !important;
+  border-color: var(--apple-tint-fill-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body .tw-btn-primary:active,
+html[data-theme] body .tw-btn-ai:active,
+html[data-theme] body .ai-send:active,
+html[data-theme] body .save-btn:active {
+  transform: scale(.985) !important;
+  background: var(--apple-tint-fill-active) !important;
+  border-color: var(--apple-tint-fill-active) !important;
+}
+
+/* Secondary：tint 文字 + 10% tint 底（iOS 次级按钮） */
+/* 注意：Primary 按钮同时带 .tw-btn，故这里必须排除，否则同级同权重的
+   后写规则会把 Primary 配色覆盖回次级样式。 */
+html[data-theme] body .tw-btn:not(.tw-btn-primary):not(.tw-btn-ai),
+html[data-theme] body .tw-btn-ghost,
+html[data-theme] body .pf-io-btn,
+html[data-theme] body .save-archives-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: var(--apple-hit) !important;
+  padding: 12px 16px !important;
+  border-radius: 10px !important;
+  background: var(--apple-tint-soft) !important;
+  border: 1px solid transparent !important;
+  color: var(--apple-tint-text) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme] body .tw-btn:not(.tw-btn-primary):not(.tw-btn-ai):hover,
+html[data-theme] body .tw-btn-ghost:hover,
+html[data-theme] body .pf-io-btn:hover,
+html[data-theme] body .save-archives-btn:hover {
+  background: var(--apple-tint-border) !important;
+  color: var(--apple-tint-text) !important;
+  transform: none !important;
+}
+
+html[data-theme] body .tw-btn:disabled,
+html[data-theme] body .tw-btn[disabled] {
+  opacity: .45 !important;
+  background: var(--apple-surface-3) !important;
+  color: var(--apple-label-3) !important;
+}
+
+/* ---------- 6. Tab Bar / Dock ---------- */
+html[data-theme] body .ig-dock.tab-bar {
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(38, 32, 26, .14), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+}
+
+html[data-theme="dark"] html[data-theme] body .ig-dock.tab-bar {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+
+/* Dock 里是「图标 + 文字」：52px 只能放 24px 图标 + 10px 标签，
+   而最小字号 11px 要求图标收到 24px 并压紧行高，否则 5 个入口会有一两个被裁。
+   命中高度仍由外层 66px Dock 与 52px 标签项保证（远超 44pt）。 */
+html[data-theme] body .ig-dock .tab-item {
+  height: 52px !important;
+  min-height: 52px !important;
+  gap: 2px !important;
+  padding: 3px 2px !important;
+  color: var(--apple-label-2) !important;
+}
+
+html[data-theme] body .ig-dock .tab-item:hover {
+  color: var(--apple-label) !important;
+  background: color-mix(in srgb, var(--apple-label) 8%, transparent) !important;
+}
+
+/* 选中 = tint 文字 + 淡底 + 描边（不单独靠颜色：另有字重与描边加粗） */
+html[data-theme] body .ig-dock .tab-item.active {
+  color: var(--apple-tint-text) !important;
+  background: var(--apple-tint-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--apple-tint-border) !important;
+}
+
+html[data-theme] body .ig-dock .tab-item:active { transform: scale(.94) !important; }
+
+/* 必须带 body 前缀：ig-dock.css 用 `html[data-theme] body .ig-dock .ig-nav-icon` 锁了尺寸，
+   不带 body 只有 (0,2,0)，会被它压过（这也是最早版本靠 body 前缀才生效的原因）。 */
+html[data-theme] body .ig-dock .ig-nav-icon {
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 auto;
+  stroke-width: 1.75 !important;
+  fill: none !important;
+}
+
+html[data-theme] body .ig-dock .tab-item.active .ig-nav-icon,
+html[data-theme] body .ig-dock .tab-item.active .ig-nav-icon * {
+  stroke-width: 2.35 !important; /* 描边加粗近似 SF Symbols 填充变体 */
+  transform: none !important;
+  filter: none !important;
+}
+
+html[data-theme] body .ig-dock .ig-nav-label {
+  font-size: var(--apple-fs-caption-2) !important;
+  line-height: 1.15 !important;
+  opacity: .85 !important;
+}
+
+html[data-theme] body .ig-dock .tab-item.active .ig-nav-label { opacity: 1 !important; font-weight: 600 !important; }
+
+/* 中央 WEN：tint 实心圆（stained glass），无光晕呼吸 */
+html[data-theme] body .ig-dock .ai-fab {
+  width: 46px !important;
+  min-width: 46px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  background: var(--apple-tint-fill) !important;
+  border: 1px solid var(--apple-tint-fill) !important;
+  color: var(--apple-tint-on-fill) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18) !important;
+}
+
+html[data-theme] body .ig-dock .ai-fab:hover {
+  filter: none !important;
+  transform: none !important;
+  background: var(--apple-tint-fill-hover) !important;
+}
+
+html[data-theme] body .ig-dock .ai-fab:active {
+  transform: scale(.94) !important;
+  background: var(--apple-tint-fill-active) !important;
+}
+/* 顶栏三区宽度预算（375/360/320 都会挤）：
+   leading 44 + 分段(3×56) + trailing(2×44) + 间距，375px 已经临界。
+   layout：压缩时先收内边距与字号，不缩命中高度（44pt 是下限，不可让）。 */
+@media (max-width: 400px) {html[data-theme] body .p2-top { padding-left: 12px !important; padding-right: 12px !important; gap: 6px !important; }
+
+html[data-theme] body .mode-top-group,
+html[data-theme] body .gs-seg { padding: 3px !important; }
+
+html[data-theme] body .mode-top-switch,
+html[data-theme] body .gs-seg-opt,
+html[data-theme] body .lg-opt {
+    min-width: 0 !important;
+    padding: 0 10px !important;
+    font-size: var(--apple-fs-footnote) !important;
+  }
+
+html[data-theme] body .p2-actions { gap: 2px !important; }
+
+}
+@media (max-width: 350px) {/* 320px 兜底：三等分压缩到 ~44px/段，字仍 ≥11px，命中高度不变 */
+html[data-theme] body .p2-top { gap: 4px !important; }
+
+html[data-theme] body .mode-top-group,
+html[data-theme] body .gs-seg { flex: 1 1 auto !important; min-width: 0 !important; }
+
+html[data-theme] body .mode-top-switch,
+html[data-theme] body .gs-seg-opt,
+html[data-theme] body .lg-opt {
+    flex: 1 1 0 !important;
+    padding: 0 6px !important;
+    font-size: var(--apple-fs-caption-1) !important;
+  }
+
+html[data-theme] body .ig-dock .ai-fab {
+    width: 44px !important; min-width: 44px !important;
+    height: 44px !important; min-height: 44px !important;
+  }
+
+}
+
+/* ---------- 7. 工具栏（p2-top）三区 ---------- */
+html[data-theme] body .p2-top {
+  min-height: 56px !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* 图标按钮统一 44×44（原 40px 实体 + 4px 间距，热区不稳） */
+html[data-theme] body .p2-menu-btn,
+html[data-theme] body .p2-act,
+html[data-theme] body .back-to-top,
+html[data-theme] body .home-menu-btn,
+html[data-theme] body .ai-settings,
+html[data-theme] body .ai-close,
+html[data-theme] body .ai-new {
+  width: var(--apple-hit) !important;
+  height: var(--apple-hit) !important;
+  min-width: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  border-radius: 50% !important;
+}
+
+html[data-theme] body .p2-act:hover,
+html[data-theme] body .p2-menu-btn:hover,
+html[data-theme] body .home-menu-btn:hover,
+html[data-theme] body .ai-settings:hover {
+  background: var(--apple-tint-soft) !important;
+  border-color: var(--apple-tint-border) !important;
+  color: var(--apple-tint-text) !important;
+  transform: none !important;
+}
+
+html[data-theme] body .p2-act:active,
+html[data-theme] body .p2-menu-btn:active { transform: scale(.94) !important; }
+
+/* ---------- 8. 分段控件（iOS 式） ---------- */
+/* 分段控件按 HIG 走「容器 + 选中片」：容器不是控件本身，
+   命中高度由每个 .mode-top-switch 保证；窄屏只在容器内收边距。 */
+html[data-theme] body .mode-top-group,
+html[data-theme] body .gs-seg {
+  background: var(--apple-surface-3) !important;
+  border: 1px solid var(--apple-separator) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+}
+
+html[data-theme] body .mode-top-switch,
+html[data-theme] body .gs-seg-opt,
+html[data-theme] body .lg-opt {
+  /* claude-refine.css 把这三项锁成 height/max-height:36px，
+     只写 min-height 无效（min > max 时浏览器取 min，反而撑破容器），必须三个一起改。 */
+  height: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  max-height: var(--apple-hit) !important;
+  min-width: 56px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--apple-label-2) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body .mode-top-switch.active,
+html[data-theme] body .gs-seg-opt.active,
+html[data-theme] body .lg-opt.active,
+html[data-theme] body .mode-top-switch[aria-selected="true"] {
+  background: var(--apple-surface) !important;
+  color: var(--apple-label) !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .14) !important;
+  /* claude-refine 用 .mode-top-switch.active 又把高度锁回 36px，这里一并复位 */
+  height: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  max-height: var(--apple-hit) !important;
+}
+
+/* 90-result-shell 用 #page2 / #eastModeGroup 这类 ID 选择器限定宽度与命中，
+   顶层这里补同等作用域，保证 44pt 与窄屏压缩不被 ID 规则顶掉。 */
+html[data-theme] body #page2 .p2-top .mode-top-switch,
+html[data-theme] body #page2 .mode-top-switch,
+html[data-theme] body #eastModeGroup .mode-top-switch,
+html[data-theme] body #astroModeGroup .mode-top-switch,
+html[data-theme] body #page2 .gs-seg-opt,
+html[data-theme] body #page2 .pf-io-btn,
+html[data-theme] body #page2 .lg-opt,
+html[data-theme] body #page2 .p2-top .p2-menu-btn,
+html[data-theme] body #page2 .p2-top .p2-act {
+  height: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  max-height: var(--apple-hit) !important;
+}
+
+html[data-theme="dark"] .mode-top-switch.active,
+html[data-theme="dark"] .gs-seg-opt.active,
+html[data-theme="dark"] .lg-opt.active {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .4) !important;
+}
+
+/* 解读语气四选：选择态用 tint 描边 + 淡底 + tint 文字（另有字重，不只靠颜色） */
+html[data-theme] body .result-style-option {
+  min-height: var(--apple-hit) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+}
+
+html[data-theme] body .result-style-option.active {
+  background: var(--apple-tint-soft) !important;
+  border-color: var(--apple-tint-text) !important;
+  color: var(--apple-tint-text) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body .result-style-option.active b,
+html[data-theme] body .result-style-option.active span { color: var(--apple-tint-text) !important; }
+
+/* ---------- 9. 列表 / 记录 / 工具卡 ---------- */
+/* 顶部菜单项与档案行按分组列表：表面色 + 1px 分隔线 + 足够行高 */
+html[data-theme] body .p2-menu-item {
+  min-height: 56px !important;
+  background: var(--apple-surface) !important;
+  border: 1px solid var(--apple-separator) !important;
+  border-radius: var(--apple-r) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+}
+
+html[data-theme] body .p2-menu-item:hover { background: var(--apple-surface-2) !important; }
+
+html[data-theme] body .save-preview-item,
+html[data-theme] body .profile-item,
+html[data-theme] body .mm-row {
+  min-height: 52px !important;
+  border-bottom: 1px solid var(--apple-separator) !important;
+}
+
+html[data-theme] body .r-card {
+  min-height: 56px !important;
+  background: var(--apple-surface) !important;
+  border: 1px solid var(--apple-separator) !important;
+  border-radius: var(--apple-r-lg) !important;
+}
+
+html[data-theme] body .r-card:hover { background: var(--apple-surface-2) !important; transform: none !important; }
+
+html[data-theme] body .r-name { font-size: var(--apple-fs-subheadline) !important; }
+
+html[data-theme] body .r-meta { font-size: var(--apple-fs-footnote) !important; color: var(--apple-label-2) !important; }
+
+/* 术语：可供性不只靠虚线（Familiarity：移动端没有 hover） */
+html[data-theme] body .glossary-term {
+  color: var(--apple-tint-text) !important;
+  border-bottom: 1px dashed var(--apple-tint-border) !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 10. Sheet / 弹窗 ---------- */
+html[data-theme] body .modal-sheet,
+html[data-theme] body .tool-sheet,
+html[data-theme] body .mm-sheet,
+html[data-theme] body .form-modal-sheet {
+  border-radius: var(--apple-r-xl) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .22) !important;
+}
+
+/* 关闭/返回图标钮：44×44（原 32/36/40px 均低于 HIG 默认控件尺寸）。
+   .modal-close 在 index.html 里是 <div>，靠 flex 居中「×」，所以这里给
+   display:flex 而不是 inline-flex，避免破坏它原有的块级定位。
+   .ft-skip-top 是带文字的胶囊（“直接看报告 ×”），不放进这一组：
+   44px 定宽会把文字挤断，它只保证 min-height 44pt（见第 5 节）。 */
+/* .ai-sheet 里的 .ai-new / .ai-close 被 `.ai-sheet .ai-new`(0,2,0) 锁在 40px，
+   这里用同权重后写覆盖；两类按钮在对话面板顶部与工具弹窗里都要 44pt。 */
+html[data-theme] body #aiSheet .ai-new,
+html[data-theme] body #aiSheet .ai-close,
+html[data-theme] body #aiSheet .ai-settings,
+html[data-theme] body #toolModal .tool-sheet-close,
+html[data-theme] body .modal-sheet .modal-close,
+html[data-theme] body .form-modal-sheet .form-modal-close {
+  width: var(--apple-hit) !important;
+  height: var(--apple-hit) !important;
+  min-width: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+}
+
+html[data-theme] body .modal-close,
+html[data-theme] body .tool-sheet-close,
+html[data-theme] body .form-modal-close,
+html[data-theme] body .ai-close,
+html[data-theme] body .ai-new {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--apple-hit) !important;
+  height: var(--apple-hit) !important;
+  min-width: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  border-radius: 50% !important;
+  background: var(--apple-surface-3) !important;
+  border: 1px solid var(--apple-separator) !important;
+  color: var(--apple-label-2) !important;
+}
+
+html[data-theme] body .modal-close:hover,
+html[data-theme] body .tool-sheet-close:hover,
+html[data-theme] body .form-modal-close:hover,
+html[data-theme] body .ai-close:hover,
+html[data-theme] body .ai-new:hover {
+  background: var(--apple-surface-4) !important;
+  color: var(--apple-label) !important;
+  transform: none !important;
+}
+
+html[data-theme] body .modal-close:active,
+html[data-theme] body .tool-sheet-close:active,
+html[data-theme] body .form-modal-close:active {
+  transform: scale(.94) !important;
+}
+
+/* 遮罩分两种语义，不能一刀切：
+   ① .ai-overlay 是对话面板背后的「承板」，要能托住阅读 → 厚材质；
+   ② .modal-bg / .form-modal-backdrop 是压暗层（scrim），按 materials 的
+      Clear 规则给出足够暗度，避免下面内容与弹窗文字互相干扰。 */
+html[data-theme] body .ai-overlay {
+  background: var(--apple-material-thick) !important;
+  backdrop-filter: var(--apple-glass-blur) !important;
+  -webkit-backdrop-filter: var(--apple-glass-blur) !important;
+}
+
+html[data-theme] body .modal-bg,
+html[data-theme] body .form-modal-backdrop {
+  background: color-mix(in srgb, var(--apple-bg) 72%, transparent) !important;
+  backdrop-filter: var(--apple-glass-blur-soft) !important;
+  -webkit-backdrop-filter: var(--apple-glass-blur-soft) !important;
+}
+
+/* 对话面板（底部 Sheet 几何，小屏顶圆角贴底） */
+html[data-theme] body .ai-sheet {
+  border-radius: var(--apple-r-xl) var(--apple-r-xl) 0 0 !important;
+}
+
+html[data-theme] body .ai-sheet .ai-send {
+  width: var(--apple-hit) !important;
+  height: var(--apple-hit) !important;
+  min-width: var(--apple-hit) !important;
+  min-height: var(--apple-hit) !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+}
+
+/* ---------- 11. 输入 / Chip / Toast ---------- */
+html[data-theme] body .fd input,
+html[data-theme] body .fd select,
+html[data-theme] body .fd textarea,
+html[data-theme] body .tw-input,
+html[data-theme] body .tw-select,
+html[data-theme] body .tool-form-row input,
+html[data-theme] body .tool-form-row select,
+html[data-theme] body .layoff-field select,
+html[data-theme] body .ai-key-input,
+html[data-theme] body .ai-provider-select,
+html[data-theme] body .ai-setting-row select,
+html[data-theme] body .ai-setting-row input {
+  min-height: var(--apple-hit) !important;
+  font-size: max(16px, calc(16px * var(--font-scale, 1))) !important; /* 不触发 iOS 聚焦放大 */
+  border-radius: 10px !important;
+  background: var(--apple-surface-2) !important;
+  border: 1px solid var(--apple-separator-strong) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme] body .fd input:focus,
+html[data-theme] body .fd select:focus,
+html[data-theme] body .fd textarea:focus,
+html[data-theme] body .tw-input:focus,
+html[data-theme] body .tw-select:focus,
+html[data-theme] body .tool-form-row input:focus,
+html[data-theme] body .tool-form-row select:focus {
+  border-color: var(--apple-tint-text) !important;
+  box-shadow: 0 0 0 3px var(--apple-tint-soft) !important;
+}
+
+html[data-theme] body .fd label,
+html[data-theme] body .layoff-field label {
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 600 !important;
+  color: var(--apple-label-2) !important;
+}
+
+/* .chip（占卜结果里的信息胶囊）与 .sqn-tag（档案快捷命名）在标记里是 <span>，
+   直接给它们 display:inline-flex 会变成行内块级按钮外观；这里只统一命中与字距，
+   外观保持原样，避免把「标签」误做成「按钮」。 */
+html[data-theme] body .chip,
+html[data-theme] body .sqn-tag,
+html[data-theme] body .tw-pill {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* 真正的可点胶囊（首页提示 chip / 问卷选项）保证 44pt 命中 */
+html[data-theme] body button.chip,
+html[data-theme] body .chip[onclick],
+html[data-theme] body .chip[role="button"],
+html[data-theme] body .sqn-tag[onclick] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: var(--apple-hit) !important;
+  padding: 10px 16px !important;
+  border-radius: 999px !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 600 !important;
+  background: var(--apple-surface-3) !important;
+  border: 1px solid var(--apple-separator) !important;
+  color: var(--apple-label) !important;
+}
+
+html[data-theme] body .chip:hover { background: var(--apple-surface-2) !important; transform: none !important; box-shadow: none !important; }
+
+html[data-theme] body .chip:active { transform: scale(.97) !important; }
+
+html[data-theme] body .chip.active,
+html[data-theme] body .sqn-tag.active {
+  background: var(--apple-tint-fill) !important;
+  border-color: var(--apple-tint-fill) !important;
+  color: var(--apple-tint-on-fill) !important;
+  box-shadow: none !important;
+}
+
+/* AI 设置面板（#aiSettingsPanel.ai-settings-panel-modal）：表单行为分组列表 */
+html[data-theme] body .ai-settings-panel-modal {
+  border-radius: var(--apple-r-xl) var(--apple-r-xl) 0 0 !important;
+  font-size: var(--apple-fs-subheadline) !important;
+}
+
+html[data-theme] body .ai-setting-section-title {
+  font-weight: 700 !important;
+  color: var(--apple-label-2) !important;
+}
+
+html[data-theme] body .ai-key-action,
+html[data-theme] body .ai-key-save {
+  min-height: var(--apple-hit) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  border-radius: 10px !important;
+}
+
+/* 清空密钥是破坏性操作：红色文字按钮，永不 Primary（components Buttons Role） */
+html[data-theme] body .ai-key-action.danger {
+  background: transparent !important;
+  border-color: var(--apple-separator-strong) !important;
+  color: var(--apple-red-text) !important;
+}
+
+/* Toast：语义色 + 文字标签，不只靠颜色（color：不单独依赖颜色） */
+html[data-theme] body .tj-toast {
+  border-radius: var(--apple-r) !important;
+  font-size: var(--apple-fs-subheadline) !important;
+  font-weight: 500 !important;
+}
+
+html[data-theme] body .tj-toast.is-error,
+html[data-theme] body .tj-toast[data-kind="error"] {
+  border-color: var(--apple-red-text) !important;
+  color: var(--apple-red-text) !important;
+}
+
+/* ---------- 12. 图标（SF Symbols 取向） ---------- */
+html[data-theme] body .ig-nav-icon,
+html[data-theme] body .p2-act svg,
+html[data-theme] body .back-to-top svg,
+html[data-theme] body .modal-close svg,
+html[data-theme] body .w-svg-ic,
+html[data-theme] body .character-rune,
+html[data-theme] body .calculation-rune {
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* ---------- 13. 动效与减少偏好 ---------- */
+html[data-theme] body .ig-dock.tab-bar,
+html[data-theme] body .modal-sheet,
+html[data-theme] body .tool-sheet,
+html[data-theme] body .ai-sheet,
+html[data-theme] body .tj-toast {
+  transition-duration: var(--apple-dur) !important;
+  transition-timing-function: var(--apple-spring) !important;
+}
+@media (prefers-reduced-motion: reduce) {*,
+*::before,
+*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+html[data-theme] body .mesh,
+html[data-theme] body .particles { display: none !important; }
+
+}
+@media (prefers-reduced-transparency: reduce) {html[data-theme] body .p2-top,
+html[data-theme] body .ig-dock.tab-bar,
+html[data-theme] body .modal-sheet,
+html[data-theme] body .tool-sheet,
+html[data-theme] body .mm-sheet,
+html[data-theme] body .ai-sheet,
+html[data-theme] body .ai-settings-panel-modal,
+html[data-theme] body .form-modal-sheet,
+html[data-theme] body .ft-sheet,
+html[data-theme] body .modal-bg,
+html[data-theme] body .ai-overlay,
+html[data-theme] body .form-modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--apple-surface) !important;
+  }
+
+}
+@media (forced-colors: active) {html[data-theme] body .tw-btn-primary,
+html[data-theme] body .tw-btn-ai,
+html[data-theme] body .ai-send,
+html[data-theme] body .save-btn,
+html[data-theme] body .funnel-teaser-cta,
+html[data-theme] body .ig-dock .ai-fab,
+html[data-theme] body .chip.active {
+    border: 1px solid ButtonText !important;
+  }
+
+html[data-theme] body .ig-dock .tab-item.active,
+html[data-theme] body .mode-top-switch.active,
+html[data-theme] body .gs-seg-opt.active {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px !important;
+  }
+
+}
+
+/* ---------- 14. 打印：只留内容 ---------- */
+@media print {html[data-theme] body .ig-dock.tab-bar,
+html[data-theme] body .p2-top,
+html[data-theme] body .back-to-top,
+html[data-theme] body .mesh,
+html[data-theme] body .particles { display: none !important; }
+
+html[data-theme] body .glass,
+html[data-theme] body .tw-card,
+html[data-theme] body .tool-panel { box-shadow: none !important; }
+
+}
