@@ -1,0 +1,366 @@
+/* ============================================================
+   dock.css · 底部 Dock 唯一来源（single source of truth）
+   ------------------------------------------------------------
+   形态：悬浮、无底衬（plateless）。容器只负责定位与 5 栏排布，
+   自身完全透明；视觉重量全部落在「每一项」上——
+   图标 + 文字标签 + 一枚选中雾面片。
+
+   改 Dock 只改这一个文件。历史上散落各处的 Dock 规则
+   （00-base / claude-ui / claude-refine / liquid-glass /
+     90-result-shell / enhance / chat-master / 95-editorial-polish）
+   已全部移除；tools/test-uiux-rules.mjs 会守住这条边界。
+
+   底层逻辑（唯一的一套）：
+     1. 一切尺寸来自令牌 --dock-*，不再有 46/52/34px 之类魔法数字。
+     2. 深/浅主题只换令牌值，不重写选择器。
+     3. 悬停 / 选中是同一枚「雾面片」的两个 token（--dock-ghost / --dock-pill）。
+     4. 无底板托底 → 图标与标签统一一层极轻描边（--dock-ink-shadow），
+        叠在浅色卡片、亮色星盘、深色底图上都还能读。
+     5. 中央 WEN 入口与其余四项共用同一网格、同一套尺寸，
+        只把图标换成一枚实心强调圆点。
+   ============================================================ */
+
+:root {
+  /* 尺寸 */
+  --dock-h: 66px;               /* 容器总高（含上下留白） */
+  --dock-item-h: 52px;          /* 单个条目高度 */
+  --dock-fab: 32px;             /* 中央 WEN 圆点直径（52px 条目内 + 10px 标签刚好不溢出） */
+  --dock-fab-sm: 30px;          /* ≤350px 视口 */
+  --dock-icon: 24px;            /* 导航图标 */
+  --dock-icon-sm: 22px;
+  --dock-label: 10px;           /* 文字标签 */
+  --dock-gap: 3px;              /* 图标与标签间距 */
+  --dock-inset: 12px;           /* 距屏幕底部 */
+  --dock-inset-sm: 8px;         /* ≤600px 视口 */
+  --dock-touch: 44px;           /* 最小命中区 */
+
+  /* 兼容别名：面板 / 整页形态仍按 Dock 高度定位（ai-sheet、wen-sheet） */
+  --ig-dock-height: var(--dock-h);
+  --ig-dock-ease: var(--dock-ease);
+
+  /* 形态 */
+  --dock-radius: 999px;
+
+  /* 状态（深色） */
+  --dock-ink: var(--c-text-2);
+  --dock-ink-strong: var(--c-text-hi);
+  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 7%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 17%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 34%, transparent);
+  --dock-ink-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+  --dock-fab-ink: var(--c-accent);
+  --dock-fab-on: var(--c-on-accent);
+
+  /* 动效 */
+  --dock-ease: cubic-bezier(.22, .78, .25, 1);
+  --dock-fast: 160ms;
+  --dock-enter: 420ms;
+}
+
+[data-theme="light"] {
+  --dock-ink: var(--c-text-3);
+  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 6%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  --dock-ink-shadow: drop-shadow(0 1px 1.5px rgba(255, 255, 255, .8));
+}
+
+/* ---------- 1. 容器：透明，只做定位 ---------- */
+body .ig-dock.tab-bar {
+  position: fixed;
+  z-index: 90;
+  display: none;
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--dock-inset) + env(safe-area-inset-bottom, 0px));
+  width: min(430px, calc(100vw - 24px));
+  height: var(--dock-h);
+  margin: 0;
+  padding: 6px 4px;
+  box-sizing: border-box;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: var(--dock-radius);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  isolation: isolate;
+  animation: dockEnter var(--dock-enter) var(--dock-ease) both;
+}
+
+body .ig-dock.tab-bar.show { display: block; }
+
+/* 弹窗打开时收起（保存 / 归档 / 键盘） */
+body.ig-keyboard .ig-dock.tab-bar,
+body:has(#saveModal.open) .ig-dock.tab-bar,
+body:has(#archiveModal.open) .ig-dock.tab-bar {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(125%);
+}
+
+/* ---------- 2. 五栏网格 ---------- */
+body .ig-dock .tab-bar-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  height: var(--dock-item-h);
+  min-height: var(--dock-item-h);
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+/* 无底衬形态没有「滑动高光片」的宿主，直接不渲染 */
+body .ig-dock .tab-indicator { display: none; }
+
+/* ---------- 3. 条目：图标 + 标签 ---------- */
+body .ig-dock .tab-item,
+body .ig-dock .ai-fab[data-view="wen"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dock-gap);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--dock-touch);
+  margin: 0;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--dock-radius);
+  background: transparent;
+  color: var(--dock-ink);
+  font-family: var(--sf);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dock-fast) ease, background-color var(--dock-fast) ease,
+              transform 200ms var(--dock-ease);
+}
+
+body .ig-dock .tab-item:hover,
+body .ig-dock .ai-fab[data-view="wen"]:hover {
+  color: var(--dock-ink-strong);
+  background: var(--dock-ghost);
+  background-clip: content-box;
+}
+
+body .ig-dock .tab-item:active,
+body .ig-dock .ai-fab[data-view="wen"]:active { transform: scale(.94); }
+
+/* 选中态：唯一的衬底——淡强调色雾面 + 1px 细环 */
+body .ig-dock .tab-item.active {
+  color: var(--dock-ink-strong);
+  background: var(--dock-pill);
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 1px var(--dock-pill-ring);
+}
+
+[data-theme="light"] body .ig-dock .tab-item.active { color: var(--c-accent-text); }
+
+/* 键盘焦点：无底衬时靠一圈实色外环 + 描边保证可见 */
+body .ig-dock .tab-item:focus-visible,
+body .ig-dock .ai-fab[data-view="wen"]:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 4. 图标 / 标签 ---------- */
+body .ig-dock .ig-nav-icon {
+  width: var(--dock-icon);
+  height: var(--dock-icon);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: var(--dock-ink-shadow);
+  transition: stroke-width var(--dock-fast) ease, transform 200ms var(--dock-ease);
+}
+
+body .ig-dock .tab-item.active .ig-nav-icon {
+  stroke-width: 2.3;
+  transform: scale(1.04);
+}
+
+body .ig-dock .ig-nav-label,
+body .ig-dock .ai-fab-text {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  clip: auto;
+  overflow: visible;
+  white-space: nowrap;
+  font: 600 var(--dock-label)/1.15 var(--sf);
+  font-size: var(--dock-label);
+  letter-spacing: .02em;
+  color: inherit;
+  opacity: .82;
+  filter: var(--dock-ink-shadow);
+}
+
+body .ig-dock .tab-item.active .ig-nav-label,
+body .ig-dock .ai-fab[data-view="wen"].active .ai-fab-text {
+  opacity: 1;
+  font-weight: 650;
+}
+
+/* ---------- 5. 中央 WEN 入口 ---------- */
+/* 与其余四项同一网格；只有图标换成一枚实心强调圆点。 */
+body .ig-dock .ai-fab[data-view="wen"] {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+}
+
+body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon {
+  display: grid;
+  place-items: center;
+  width: var(--dock-fab);
+  height: var(--dock-fab);
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dock-fab-ink);
+  color: var(--dock-fab-on);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--dock-fab-ink) 30%, transparent);
+  transition: transform 200ms var(--dock-ease), box-shadow 200ms ease;
+}
+
+body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon svg,
+body .ig-dock .ai-fab[data-view="wen"] .ig-ai-icon {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  stroke: none;
+  filter: none;
+}
+
+body .ig-dock .ai-fab[data-view="wen"]:hover .ai-fab-icon { transform: translateY(-1px) scale(1.04); }
+body .ig-dock .ai-fab[data-view="wen"]:active .ai-fab-icon { transform: scale(.92); }
+
+body .ig-dock .ai-fab[data-view="wen"].active .ai-fab-icon {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dock-fab-ink) 22%, transparent);
+}
+
+/* 光球 / 轨道 / Beta 角标在无底衬形态下不再出现 */
+body .ig-dock .ai-orbits,
+body .ig-dock .ai-orb-particle,
+body .ig-dock .ai-beta-badge,
+body .ig-dock .ai-badge { display: none; }
+
+/* ---------- 6. 选中术语时骑在 Dock 上的操作条 ---------- */
+body .ig-dock .tab-bar-inner.dock-gloss-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 52px;
+}
+
+body .ig-dock .dock-gloss {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 96px;
+  min-height: var(--dock-touch);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--dock-radius);
+  background: var(--c-surface-3);
+  color: var(--c-text-hi);
+  font: 600 calc(13px * var(--font-scale, 1)) var(--sf);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity var(--dock-fast), transform var(--dock-fast);
+}
+
+body .ig-dock .dock-gloss svg { display: block; }
+body .ig-dock .dock-gloss:active { transform: scale(.94); }
+body .ig-dock .dock-gloss-ai { background: var(--c-accent); color: var(--c-on-accent); }
+
+body .ig-dock .dock-gloss-close {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--dock-touch);
+  height: var(--dock-touch);
+  transform: translateY(-50%);
+  border: 1px solid var(--c-border-3);
+  border-radius: 50%;
+  background: var(--c-surface-2);
+  color: var(--c-text-hi);
+  font: 400 calc(20px * var(--font-scale, 1))/1 var(--sf);
+  cursor: pointer;
+}
+
+/* 冷却期防误触 */
+body .ig-dock .tab-bar-inner.dock-gloss-arm .dock-gloss,
+body .ig-dock .tab-bar-inner.dock-gloss-arm .dock-gloss-close {
+  opacity: .55;
+  pointer-events: none;
+}
+
+/* ---------- 7. 内容避让 ---------- */
+/* Dock 没有底板，正文可以滚到它身后，但尾部仍要留出不遮挡点击的空间。 */
+body .p2-scroll,
+#page2 .p2-scroll {
+  padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+/* ---------- 8. 视口适配 ---------- */
+@media (max-width: 600px) {
+  body .ig-dock.tab-bar {
+    width: calc(100vw - 16px);
+    bottom: calc(var(--dock-inset-sm) + env(safe-area-inset-bottom, 0px));
+    padding: 6px 2px;
+  }
+}
+
+@media (max-width: 350px) {
+  :root {
+    --dock-fab: var(--dock-fab-sm);
+    --dock-icon: var(--dock-icon-sm);
+    --dock-label: 9px;
+  }
+  body .ig-dock.tab-bar { width: calc(100vw - 12px); }
+}
+
+/* ---------- 9. 无障碍偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body .ig-dock.tab-bar { animation: none; }
+  body .ig-dock .tab-item,
+  body .ig-dock .ai-fab[data-view="wen"],
+  body .ig-dock .ig-nav-icon { transition: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  /* 无底衬是设计决定，不补回实心底板；改为加重描边保证可读。 */
+  :root { --dock-ink-shadow: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
+  [data-theme="light"] { --dock-ink-shadow: drop-shadow(0 1px 2px rgba(255, 255, 255, .95)); }
+}
+
+@keyframes dockEnter {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(.98); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}

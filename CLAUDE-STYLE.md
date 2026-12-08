@@ -25,15 +25,27 @@
 | 文件 | 作用 |
 |---|---|
 | `src/theme-claude.css` | **设计令牌层**。定义 `--c-bg / --c-surface* / --c-text* / --c-border* / --c-accent*` 与五行色，浅深两套值 |
-| `src/claude-ui.css` | **组件层**。把既有类名重塑为 Claude 外观；末尾重新声明 `--ac*` 等派生变量以覆盖 `styles.css` 的 `:root` |
+| `src/claude-ui.css` | **组件层**。把既有类名重塑为 Claude 外观 |
+| `src/dock.css` | **底栏唯一来源**。容器 / 五项网格 / 图标与标签 / 中央 WEN 入口 / 术语操作条，尺寸与状态全部走 `--dock-*` 令牌；其它文件不得再声明 Dock 视觉 |
 | `src/ui/theme.js` | 主题切换逻辑：读写 `localStorage.tj_theme`、注入切换按钮、响应系统主题变化 |
 
 样式加载顺序（`index.html`）：
 
 ```
-theme-claude.css  →  styles.css  →  ig-dock.css  →  claude-ui.css
-   令牌                原有样式        底栏样式         Claude 覆盖层
+theme-claude.css  →  styles.css  →  dock.css  →  claude-ui.css
+   令牌                原有样式        底栏        组件层
 ```
+
+四层职责（新增规则前先定位它属于哪一层）：
+
+| 层 | 文件 | 只允许放什么 |
+|---|---|---|
+| 1 令牌 | `theme-claude.css` | `--c-*` / `--accent*` / `--sf` / 五行色，深色 + 浅色两套值 |
+| 2 基础与组件 | `styles.css`（`src/styles/*`） | reset、布局、各业务模块自己的样式 |
+| 3 构件 | `dock.css` | 底栏这一件事，不许别处覆盖 |
+| 4 收口 | `97-uiux-polish.css` | 触控 44px、等宽数字、按压反馈、打印、reduced-motion 兜底（不使用 `!important`） |
+
+`tools/test-uiux-rules.mjs` 会检查 Dock 规则只出现在 `dock.css`，`tools/test-theme-cascade.mjs` 会检查令牌只出现在 `theme-claude.css`。
 
 `index.html` `<head>` 内含一段内联脚本，在首屏渲染前写入 `data-theme`，避免明暗闪烁。
 

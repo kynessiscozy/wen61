@@ -4,6 +4,18 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · 样式重构：Dock 沉积层清空 / 底层逻辑统一
+
+### 变更（样式架构整理，不改变既有视觉与交互）
+
+- **起因**：UI/UX 迭代了十几轮，每次修补都在「再加一条覆盖」而不是「改源头」。到本次重构前，底栏这一件事被 9 个文件各画一遍，`!important` 总数 1914 条。
+- **底栏唯一来源**：新建 `src/dock.css`，删除 `src/ig-dock.css`。容器（透明、无衬底、只做定位）、五栏网格、图标 / 标签、选中与悬停雾面片、中央 WEN 入口、术语操作条全部收进一个文件；尺寸与状态改为 `--dock-*` 令牌（`--dock-h / --dock-item-h / --dock-fab / --dock-icon / --dock-label / --dock-pill / --dock-ink-shadow …`），深色与浅色主题只换令牌值，不再重写选择器。`--ig-dock-height` 保留为别名，`ai-sheet` / `wen-page` 的锚定计算不用改。
+- **清掉的沉积**：`styles/00-base.css` 里 120 条 Dock 规则（含 `.tab-indicator` 液态玻璃、`.ai-fab` 光球、两套 iOS 圆角覆盖、97% 宽度覆盖）、`claude-ui.css` 的 Dock 段落、`claude-refine.css` 的图标描边覆盖、`liquid-glass.css` 的 shimmer 关闭、`90-result-shell.css` 的整段 WEN 入口、`enhance.css` 的光球 + `.dock-gloss` 复刻、`95-editorial-polish.css` 的整个 Dock 段落。这些文件现在只留一句「唯一来源在 dock.css」的注释。
+- **死代码**：随 Dock 段落一起删掉 18 个已经没有任何引用的 `@keyframes`（`tabBarIn / orbitSpin / askRipple / askSpark / typingDot / tjOrbit* / tjLightFlow* / liquidGlint* / answerBook*`）。
+- **无用声明**：用脚本按真实加载顺序做了层叠分析，删除 95 条「永远被后面的同选择器声明覆盖」的声明与因此变空的 38 条规则、1 个空媒体查询；随后撤掉 815 条「即使不用 `!important` 也能赢」的 `!important`。`!important` 总数 1914 → 1595。前后对比 16158 条最终生效声明，视觉结果完全一致。
+- **收口层**：`97-uiux-polish.css` 补一条统一的按压反馈规则（`transform: scale(.97)`，160ms，`prefers-reduced-motion` 下关闭），取代历史上散落各处的按钮回缩动画。
+- **文档与测试**：`CLAUDE-STYLE.md` 的加载顺序与「四层职责」表更新；`tools/test-uiux-rules.mjs` 的 Dock 8 项改为读 `dock.css`，并新增 16 项断言守住边界——14 个样式文件不得再出现「整条规则都是 Dock 选择器」的声明，任何文件回归即报错。总计 59 项全绿。
+
 ## [Unreleased] - 2026-11-12 · V6.1 引路人革新 / 首屏内容流 / 按钮元素化 / 卡片合并 / 结果页排版修正
 
 ### 变更（结果页重构：DOCK 五入口 · 报告 / 命理 / WEN / 星相 / 工具）

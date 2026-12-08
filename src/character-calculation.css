@@ -262,7 +262,7 @@
 @media (forced-colors: active) {
   .calculation-overlay { color: CanvasText; background: Canvas; }
   .calculation-readout h2, .calculation-readout p, .calculation-pillars b, .calculation-pillars small { color: CanvasText; text-shadow: none; }
-  .calculation-readout h2 { color: CanvasText !important; }
+  .calculation-readout h2 { color: CanvasText; }
   .calculation-skip, .calculation-continue { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
   .calculation-skip:focus-visible, .calculation-continue:focus-visible { outline-color: Highlight; }
 }

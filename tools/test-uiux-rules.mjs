@@ -98,23 +98,51 @@ ok(/^\s*:root\{color-scheme:dark\}/m.test(funnel), '首屏声明 color-scheme:da
 ok(funnel.includes('overscroll-behavior:contain'), '整屏容器不再把滚动传给页面');
 ok(polishCss.includes('@media print'), '打印时展开折叠面板并隐藏悬浮导航');
 
-/* ---- 6. Dock 悬浮无底衬 ---- */
-const igDock = await read('src/ig-dock.css');
-ok(/body \.ig-dock\.tab-bar\{[\s\S]*?background:transparent!important;\r?\n\s*box-shadow:none!important;/.test(igDock),
+/* ---- 6. Dock 悬浮无底衬（唯一来源 src/dock.css） ---- */
+const dockCss = await read('src/dock.css');
+ok(/body \.ig-dock\.tab-bar \{[\s\S]*?background: transparent;/.test(dockCss) &&
+   /body \.ig-dock\.tab-bar \{[\s\S]*?box-shadow: none;/.test(dockCss),
    'Dock 容器透明：没有玻璃底板 / 投影');
-ok(/body \.ig-dock\.tab-bar\{[\s\S]*?backdrop-filter:none!important/.test(igDock),
+ok(/body \.ig-dock\.tab-bar \{[\s\S]*?backdrop-filter: none;/.test(dockCss),
    'Dock 容器不再做背景模糊');
-ok(/body \.ig-dock\.tab-bar\{[\s\S]*?border:0!important/.test(igDock),
+ok(/body \.ig-dock\.tab-bar \{[\s\S]*?border: 0;/.test(dockCss),
    'Dock 容器没有描边（无胶囊轮廓）');
-ok(/body \.ig-dock\.tab-bar::before,\r?\nbody \.ig-dock\.tab-bar::after\{[\s\S]*?content:none!important/.test(igDock),
-   '玻璃的上缘反射 / 下缘折射已移除');
-ok(/html\[data-theme="light"\] body \.ig-dock\.tab-bar\{[\s\S]*?background:transparent!important/.test(igDock),
-   '浅色主题同样无底衬');
-ok(/body \.ig-dock \.tab-item\.active\{[\s\S]*?color-mix\(in srgb,var\(--c-accent\) 17%,transparent\)/.test(igDock),
+ok(!/\.ig-dock\.tab-bar::(?:before|after)\s*\{/.test(dockCss),
+   '容器不再生成玻璃上缘反射 / 下缘折射伪元素');
+ok(/\[data-theme="light"\] \{[\s\S]*?--dock-pill:/.test(dockCss),
+   '浅色主题只换令牌，不重写容器规则（同样无底衬）');
+ok(/--dock-pill: color-mix\(in srgb, var\(--c-accent\) 17%, transparent\)/.test(dockCss),
    '选中态只留一枚淡强调色片（无底板时的唯一衬底）');
-ok(igDock.includes('filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))'),
-   '无底板托底，图标 / 标签补了轻描边保证可读');
-ok(!/prefers-reduced-transparency[\s\S]{0,400}?\.ig-dock\.tab-bar[^{]*\{[\s\S]{0,200}?background:var\(--c-surface\)/.test(igDock),
+ok(/--dock-ink-shadow: drop-shadow\(0 1px 2px rgba\(0, 0, 0, \.3\)\)/.test(dockCss),
+   '无底板托底，图标 / 标签统一补了一层轻描边保证可读');
+ok(/prefers-reduced-transparency[\s\S]{0,300}--dock-ink-shadow/.test(dockCss),
    '降低透明度偏好下也不偷偷补回实心底板');
+ok(/grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/.test(dockCss),
+   '五项共用同一套网格，中央入口不再靠绝对定位撑开');
+ok(/--dock-touch: 44px/.test(dockCss), '每一项保留 44px 最小命中区');
+
+/* ---- 7. 统一后：Dock 规则只应出现在 dock.css ---- */
+const dockOwners = ['src/styles/00-base.css', 'src/claude-ui.css', 'src/claude-refine.css',
+  'src/liquid-glass.css', 'src/styles/90-result-shell.css', 'src/chat-master.css',
+  'src/styles/95-editorial-polish.css', 'src/enhance.css', 'src/evolve.css', 'src/guide.css',
+  'src/character-report.css', 'src/character-calculation.css', 'src/unslop.css', 'src/entry-flow.css'];
+const dockToken = /\.(?:ig-dock|tab-bar|tab-bar-inner|tab-item|tab-indicator|ai-fab|ig-nav-icon|ig-nav-label)\b/;
+/* 一条规则的「选择器组全部由 Dock 令牌组成」才算 Dock 视觉声明；
+   基础 reset 里顺带出现的 .tab-item（如 cursor:pointer 清单）不算。 */
+function dockOnlyRules(css) {
+  return (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) || [])
+    .filter((block) => {
+      const selector = block.slice(0, block.indexOf('{'));
+      const parts = selector.split(',').map((x) => x.trim()).filter(Boolean);
+      // 「.ai-fab::after / .ai-fab-text」只是借用 Dock 类名的通用装饰 / 语义样式
+      const isDock = (part) => dockToken.test(part) &&
+        !/\.(ai-fab-(?:text|icon))/i.test(part) && !/\.ai-fab::?after/i.test(part);
+      return parts.length > 0 && parts.every(isDock) && parts.some(isDock);
+    });
+}
+for (const file of dockOwners) {
+  ok(dockOnlyRules(await read(file)).length === 0,
+     `${file} 不再声明 Dock 视觉（统一到 src/dock.css）`);
+}
 
 console.log(`\n全部通过：${pass} 项\n`);

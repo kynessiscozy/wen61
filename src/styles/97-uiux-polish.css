@@ -94,3 +94,22 @@
     height: auto;
   }
 }
+
+/* ---------- 5. 交互反馈：一条规则取代历史上的逐处按钮按压 ---------- */
+/* 任何可点的按钮 / 卡片 / 标签在按下时都轻微回缩，
+   动画只用 transform + 160ms，不触发重排。 */
+:where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+       .tool-tile, .tool-category-chip, .lg-opt, .result-style-option) {
+  transition: transform 160ms cubic-bezier(.22, .78, .25, 1),
+              filter 160ms ease;
+}
+:where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+       .tool-tile, .tool-category-chip, .lg-opt, .result-style-option):active {
+  transform: scale(.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+         .tool-tile, .tool-category-chip, .lg-opt, .result-style-option):active {
+    transform: none;
+  }
+}

@@ -13,7 +13,7 @@ html, body { background: var(--c-bg); }
 
 body {
   color: var(--c-text);
-  cursor: auto !important;
+  cursor: auto;
   font-family: var(--sf);
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
@@ -26,7 +26,6 @@ body.home .mesh, body.report-active .mesh,
 body.home .particles, body.report-active .particles { display: none !important; }
 
 /* 细滚动条（Claude 保留可见滚动条） */
-::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent; border-radius: 999px;
   background: var(--c-border-2); background-clip: content-box;
@@ -46,12 +45,12 @@ body.home .particles, body.report-active .particles { display: none !important; 
 .glass, .home-card,
 .qr-card, .ai-sum, .beginner-brief, .tool-panel, .tj-result, .tj-tool-intro,
 .modal-sheet, .mm-sheet, .tool-sheet, .ai-settings-panel, .lg-panel {
-  background: var(--c-surface) !important;
-  border: 1px solid var(--c-border) !important;
-  border-radius: var(--c-r-lg) !important;
-  box-shadow: var(--c-shadow-1) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-r-lg);
+  box-shadow: var(--c-shadow-1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .glass::before, .glass::after,
@@ -60,17 +59,14 @@ body.home .particles, body.report-active .particles { display: none !important; 
 .tool-icon::after, .tool-hub::before, .tool-hub::after,
 .qr-card::before, .ai-sheet::before, .ai-sheet::after,
 .modal-sheet::before, .tool-sheet::before,
-.p2-top::before, .p2-top::after { display: none !important; content: none !important; }
+.p2-top::before, .p2-top::after { display: none !important; content: none; }
 
 .glass:hover, .home-card:hover {
-  border-color: var(--c-border-2) !important;
-  box-shadow: var(--c-shadow-2) !important;
+  border-color: var(--c-border-2);
+  box-shadow: var(--c-shadow-2);
   transform: none !important;
 }
-
-.card-1 { padding: 28px 26px; margin-bottom: 16px; }
-.card-2 { padding: 24px 22px; margin-bottom: 14px; }
-.card-3 { padding: 18px 20px; margin-bottom: 12px; border-radius: var(--c-r) !important; }
+.card-3 { padding: 18px 20px; margin-bottom: 12px; border-radius: var(--c-r); }
 
 /* 嵌套容器不再重复画框 */
 .glass .glass, .glass .home-card, .glass .qr-card, .glass .ai-sum,
@@ -86,9 +82,9 @@ body.home .particles, body.report-active .particles { display: none !important; 
 }
 .card-ic {
   width: 32px; height: 32px; border-radius: var(--c-r-sm);
-  color: var(--c-accent) !important;
-  background: var(--c-accent-soft) !important;
-  border: 0 !important; box-shadow: none !important;
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  border: 0; box-shadow: none;
 }
 .card-tt {
   font-family: var(--display);
@@ -101,21 +97,21 @@ body.home .particles, body.report-active .particles { display: none !important; 
 h1, h2, h3, .p2-title, .modal-title, .mm-title,
 .tool-page-title, .tool-banner-title, .tj-tool-title,
 .tools-intro-title, .tj-result-page-title, .ai-title {
-  font-family: var(--display) !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.01em !important;
-  color: var(--c-text) !important;
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
 }
 p, .at, .at p, .ai-sum-body, .tj-tool-desc, .mini-note {
   line-height: 1.75; color: var(--c-text-2);
 }
-.at { color: var(--c-text-2) !important; }
+.at { color: var(--c-text-2); }
 .hl { color: var(--c-accent-text) !important; font-weight: 600; background: none !important; border: 0 !important; }
 .tg, .tg2, .adv-tag, .tool-tag, .tr-tag, .mm-tag, .sstag, .ai-sugg-tag, .risk-pill {
-  background: var(--c-surface-2) !important;
-  border: 1px solid var(--c-border) !important;
-  color: var(--c-text-2) !important;
-  border-radius: 999px !important;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-2);
+  border-radius: 999px;
   font-weight: 500;
 }
 
@@ -123,107 +119,107 @@ p, .at, .at p, .ai-sum-body, .tj-tool-desc, .mini-note {
 .cta, .tj-submit, .tool-primary, .ai-btn-go, .answerbook-open-btn,
 .tj-result-actions .primary, .tj-sign-share, .ai-key-save, .layoff-form button[type="submit"] {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 12px 22px !important;
+  padding: 12px 22px;
   min-height: 44px;
-  border-radius: 10px !important;
-  background: var(--c-accent) !important;
-  border: 1px solid var(--c-accent) !important;
-  color: var(--c-on-accent) !important;
-  font: 500 .92em var(--sf) !important;
-  letter-spacing: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border-radius: 10px;
+  background: var(--c-accent);
+  border: 1px solid var(--c-accent);
+  color: var(--c-on-accent);
+  font: 500 .92em var(--sf);
+  letter-spacing: 0;
+  box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
   transition: background .15s ease, transform .08s ease;
 }
 .cta:hover, .tj-submit:hover, .tool-primary:hover, .ai-btn-go:hover,
 .answerbook-open-btn:hover, .tj-result-actions .primary:hover, .tj-sign-share:hover, .ai-key-save:hover {
-  background: var(--c-accent-hover) !important;
+  background: var(--c-accent-hover);
   border-color: var(--c-accent-hover) !important;
-  transform: none !important;
+  transform: none;
   box-shadow: none !important;
 }
 .cta:active { transform: scale(.985) !important; }
 .cta-ripple { display: none !important; }
 .cta::before, .cta::after,
 .tj-submit::before, .tool-primary::before,
-.ai-send::before, .ai-fab::after { display: none !important; content: none !important; }
+.ai-send::before { display: none !important; content: none; }
 
 .preview-cta, .tool-secondary, .p2-back, .tool-back-btn, .chip,
 .tj-result-actions .secondary, .tj-sign-refresh, .answerbook-random-btn,
 .lg-opt, .structure-tab, .focus-tab, .ai-cat, .ai-chip, .mode-top-switch {
-  background: transparent !important;
-  border: 1px solid var(--c-border-2) !important;
-  color: var(--c-text-2) !important;
-  border-radius: 999px !important;
+  background: transparent;
+  border: 1px solid var(--c-border-2);
+  color: var(--c-text-2);
+  border-radius: 999px;
   box-shadow: none !important;
-  font-weight: 500 !important;
-  transition: background .15s ease, color .15s ease, border-color .15s ease !important;
+  font-weight: 500;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .preview-cta:hover, .tool-secondary:hover, .p2-back:hover, .tool-back-btn:hover,
 .chip:hover, .lg-opt:hover, .structure-tab:hover, .focus-tab:hover,
 .ai-cat:hover, .ai-chip:hover, .mode-top-switch:hover {
-  background: var(--c-surface-3) !important;
-  border-color: var(--c-border-2) !important;
-  color: var(--c-text) !important;
+  background: var(--c-surface-3);
+  border-color: var(--c-border-2);
+  color: var(--c-text);
   transform: none !important;
 }
 .chip.active, .lg-opt.active, .structure-tab.active, .focus-tab.active,
 .ai-cat.active, .mode-top-switch.active {
-  background: var(--c-accent-soft) !important;
-  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent) !important;
-  color: var(--c-accent-text) !important;
-  box-shadow: none !important;
+  background: var(--c-accent-soft);
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  color: var(--c-accent-text);
+  box-shadow: none;
 }
 
 /* ---------- 5. 表单 ---------- */
 .fd label, .tj-field label, .layoff-field label {
-  color: var(--c-text-2) !important;
-  font-size: .78em !important; font-weight: 500 !important; letter-spacing: 0 !important;
+  color: var(--c-text-2);
+  font-size: .78em; font-weight: 500; letter-spacing: 0;
 }
 .fd input, .fd select, .tj-field input, .tj-field select, .tj-field textarea,
 .layoff-field input, .layoff-field select, .ai-key-input,
 .ai-setting-row select, input[type="text"], input[type="date"], input[type="time"], select, textarea {
-  background: var(--c-surface) !important;
-  border: 1px solid var(--c-border-2) !important;
-  border-radius: 10px !important;
-  color: var(--c-text) !important;
-  font-family: var(--sf) !important;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  border-radius: 10px;
+  color: var(--c-text);
+  font-family: var(--sf);
   box-shadow: none !important;
-  transition: border-color .15s ease, box-shadow .15s ease !important;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 .fd input:hover, .fd select:hover { background: var(--c-surface) !important; border-color: var(--c-border-3) !important; }
 .fd input:focus, .fd select:focus, textarea:focus, input:focus, select:focus {
-  outline: none !important;
-  border-color: var(--c-accent) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 16%, transparent) !important;
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 16%, transparent);
 }
 ::placeholder { color: var(--c-text-4); }
 
-.switch { background: var(--c-surface-4) !important; border: 1px solid var(--c-border-2) !important; }
+.switch { background: var(--c-surface-4); border: 1px solid var(--c-border-2) !important; }
 .switch.on { background: var(--c-accent) !important; border-color: var(--c-accent) !important; }
 .switch-row span { color: var(--c-text-3); }
 
 /* ---------- 6. 顶栏 ---------- */
 .p2-top {
-  background: color-mix(in srgb, var(--c-bg) 88%, transparent) !important;
-  backdrop-filter: saturate(160%) blur(12px) !important;
-  -webkit-backdrop-filter: saturate(160%) blur(12px) !important;
-  border-bottom: 1px solid var(--c-border) !important;
+  background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--c-border);
   align-items: center;
 }
 .p2-act, .ai-close, .ai-new, .ai-settings, .modal-close, .tool-sheet-close,
 .tj-level-back, .tj-result-back, .back-to-top {
-  background: transparent !important;
-  border: 1px solid var(--c-border) !important;
-  color: var(--c-text-2) !important;
-  box-shadow: none !important;
-  transition: background .15s ease, color .15s ease !important;
+  background: transparent;
+  border: 1px solid var(--c-border);
+  color: var(--c-text-2);
+  box-shadow: none;
+  transition: background .15s ease, color .15s ease;
 }
 .p2-act:hover, .ai-close:hover, .ai-new:hover, .ai-settings:hover, .modal-close:hover,
 .tool-sheet-close:hover, .tj-level-back:hover, .tj-result-back:hover, .back-to-top:hover {
-  background: var(--c-surface-3) !important;
-  color: var(--c-text) !important;
-  transform: none !important;
+  background: var(--c-surface-3);
+  color: var(--c-text);
+  transform: none;
 }
 .mode-top-group {
   background: var(--c-surface-2) !important;
@@ -232,37 +228,25 @@ p, .at, .at p, .ai-sum-body, .tj-tool-desc, .mini-note {
   padding: 3px !important;
 }
 
-/* ---------- 7. 底部导航 dock → 悬浮液态玻璃胶囊 ---------- */
-/* 底板、棱边、投影与选中高光片的视觉唯一来源是 ig-dock.css，
-   这里不再覆盖容器，避免与玻璃层互相打架。 */
-body .ig-dock .tab-item { color: var(--c-text-3) !important; }
-body .ig-dock .tab-item.active .ig-nav-icon { filter: none !important; }
-body .ig-dock .ai-fab {
-  background: var(--c-accent) !important;
-  border: 0 !important;
-  color: var(--c-on-accent) !important;
-  box-shadow: var(--c-shadow-1) !important;
-  border-radius: 999px !important;
-}
-body .ig-dock .ai-fab:hover { background: var(--c-accent-hover) !important; filter: none !important; }
-.ai-fab .ai-orbits, .ai-fab::before, .ai-badge, .ai-beta-badge { display: none !important; }
-.tab-indicator { display: none !important; }
+/* ---------- 7. 底部导航 dock ----------
+   容器、条目、选中片与中央 WEN 入口的唯一来源是 src/dock.css，
+   本文件不再声明任何 dock 视觉。 */
 
 /* ---------- 8. 问问大师面板：Claude 对话样式 ---------- */
-.ai-overlay { background: var(--c-overlay) !important; backdrop-filter: blur(2px); }
+.ai-overlay { background: var(--c-overlay); backdrop-filter: blur(2px); }
 .ai-sheet {
-  background: var(--c-bg) !important;
-  border: 1px solid var(--c-border) !important;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
   border-radius: var(--c-r-xl) var(--c-r-xl) 0 0 !important;
-  box-shadow: var(--c-shadow-3) !important;
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: var(--c-shadow-3);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 
-.ai-subtitle, .ai-free-prompt, .ai-compose-hint, .ai-context span { color: var(--c-text-3) !important; }
+.ai-subtitle, .ai-free-prompt, .ai-compose-hint, .ai-context span { color: var(--c-text-3); }
 .ai-context {
-  background: var(--c-surface-2) !important;
-  border: 1px solid var(--c-border) !important;
-  border-radius: var(--c-r) !important;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-r);
   color: var(--c-text-2) !important;
 }
 .ai-input-row {
@@ -277,8 +261,8 @@ body .ig-dock .ai-fab:hover { background: var(--c-accent-hover) !important; filt
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 14%, transparent) !important;
 }
 .ai-input {
-  background: transparent !important; border: 0 !important;
-  color: var(--c-text) !important; font-family: var(--sf) !important;
+  background: transparent; border: 0;
+  color: var(--c-text); font-family: var(--sf);
 }
 /* 输入框：透明背景，由 .ai-input-row 提供视觉外框 */
 .ai-sheet .ai-input {
@@ -312,109 +296,108 @@ body .ig-dock .ai-fab:hover { background: var(--c-accent-hover) !important; filt
 
 /* 用户气泡：Claude 用浅底圆角块，助手回复无气泡 */
 .ai-user-bubble, .chat-bubble-user {
-  background: var(--c-surface-3) !important;
-  border: 0 !important;
-  color: var(--c-text) !important;
-  border-radius: 14px !important;
+  background: var(--c-surface-3);
+  border: 0;
+  color: var(--c-text);
+  border-radius: 14px;
   box-shadow: none !important;
 }
 .ai-answer-wrap, .chat-bubble-ai, .chat-bubble-kb {
-  background: transparent !important;
-  border: 0 !important;
+  background: transparent;
+  border: 0;
   box-shadow: none !important;
-  color: var(--c-text) !important;
+  color: var(--c-text);
   line-height: 1.8 !important;
 }
 .ai-dialogue-avatar, .chat-avatar {
-  background: var(--c-accent) !important;
-  color: var(--c-on-accent) !important;
-  border: 0 !important;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 0;
 }
-.ai-typing span, .typing-dots span { background: var(--c-text-4) !important; }
+.ai-typing span, .typing-dots span { background: var(--c-text-4); }
 .ai-route-btn, .ai-tool-link, .ai-tool-call-btn, .tj-ai-btn, .chat-tool-btn {
-  background: transparent !important;
-  border: 1px solid var(--c-border-2) !important;
-  color: var(--c-text-2) !important;
-  border-radius: 999px !important;
+  background: transparent;
+  border: 1px solid var(--c-border-2);
+  color: var(--c-text-2);
+  border-radius: 999px;
 }
 .ai-route-btn:hover, .ai-tool-link:hover, .ai-tool-call-btn:hover, .tj-ai-btn:hover, .chat-tool-btn:hover {
-  background: var(--c-surface-3) !important; color: var(--c-text) !important;
+  background: var(--c-surface-3); color: var(--c-text);
 }
-.ai-conn-bar { color: var(--c-text-3) !important; }
-.conn-online .ai-conn-dot { background: var(--c-green) !important; }
-.conn-offline .ai-conn-dot { background: var(--c-red) !important; }
+.ai-conn-bar { color: var(--c-text-3); }
+.conn-online .ai-conn-dot { background: var(--c-green); }
+.conn-offline .ai-conn-dot { background: var(--c-red); }
 
 /* ---------- 9. 数据展示块 ---------- */
 .ii, .pl, .port-item, .qr-item, .qr-summary, .tl-card, .tl-q, .y-hero-item,
 .rel-mode-item, .adv-card, .relation-block, .god-item, .layoff-result-box,
 .tj-result-list > div, .tj-date-choice, .r-card, .pf-card, .tool-tile, .lym-item {
-  background: var(--c-surface-2) !important;
-  border: 1px solid var(--c-border) !important;
-  border-radius: var(--c-r) !important;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-r);
   box-shadow: none !important;
-  color: var(--c-text) !important;
+  color: var(--c-text);
 }
 .ii:hover, .pl:hover, .r-card:hover, .tool-tile:hover, .tl-card:hover, .lym-item:hover {
-  background: var(--c-surface-3) !important;
-  border-color: var(--c-border-2) !important;
-  transform: none !important;
+  background: var(--c-surface-3);
+  border-color: var(--c-border-2);
+  transform: none;
   box-shadow: none !important;
 }
-.il, .qr-l, .port-label, .tr-row-label, .mm-label, .pl-l { color: var(--c-text-3) !important; }
-.iv, .qr-v, .port-val, .tr-row-value, .mm-value { color: var(--c-text) !important; }
+.il, .qr-l, .port-label, .tr-row-label, .mm-label, .pl-l { color: var(--c-text-3); }
+.iv, .qr-v, .port-val, .tr-row-value, .mm-value { color: var(--c-text); }
 .pl.dm { border-color: color-mix(in srgb, var(--c-accent) 40%, transparent) !important; background: var(--c-accent-soft) !important; }
-.pl-g, .pl-z { font-family: var(--display) !important; }
+.pl-g, .pl-z { font-family: var(--display); }
 
 /* 进度条 */
 .wxt, .hh-bar, .layoff-meter, .bs-track, .ld-br {
-  background: var(--c-surface-4) !important;
-  border: 0 !important; border-radius: 999px !important;
+  background: var(--c-surface-4);
+  border: 0 !important; border-radius: 999px;
 }
-.wxf, .hh-fill, .layoff-meter-fill, .ld-bf { border-radius: 999px !important; box-shadow: none !important; }
-.wxl, .wxv { color: var(--c-text-2) !important; }
+.wxf, .hh-fill, .layoff-meter-fill, .ld-bf { border-radius: 999px; box-shadow: none !important; }
+.wxl, .wxv { color: var(--c-text-2); }
 
 /* 表格 */
 table, .fine-table, .god-table { border-collapse: collapse; width: 100%; }
 .fine-table th, .god-table th {
-  background: var(--c-surface-2) !important;
-  color: var(--c-text-3) !important;
-  border-bottom: 1px solid var(--c-border) !important;
-  font-weight: 500 !important;
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 500;
 }
 .fine-table td, .god-table td {
-  border-bottom: 1px solid var(--c-border) !important;
+  border-bottom: 1px solid var(--c-border);
   color: var(--c-text-2) !important;
 }
 
 /* ---------- 10. 弹层 / 遮罩 / Toast ---------- */
-.modal-bg, .mm-bg, .tool-modal-bg { background: var(--c-overlay) !important; backdrop-filter: blur(2px) !important; }
+.modal-bg, .mm-bg, .tool-modal-bg { background: var(--c-overlay); backdrop-filter: blur(2px); }
 .modal-sheet, .mm-sheet, .tool-sheet {
-  background: var(--c-surface) !important;
-  border-radius: var(--c-r-xl) !important;
+  background: var(--c-surface);
+  border-radius: var(--c-r-xl);
 }
 .tj-toast {
-  background: var(--c-text) !important;
-  color: var(--c-bg) !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  box-shadow: var(--c-shadow-3) !important;
-  backdrop-filter: none !important;
+  background: var(--c-text);
+  color: var(--c-bg);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--c-shadow-3);
+  backdrop-filter: none;
 }
 
 /* 加载层 */
-.ld-ov { background: color-mix(in srgb, var(--c-bg) 92%, transparent) !important; backdrop-filter: blur(4px) !important; }
+.ld-ov { background: color-mix(in srgb, var(--c-bg) 92%, transparent); backdrop-filter: blur(4px); }
 
 /* ---------- 11. 首页 ---------- */
 .p1-inner { max-width: 560px; }
-.home-card { padding: 28px 26px !important; }
 
 .r-ava {
-  background: var(--c-accent-soft) !important;
+  background: var(--c-accent-soft);
   color: var(--c-accent-text) !important;
-  border: 0 !important;
+  border: 0;
 }
-.r-name { color: var(--c-text) !important; }
-.r-meta { color: var(--c-text-3) !important; }
+.r-name { color: var(--c-text); }
+.r-meta { color: var(--c-text-3); }
 
 /* ---------- 12. 工具中心 ---------- */
 /* 底纹改为 SVG（随 currentColor 适配明暗），不再用深色 WEBP */
@@ -425,9 +408,9 @@ table, .fine-table, .god-table { border-collapse: collapse; width: 100%; }
   background-repeat: no-repeat;
   background-position: right -14px center;
   background-size: auto 150%;
-  border: 1px solid var(--c-border) !important;
+  border: 1px solid var(--c-border);
   border-radius: var(--c-r);
-  box-shadow: none !important;
+  box-shadow: none;
   overflow: hidden;
 }
 /* SVG 是外部文档拿不到 currentColor，统一用 opacity 控制存在感：
@@ -440,30 +423,30 @@ table, .fine-table, .god-table { border-collapse: collapse; width: 100%; }
   opacity: var(--art-op); pointer-events: none;
 }
 .sec .tool-tile > * { position: relative; z-index: 1; }
-.sec .tool-tile:hover { background-color: var(--c-surface-3) !important; border-color: var(--c-border-2) !important; }
+.sec .tool-tile:hover { background-color: var(--c-surface-3) !important; border-color: var(--c-border-2); }
 .sec .tool-tile:hover::after { opacity: calc(var(--art-op) * 1.5); }
 .sec .tool-tile .tool-label, .sec .tool-tile > b { color: var(--c-text) !important; }
 .sec .tool-tile .tool-tag, .sec .tool-tile > small { color: var(--c-text-3) !important; }
 .tool-icon { color: var(--c-accent) !important; filter: none !important; }
 .sec .tool-tile::before, .sec .tool-tile::after { display: none; }
-.tool-banner { border-radius: var(--c-r-lg) !important; }
+.tool-banner { border-radius: var(--c-r-lg); }
 .tool-banner-overlay {
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, #141413 72%, transparent)) !important;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, #141413 72%, transparent));
 }
-.tool-banner-title, .tool-banner-kicker { color: #fff !important; }
+.tool-banner-title, .tool-banner-kicker { color: #fff; }
 
 /* 极小号说明文字保底可读性 */
 .pl-l, .il, .card-st, .mini-note, .tj-disclaimer, .god-disclaimer,
 .layoff-disclaimer, .ai-settings-note, .demo-report-note {
-  color: var(--c-text-3) !important;
+  color: var(--c-text-3);
 }
 
 /* 卡片图标是装饰性符号，配色需与文字区分但不参与阅读 */
-.card-ic { color: var(--c-accent-text) !important; }
+.card-ic { color: var(--c-accent-text); }
 
 /* ---------- 13. 动效收敛 ---------- */
 * { text-shadow: none !important; }
-.glass, .home-card, .tab-item, .chip, .cta { will-change: auto !important; }
+.glass, .home-card, .tab-item, .chip, .cta { will-change: auto; }
 @media (prefers-reduced-motion: reduce){
 *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -484,12 +467,6 @@ table, .fine-table, .god-table { border-collapse: collapse; width: 100%; }
 .theme-toggle .icon-sun { display: none; }
 [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-
-.theme-toggle-home {
-  position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 60;
-  background: var(--c-surface);
-  box-shadow: var(--c-shadow-1);
-}
 body:not(.home) .theme-toggle-home { display: none; }
 
 /* 旧的「玻璃质感」入口在扁平设计中已无意义 */
