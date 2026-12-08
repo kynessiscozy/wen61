@@ -131,6 +131,27 @@ ok(/prefers-reduced-transparency[\s\S]{0,400}--dock-glass-fill: var\(--c-bg-2\)/
 ok(/@supports not \(\(backdrop-filter/.test(dockCss),
    '不支持 backdrop-filter 的浏览器有实心兜底');
 
+/* ---- 6b. 预览环境不得被 Service Worker 接管 ---- */
+/* 预览域名形如 {port}-{sandboxId}.e2b.app。之前只认 localhost，
+   结果预览里注册了 SW，返回改动前的样式与脚本（表现为「改了没生效」）。 */
+ok(index.includes("location.hostname.endsWith('.e2b.app')"),
+   '预览 / 沙箱域名按开发处理，不注册 Service Worker');
+ok(/location\.hostname === 'localhost'[\s\S]{0,200}e2b\.app/.test(index),
+   '本地与预览共用一个 isDevServer 判定');
+
+/* ---- 6c. 玻璃要真的「看得出是一块材质」 ---- */
+/* 填充色若贴近页面底色，玻璃会消失成几个悬空图标：
+   深色主题用白色 16% 抬亮顶部、黑色 12% 压暗底部，跨过底色才有体积。 */
+ok(/--dock-glass-fill: linear-gradient\(180deg,\s*\n\s*color-mix\(in srgb, #fff 16%, transparent\)/.test(dockCss),
+   '深色玻璃顶部抬亮 16%（否则与页面底无差别）');
+ok(/color-mix\(in srgb, #000 12%, transparent\) 100%\)/.test(dockCss),
+   '深色玻璃底部压暗 12%，渐层跨过底色形成厚度');
+ok(/--dock-glass-border: color-mix\(in srgb, #fff 24%, transparent\)/.test(dockCss),
+   '边线对底色 ≥1.8:1，胶囊轮廓立得住');
+ok(/--dock-glass-fill: linear-gradient\(180deg,\s*\n\s*rgba\(255, 255, 255, \.96\)/.test(dockCss) &&
+   /color-mix\(in srgb, var\(--c-text-hi\) 9%/.test(dockCss),
+   '浅色玻璃改用白提亮 + 墨压暗（米白底上「加白」看不出材质）');
+
 /* ---- 7. 统一后：Dock 规则只应出现在 dock.css ---- */
 const dockOwners = ['src/styles/00-base.css', 'src/claude-ui.css', 'src/claude-refine.css',
   'src/liquid-glass.css', 'src/styles/90-result-shell.css', 'src/chat-master.css',

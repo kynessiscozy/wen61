@@ -46,29 +46,33 @@
   /* —— 形态 —— */
   --dock-radius: 999px;
 
-  /* —— 玻璃（深色：暖炭灰玻璃）—— */
+  /* —— 玻璃（深色：暖炭灰玻璃）——
+     实测：填充色若贴近页面底色，玻璃会「消失」成几个悬空图标。
+     因此渐层跨过底色：顶部抬亮（约 1.6:1）、底部压暗（约 1.05:1），
+     让胶囊本身有体积；边线对底色 ≥1.8:1 让轮廓立住。 */
   --dock-glass-fill: linear-gradient(180deg,
-      color-mix(in srgb, var(--c-surface-3) 72%, transparent) 0%,
-      color-mix(in srgb, var(--c-bg) 62%, transparent) 52%,
-      color-mix(in srgb, var(--c-bg-2) 72%, transparent) 100%);
-  --dock-glass-blur: blur(22px) saturate(180%);
-  --dock-glass-border: color-mix(in srgb, var(--c-text-hi) 14%, transparent);
-  --dock-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+      color-mix(in srgb, #fff 16%, transparent) 0%,
+      color-mix(in srgb, #fff 7%, transparent) 42%,
+      color-mix(in srgb, #000 12%, transparent) 100%);
+  --dock-glass-blur: blur(24px) saturate(180%);
+  --dock-glass-border: color-mix(in srgb, #fff 24%, transparent);
+  --dock-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent);
   --dock-glass-shadow:
-      0 12px 34px -8px rgba(0, 0, 0, .55),
-      0 2px 8px -2px rgba(0, 0, 0, .38);
-  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 16%, transparent);
+      0 16px 40px -10px rgba(0, 0, 0, .68),
+      0 3px 10px -2px rgba(0, 0, 0, .42),
+      0 1px 0 0 rgba(0, 0, 0, .30);
+  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 22%, transparent);
   --dock-glass-sheen: linear-gradient(180deg,
-      color-mix(in srgb, #fff 20%, transparent) 0%,
-      color-mix(in srgb, #fff 6%, transparent) 34%,
-      transparent 62%);
+      color-mix(in srgb, #fff 26%, transparent) 0%,
+      color-mix(in srgb, #fff 8%, transparent) 38%,
+      transparent 58%);
 
   /* —— 状态 —— */
   --dock-ink: var(--c-text-2);
   --dock-ink-strong: var(--c-text-hi);
   --dock-ghost: color-mix(in srgb, var(--c-text-hi) 9%, transparent);
-  --dock-pill: color-mix(in srgb, var(--c-accent) 20%, transparent);
-  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 38%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 46%, transparent);
   --dock-ink-shadow: 0 1px 2px rgba(0, 0, 0, .28);
   --dock-fab-ink: var(--c-accent);
   --dock-fab-on: var(--c-on-accent);
@@ -89,26 +93,28 @@
 
 /* 浅色：米白磨砂玻璃，边缘用深色极淡描边，避免整块发灰 */
 [data-theme="light"] {
+  /* 浅色：米白底上「加白」看不出材质，改用白色提亮 + 墨色压暗，
+     顶部接近纯白、底部压到约 1.2:1，形成玻璃厚度。 */
   --dock-glass-fill: linear-gradient(180deg,
-      color-mix(in srgb, #fff 78%, transparent) 0%,
-      color-mix(in srgb, var(--c-bg) 72%, transparent) 56%,
-      color-mix(in srgb, var(--c-bg-2) 78%, transparent) 100%);
-  --dock-glass-blur: blur(20px) saturate(170%);
-  --dock-glass-border: color-mix(in srgb, var(--c-text-hi) 12%, transparent);
-  --dock-glass-edge: inset 0 1px 0 rgba(255, 255, 255, .9);
+      rgba(255, 255, 255, .96) 0%,
+      rgba(255, 255, 255, .82) 46%,
+      color-mix(in srgb, var(--c-text-hi) 9%, rgba(255, 255, 255, .78)) 100%);
+  --dock-glass-blur: blur(22px) saturate(160%);
+  --dock-glass-border: color-mix(in srgb, var(--c-text-hi) 16%, transparent);
+  --dock-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 1);
   --dock-glass-shadow:
-      0 12px 30px -10px rgba(20, 20, 19, .28),
-      0 2px 6px -2px rgba(20, 20, 19, .12);
-  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 14%, transparent);
+      0 16px 36px -12px rgba(20, 20, 19, .34),
+      0 3px 8px -2px rgba(20, 20, 19, .14);
+  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 18%, transparent);
   --dock-glass-sheen: linear-gradient(180deg,
-      rgba(255, 255, 255, .75) 0%,
-      rgba(255, 255, 255, .28) 36%,
-      transparent 66%);
+      rgba(255, 255, 255, .95) 0%,
+      rgba(255, 255, 255, .45) 40%,
+      transparent 62%);
 
   --dock-ink: var(--c-text-3);
   --dock-ghost: color-mix(in srgb, var(--c-text-hi) 7%, transparent);
-  --dock-pill: color-mix(in srgb, var(--c-accent) 16%, transparent);
-  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 30%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 20%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 38%, transparent);
   --dock-ink-shadow: 0 1px 1px rgba(255, 255, 255, .7);
 }
 
