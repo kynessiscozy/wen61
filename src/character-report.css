@@ -103,7 +103,7 @@ body.report-active #page2 .p2-scroll {
   min-width: 0;
   color: rgba(247, 241, 230, 0.9);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: .02em;
 }
 
 .rep-guide-seal {
@@ -150,7 +150,7 @@ body.report-active #page2 .p2-scroll {
   -webkit-backdrop-filter: blur(10px);
   color: #f7f1e6;
   font: 500 12px/1 var(--sf);
-  letter-spacing: 0.03em;
+  letter-spacing: .02em;
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
@@ -178,7 +178,7 @@ body.report-active #page2 .p2-scroll {
   color: var(--rep-cover-accent);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
 }
 
 .rep-headline {
@@ -188,7 +188,7 @@ body.report-active #page2 .p2-scroll {
   font-size: clamp(23px, 4.2vw, 32px) !important;
   font-weight: 500 !important;
   line-height: 1.32 !important;
-  letter-spacing: 0.02em;
+  letter-spacing: .02em;
   text-wrap: balance;
 }
 
@@ -249,13 +249,13 @@ body.report-active #page2 .p2-scroll {
   color: var(--c-accent-text);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: .08em;
 }
 
 .rep-coord-meta {
   color: var(--c-text-3);
   font-size: 11.5px;
-  letter-spacing: 0.02em;
+  letter-spacing: .02em;
   text-align: right;
 }
 
@@ -275,7 +275,7 @@ body.report-active #page2 .p2-scroll {
 .rep-pillar-lbl {
   color: var(--c-text-3);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: .04em;
 }
 
 .rep-pillar-gz {
@@ -283,7 +283,7 @@ body.report-active #page2 .p2-scroll {
   font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.04em;
+  letter-spacing: .02em;
   color: var(--c-text-hi);
 }
 
@@ -313,7 +313,7 @@ body.report-active #page2 .p2-scroll {
 .rep-west-cell span {
   color: var(--c-text-3);
   font-size: 11px;
-  letter-spacing: 0.05em;
+  letter-spacing: .04em;
 }
 
 .rep-west-cell b {
@@ -346,7 +346,7 @@ body.report-active #page2 .p2-scroll {
   color: var(--c-text-4);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: .08em;
   text-transform: uppercase;
 }
 
@@ -357,7 +357,7 @@ body.report-active #page2 .p2-scroll {
   font-size: 19px !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
-  letter-spacing: 0.02em;
+  letter-spacing: .02em;
 }
 
 .rep-insights-list {
@@ -386,13 +386,13 @@ body.report-active #page2 .p2-scroll {
   font-weight: 600;
   color: var(--c-accent-text);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: .04em;
 }
 
 .rep-insight-kicker {
   color: var(--c-text-3);
   font-size: 11.5px;
-  letter-spacing: 0.08em;
+  letter-spacing: .04em;
 }
 
 .rep-insight-title {
@@ -484,7 +484,7 @@ body.report-active #page2 .p2-scroll {
   background: transparent;
   color: var(--c-accent-text);
   font: 500 13px/1 var(--sf);
-  letter-spacing: 0.03em;
+  letter-spacing: .02em;
   cursor: pointer;
   transition: opacity 0.18s ease, transform 0.18s ease;
 }

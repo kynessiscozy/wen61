@@ -103,7 +103,7 @@ h1, h2, h3, .p2-title, .modal-title, .mm-title,
 .tools-intro-title, .tj-result-page-title, .ai-title {
   font-family: var(--display) !important;
   font-weight: 500 !important;
-  letter-spacing: -0.01em !important;
+  letter-spacing: 0!important;
   color: var(--c-text) !important;
 }
 p, .at, .at p, .ai-sum-body, .tj-tool-desc, .mini-note {

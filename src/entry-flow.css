@@ -39,14 +39,14 @@ html[data-handoff="done"] #funnelVeil { display: none; }
   margin: 0;
   font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: 19px;
-  letter-spacing: .14em;
+  letter-spacing: .08em;
   color: #f3e9dc;
   text-shadow: 0 2px 16px rgba(0, 0, 0, .8);
 }
 #funnelVeil .fv-brand {
   margin: 10px 0 0;
   font-size: 12px;
-  letter-spacing: .34em;
+  letter-spacing: .08em;
   color: #c9bba6;
 }
 
@@ -78,7 +78,7 @@ html[data-handoff="done"] #funnelVeil { display: none; }
 .ef-kicker {
   margin: 0 0 10px;
   font-size: 11px;
-  letter-spacing: .34em;
+  letter-spacing: .08em;
   color: var(--c-accent, #d97757);
 }
 .ef-title {

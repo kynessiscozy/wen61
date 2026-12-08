@@ -55,7 +55,7 @@
 }
 .fr-share-title {
   font-size: 1.15em;
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--serif);
   color: var(--c-text-hi);
   margin: 0;
@@ -130,7 +130,7 @@
   height: 240px;
   font-size: 0.86em;
   color: var(--c-text-3);
-  letter-spacing: 1px;
+  letter-spacing:.04em;
 }
 .fr-share-actions {
   display: flex;

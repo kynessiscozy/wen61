@@ -36,7 +36,7 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.about-kicker { margin: 0 0 7px; color: var(--c-accent-text, var(--ac-text)); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.about-kicker { margin: 0 0 7px; color: var(--c-accent-text, var(--ac-text)); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 #aboutTitle { margin: 0 44px 8px 0; color: var(--c-text-hi); font: 650 24px/1.3 var(--serif); }
 .about-lead { margin: 0 0 22px; color: var(--c-text-2); font-size: 14px; line-height: 1.6; }
 .about-section { padding: 16px 0; border-top: 1px solid var(--c-border); }

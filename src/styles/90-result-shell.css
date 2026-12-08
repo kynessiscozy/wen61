@@ -18,7 +18,7 @@
 #page2 .east-mode-group .mode-top-switch,
 #page2 .astro-mode-group .mode-top-switch {
   min-width: 64px;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
 }
 @media (max-width: 420px) {
   #page2 .east-mode-group .mode-top-switch,
@@ -63,7 +63,7 @@
 #page2 .report-summary-kicker {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: .08em;
   color: var(--result-character-accent);
 }
 #page2 .report-fact-grid {
@@ -79,7 +79,7 @@
 #page2 .report-fact span {
   font-size: 9.5px;
   color: rgba(255, 249, 241, .6);
-  letter-spacing: .03em;
+  letter-spacing: .02em;
 }
 #page2 .report-fact b {
   font: 650 13px/1.35 var(--serif, serif);
@@ -187,7 +187,7 @@
   color: var(--ac-text);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: .08em;
 }
 .astro-intro-title {
   margin: 7px 0 6px;
@@ -229,7 +229,7 @@
   cursor: pointer;
   transition: background .18s ease, color .18s ease;
 }
-.astro-tab b { font-size: 13.5px; font-weight: 650; letter-spacing: .04em; }
+.astro-tab b { font-size: 13.5px; font-weight: 600; letter-spacing: .02em; }
 .astro-tab small { font-size: 10.5px; opacity: .82; }
 .astro-tab:hover { background: var(--c-surface-3); color: var(--c-text); }
 .astro-tab.active {
@@ -371,7 +371,7 @@ body .ig-dock .ai-fab .ai-fab-text {
   transform: none;
   color: inherit;
   font: 600 10px/1.1 var(--sf);
-  letter-spacing: .04em;
+  letter-spacing: .02em;
   opacity: .72;
 }
 body .ig-dock .ai-fab[data-view="wen"]:active .ai-fab-icon { transform: scale(.9); }
@@ -385,7 +385,7 @@ body.wen-page .ig-dock .ai-fab[data-view="wen"] {
   box-shadow: none !important;
   color: var(--c-text-hi) !important;
 }
-body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-text { opacity: 1; font-weight: 650; }
+body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-text { opacity: 1; font-weight: 600; }
 body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon,
 body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-orb-icon { color: var(--c-on-accent) !important; fill: currentColor; }
 /* 无底 Dock：中央入口不再套一层胶囊底衬，只保留图标圆点 + 文字。 */
@@ -439,7 +439,7 @@ body.wen-page #aiSheet.wen-sheet {
 #page2 .is-guide-companion-merged .guide-companion-trio-cell span {
   color: rgba(255, 249, 241, .66);
   font-size: 10px;
-  letter-spacing: .04em;
+  letter-spacing: .02em;
 }
 #page2 .is-guide-companion-merged .guide-companion-trio-cell b {
   color: #fffaf4;

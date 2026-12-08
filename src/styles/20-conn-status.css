@@ -30,7 +30,7 @@
   margin-left: auto;
   color: var(--ac-dim);
   font-weight: 500;
-  letter-spacing: .2px;
+  letter-spacing:.02em;
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -58,7 +58,7 @@
   font-size: .65em;
   color: var(--c-text-3);
   margin-top: 3px;
-  letter-spacing: .2px;
+  letter-spacing:.02em;
   min-height: 1em;
   transition: opacity .2s;
 }

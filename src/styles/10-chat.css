@@ -95,7 +95,7 @@
   font-size: .58em;
   color: var(--c-text-4);
   margin-top: 3px;
-  letter-spacing: .3px;
+  letter-spacing:.02em;
   user-select: none;
 }
 .chat-msg-user .chat-meta {

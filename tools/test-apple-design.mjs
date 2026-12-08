@@ -220,6 +220,56 @@ assert.ok(contentRules.length > 0, '内容层应有「实色 + backdrop-filter:n
 assert.ok(contentRules.some(r => /\bg(?:\.glass\b|lass\b)/.test(r.sel) || r.sel.includes('.glass')),
   '内容卡片（.glass）应被显式拍成实色，避免和导航层玻璃混淆');
 
+/* ---------- 5.5 标度一致性守卫 ----------
+   这套界面「不像 Apple」的根因不是某个颜色或圆角，而是标度失控：
+   字重 19 种、字距 39 种、阴影 93 种，各层各写各的。
+   标度一旦失控，再对的组件规格也会读起来廉价。这里把三套标度锁住。 */
+
+/* 字重：只允许 400 / 500 / 600 / 700 四档。
+   650 / 720 / 750 / 800 / 900 在非变量字体上会被浏览器做「假加粗」（synthetic bold），
+   笔画糊成一团——这是廉价感最直接的来源。 */
+const WEIGHT_OK = new Set(['400', '500', '600', '700']);
+/* 必须扫「全部」样式文件，不能只扫 layerFiles：
+   src/styles/*.css 是通过 styles.css 的 @import 进来的子文件，
+   layerFiles 只列了顶层 src/*.css，注入到子文件里的退化守卫会看不见（实测踩过）。 */
+const allStyleFiles = [
+  ...layerFiles,
+  ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => 'src/styles/' + f),
+  'src/apple-design.css',
+];
+const allCss = allStyleFiles.map(f => read(f)).join('\n');
+const badWeights = [...allCss.matchAll(/font-weight:\s*(\d+)/g)]
+  .map(m => m[1]).filter(w => !WEIGHT_OK.has(w));
+assert.deepEqual([...new Set(badWeights)], [],
+  '字重只允许 400/500/600/700，出现了会被假加粗的值：' + [...new Set(badWeights)].join(', '));
+
+/* 字距：正文与控件一律 0 或正的字距档；px 单位一律不许出现
+   （中文不该有字距，且 px 字距不随字号缩放，大字号时会挤在一起）。 */
+const badSpacing = [...allCss.matchAll(/letter-spacing:\s*(-?[\d.]+)px/g)].map(m => m[0]);
+assert.deepEqual(badSpacing, [],
+  'letter-spacing 不允许用 px（不随字号缩放），应改用 em 档位：' + badSpacing.slice(0, 5).join(', '));
+const emTracks = [...new Set([...allCss.matchAll(/letter-spacing:\s*(-?[\d.]+)em/g)]
+  .map(m => Math.abs(parseFloat(m[1]))))];
+const TRACK_OK = emTracks.every(v => v <= 0.02 || (v >= 0.03 && v <= 0.05)
+  || (v >= 0.07 && v <= 0.09) || v === 0);
+assert.ok(TRACK_OK, '字距应归到 0 / .02em / .04em / .08em 四档，出现了中间值：' + emTracks.join(', '));
+
+/* 阴影：本层的 elevation 必须来自阶梯令牌，不许写死 rgba 数值。
+   （旧层的彩色光晕与 focus 环不算 elevation，是另一种语义，这里只管本层。） */
+const hardcodedElev = [...read('src/apple-design.css').matchAll(/box-shadow:\s*([^;}]+)/g)]
+  .map(m => m[1].trim())
+  .filter(v => {
+    if (v === 'none !important' || v === 'none') return false;
+    if (/var\(--apple-(elev|lg)-/.test(v)) return false;   // 已经走阶梯
+    // 环状阴影（0 0 0 Npx …）是焦点环 / inset 描边，语义是「指示器」不是「层级」，允许保留
+    if (/^(inset )?0 0 0 \d+px/.test(v)) return false;
+    return true;
+  });
+assert.deepEqual(hardcodedElev, [],
+  'Apple 层的 box-shadow 必须走 --apple-elev-*/--apple-lg-* 令牌，不要写死数值：' + hardcodedElev.join(' | '));
+
+console.log('ok  标度一致：字重 4 档 / 字距无 px / 阴影走阶梯令牌');
+
 /* ---------- 6. 漏斗页的 Apple 层 ---------- */
 assert.ok(funnel.includes('--apple-tint-text:#f0c8b4'), '漏斗暗场景 tint 必须是暖白（六套暗底 12:1 起）');
 assert.ok(funnel.includes('id="videoToggle"'), '首屏必须有 44pt 的视频暂停按钮（Responsibility）');

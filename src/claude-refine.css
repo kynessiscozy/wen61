@@ -49,7 +49,7 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .bb-eyebrow, .tj-tool-kicker, .tj-result-page-kicker, .tool-banner-kicker,
 .ai-sum-label, .fine-section-label, .tools-intro-sub, .recent-hd-title {
   font-size: var(--fs-micro) !important;
-  letter-spacing: .02em !important;   /* 中文不宜大字距 */
+  letter-spacing: .02em!important;   /* 中文不宜大字距 */
   text-transform: none !important;    /* 中文无大小写，uppercase 无意义 */
   line-height: 1.5 !important;
 }
@@ -60,7 +60,7 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .beginner-basic span, .card-st, .ai-subtitle, .r-meta,
 .tj-history-item, .layoff-period, .layoff-method-weight {
   font-size: var(--fs-xs) !important;
-  letter-spacing: .01em !important;
+  letter-spacing: 0!important;
   line-height: 1.55 !important;
 }
 
@@ -203,7 +203,7 @@ input, select, textarea, .ai-input-row,
 body, p, span, div, b, em, h1, h2, h3, button, input, select, textarea {
   letter-spacing: 0;
 }
-.pl-g, .pl-z, .tj-score, .layoff-index, .y-hero-score { letter-spacing: .01em; }
+.pl-g, .pl-z, .tj-score, .layoff-index, .y-hero-score { letter-spacing: 0; }
 
 /* 段落之间留呼吸，Claude 的长文可读性来自行高与段距 */
 .at p + p, .ai-sum-body p + p, .bb-text + .bb-text { margin-top: var(--sp-3); }
@@ -697,7 +697,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 }
 .y-hero-item { padding: 12px 8px !important; min-width: 0; }
 .y-hero-stars { font-size: 1em !important; white-space: nowrap; }
-.y-hero-label { letter-spacing: .02em !important; }
+.y-hero-label { letter-spacing: .02em!important; }
 @media (min-width: 560px){
 .y-hero { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }

@@ -70,8 +70,14 @@ html[data-theme="light"] {
   /* 折射描边：1px 半透明白环，让浮层与内容之间有「玻璃切口」 */
   --apple-lg-rim: rgba(255, 255, 255, .42);
   /* 底部投影：玻璃浮在内容之上，需要一点距离感，但不能重到像卡片 */
-  --apple-lg-shadow: 0 8px 24px rgba(38, 32, 26, .14);
+  --apple-lg-shadow: var(--apple-elev-3);
   /* 顶部高光扫带（::before 用），只出现在导航与浮层 */
+  /* Elevation Ladder：只表达层级，不表达装饰。
+     1 = 贴地元素（行内卡片）｜2 = 抬起（分段控件选中片）｜3 = 浮层（Sheet / 顶栏 / Dock）
+     彩色光晕与 focus 环不走这套，它们不是 elevation。 */
+  --apple-elev-1: var(--c-shadow-1);
+  --apple-elev-2: var(--c-shadow-2);
+  --apple-elev-3: var(--c-shadow-3);
   /* 顶缘扫带：50% 高度内从白到透明，配合 background-size 只铺顶部 */
   --apple-lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
 
@@ -390,7 +396,7 @@ html[data-glass="tinted"] {
 html[data-theme="dark"] {
   --apple-lg-edge: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(0, 0, 0, .30);
   --apple-lg-rim: rgba(255, 255, 255, .16);
-  --apple-lg-shadow: 0 8px 24px rgba(0, 0, 0, .34);
+  --apple-lg-shadow: var(--apple-elev-3);
   --apple-lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
 }
 
@@ -587,7 +593,7 @@ html[data-theme] body .tw-btn[disabled] {
 /* ---------- 6. Tab Bar / Dock ---------- */
 html[data-theme] body .ig-dock.tab-bar {
   border-radius: 999px !important;
-  box-shadow: 0 8px 24px rgba(38, 32, 26, .14), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+  box-shadow: var(--apple-elev-3), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
 }
 
 /* 深色 Dock 的投影已由 --apple-lg-shadow 按主题接管（见「材质」一节），
@@ -652,7 +658,7 @@ html[data-theme] body .ig-dock .ai-fab {
   background: var(--apple-tint-fill) !important;
   border: 1px solid var(--apple-tint-fill) !important;
   color: var(--apple-tint-on-fill) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .18) !important;
+  box-shadow: var(--apple-elev-2) !important;
 }
 
 html[data-theme] body .ig-dock .ai-fab:hover {
@@ -777,7 +783,7 @@ html[data-theme] body .mode-top-switch[aria-selected="true"] {
   background: var(--apple-surface) !important;
   color: var(--apple-label) !important;
   border-color: transparent !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .14) !important;
+  box-shadow: var(--apple-elev-1) !important;
   /* claude-refine 用 .mode-top-switch.active 又把高度锁回 36px，这里一并复位 */
   height: var(--apple-hit) !important;
   min-height: var(--apple-hit) !important;
@@ -803,7 +809,7 @@ html[data-theme] body #page2 .p2-top .p2-act {
 html[data-theme="dark"] .mode-top-switch.active,
 html[data-theme="dark"] .gs-seg-opt.active,
 html[data-theme="dark"] .lg-opt.active {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .4) !important;
+  box-shadow: var(--apple-elev-1) !important;
 }
 
 /* 解读语气四选：选择态用 tint 描边 + 淡底 + tint 文字（另有字重，不只靠颜色） */
@@ -868,7 +874,7 @@ html[data-theme] body .tool-sheet,
 html[data-theme] body .mm-sheet,
 html[data-theme] body .form-modal-sheet {
   border-radius: var(--apple-r-xl) !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, .22) !important;
+  box-shadow: var(--apple-elev-3) !important;
 }
 
 /* 关闭/返回图标钮：44×44（原 32/36/40px 均低于 HIG 默认控件尺寸）。

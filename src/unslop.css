@@ -146,7 +146,7 @@
 .ft-identity {
   margin: 0 0 10px;
   font-size: 13px;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
   color: var(--ft-accent-soft, #d4e8f5);
   font-weight: 600;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
@@ -178,7 +178,7 @@
   background: transparent;
   color: var(--ft-accent-soft, #d4e8f5);
   font: 500 13px/1.2 var(--sf, sans-serif);
-  letter-spacing: 0.08em;
+  letter-spacing: .04em;
   cursor: pointer;
   opacity: 0.9;
 }
@@ -214,8 +214,8 @@
 
 .ft-card-kicker {
   font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: .04em;
   color: var(--ft-accent-soft, #d4e8f5);
 }
 
@@ -250,7 +250,7 @@
   display: block;
   font: 700 20px/1.1 var(--serif, "Noto Serif SC", serif);
   color: #fffaf4;
-  letter-spacing: 0.06em;
+  letter-spacing: .04em;
 }
 
 .funnel-teaser-hooks {
@@ -277,7 +277,7 @@
   display: block;
   font-size: 13.5px;
   color: #fffaf4;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -324,7 +324,7 @@
 .funnel-teaser-step-copy b {
   display: block;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   color: #fffaf4;
 }
 
@@ -356,7 +356,7 @@
   background: linear-gradient(180deg, var(--ft-btn-top, #315d7a), var(--ft-btn-bottom, #18374e));
   color: #fff;
   font: 600 15px/1.2 var(--sf, sans-serif);
-  letter-spacing: 0.08em;
+  letter-spacing: .04em;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
@@ -437,7 +437,7 @@
 .tw-kicker {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: .08em;
   color: var(--c-accent, #d97757);
   margin-bottom: 4px;
 }
@@ -799,7 +799,7 @@
   margin-bottom: 7px;
   color: var(--c-accent, #a67c3d);
   font-size: 10px;
-  letter-spacing: .12em;
+  letter-spacing: .08em;
 }
 .tw-title { font-size: clamp(21px, 4vw, 27px); line-height: 1.25; }
 .tw-sub { max-width: 58ch; font-size: 13px; line-height: 1.7; }
@@ -985,7 +985,7 @@
   background: var(--c-surface-3);
   color: var(--c-text-2);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .tw-date-ranking-item:first-child .tw-date-rank {

@@ -251,7 +251,7 @@ html[data-theme] body.home .home-hero {
 html[data-theme] body.home .home-hero-title {
   font-weight: 400 !important;
   font-size: clamp(1.85em, 6vw, 2.75em) !important;
-  letter-spacing: 3px !important;
+  letter-spacing:.08em!important;
   line-height: 1.15 !important;
   color: var(--c-title) !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .35) !important;
@@ -259,7 +259,7 @@ html[data-theme] body.home .home-hero-title {
 
 html[data-theme] body.home .home-hero-sub {
   font-weight: 400 !important;
-  letter-spacing: 5px !important;
+  letter-spacing:.08em!important;
   color: var(--c-text-3) !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .2) !important;
 }

@@ -10,7 +10,7 @@
 }
 .tool-result-kicker {
   font-size: .6em;
-  letter-spacing: 1.6px;
+  letter-spacing:.08em;
   color: var(--ac-text);
   margin-bottom: 4px;
   text-transform: uppercase;
@@ -41,15 +41,15 @@
 }
 .tr-hero-label {
   font-size: .65em;
-  letter-spacing: 1px;
+  letter-spacing:.04em;
   color: var(--ac-dim);
   margin-bottom: 6px;
 }
 .tr-hero-value {
   font-size: 2em;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--c-text-hi);
-  letter-spacing: 1px;
+  letter-spacing:.04em;
   line-height: 1.2;
 }
 .tr-hero-sub {
@@ -89,7 +89,7 @@
   font-size: .68em;
   font-weight: 600;
   color: var(--ac-text);
-  letter-spacing: .5px;
+  letter-spacing:.02em;
   margin-bottom: 6px;
 }
 .tr-text-body {
@@ -154,7 +154,7 @@
   color: var(--c-text-hi);
   font-size: .88em;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing:.04em;
 }
 
 /* —— 分隔线 —— */
