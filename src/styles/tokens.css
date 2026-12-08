@@ -161,7 +161,7 @@
   --c-accent-text: #8f3517;
 
   --c-green: #4f9d69;
-  --c-red: #c8503c;
+  --c-red: #b3452f;   /* 神煞标签底色是 12% 红调，正文级对比要 ≥4.5:1 */
   --c-orange: #cc7a2f;
   --c-yellow: #b58a2b;
   --c-teal: #3f8a9b;

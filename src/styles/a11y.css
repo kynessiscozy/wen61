@@ -93,20 +93,22 @@
   border: 0;
 }
 
+/* 键盘用户第一个 Tab 就能跳进主内容，不必穿过整条顶栏。 */
 .skip-link {
-  position: absolute;
+  position: fixed;
   top: var(--sp-2);
-  left: var(--sp-2);
+  left: 50%;
   z-index: var(--z-toast);
-  padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--r-sm);
-  background: var(--c-surface);
-  color: var(--c-text-hi);
-  border: 1px solid var(--c-border-2);
-  transform: translateY(-200%);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-full);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font: 600 var(--fs-sm)/1.2 var(--sf);
+  text-decoration: none;
+  transform: translate(-50%, -160%);
   transition: transform var(--dur-base) var(--ease-entrance);
 }
 
 .skip-link:focus-visible {
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }

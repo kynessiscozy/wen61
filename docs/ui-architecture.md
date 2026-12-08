@@ -22,17 +22,22 @@
 | 层 | 文件 | 职责 |
 | --- | --- | --- |
 | L0 | `styles/tokens.css` | 尺度 / 表面 / 语义 / 别名（唯一真源） |
-| L1 | `styles/personas.css` | 六位引路人的强调色与房间氛围 |
-| L2 | `styles/00-base.css` | reset + 通用组件（历史压缩层，待拆分） |
+| L1 | `styles/personas.css` | 六位引路人的房间底色、强调色与房间氛围 |
+| L2 | `styles/00-base.css` | reset + 通用组件 |
 | L3 | `styles/10…80-*.css` | 对话 / 工具 / 报告 / 引导等功能层 |
-| L4 | `ig-dock` `claude-ui` `claude-refine` `liquid-glass` | 表现层（纸感 / 玻璃 / 精修） |
-| L5 | `styles/90-result-shell.css` | 结果页五入口壳层 |
-| L6 | `character-theme.css` `entry-flow.css` | 角色场景与入口流程 |
-| L7 | `styles/a11y.css` | 焦点环 / 触控 / 降级（收口） |
-| L8 | `unslop.css` | 遗留精修 |
+| L4 | `dock.css` | 底部 Dock（唯一来源，深浅主题只换令牌） |
+| L5 | `claude-ui` `claude-refine` `liquid-glass` | 表现层（纸感 / 玻璃 / 精修） |
+| L6 | `styles/90-result-shell.css` | 结果页五入口壳层 |
+| L7 | `character-theme.css` `entry-flow.css` | 角色场景与入口流程 |
+| L8 | `styles/tools2.css` | 工具弹窗杂志风（调色板已并入全局令牌） |
+| L9 | `styles/a11y.css` | 焦点环 / 触控 / 降级（收口） |
+| L10 | `unslop.css` | 遗留精修 |
 
 动态层（`src/main.js` 懒加载，不阻塞首帧）：`enhance` / `evolve` / `guide` / `character-calculation` /
-`character-report` / `chat-master` / `styles/95-editorial-polish` / `share-studio` / `styles/tools2`。
+`character-report` / `chat-master` / `styles/95-editorial-polish` / `styles/97-uiux-polish` / `share-studio`。
+
+> `styles/tools2.css` 走静态加载：它与 `unslop.css` 的工具弹窗精修存在同选择器覆盖，
+> 放在静态层里才能保证精修层（后加载）在其之上生效。
 
 ### 令牌真源唯一
 

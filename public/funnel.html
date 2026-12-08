@@ -56,7 +56,7 @@
 <!-- 入口门 -->
 <section class="screen active" id="s-entry">
   <video class="entry-video" id="entryVideo" autoplay muted loop playsinline preload="auto"
-         poster="./art/yuebai-lord.webp" src="./art/yuebai-entry.mp4?v=76" aria-label="月白"></video>
+         poster="./art/yuebai-lord.webp" src="./art/yuebai-entry.mp4?v=76" aria-hidden="true"></video>
   <div class="entry-shade"></div>
   <div class="persona-switch">
     <button type="button" class="persona-toggle" id="personaToggle" aria-expanded="false" aria-controls="personaOptions" aria-label="当前引路人：月白，切换引路人">
@@ -197,15 +197,16 @@
   <div class="quiz-shade"></div>
   <div class="qhead">
     <button class="back" id="btnBack" aria-label="上一题">‹</button>
-    <div class="progress"><i id="pbar"></i></div>
-    <div class="qcount" id="pcount"></div>
+    <div class="progress" role="progressbar" aria-label="填写进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pbar"></i></div>
+    <div class="qcount" id="pcount" aria-live="polite" aria-atomic="true"></div>
+    <div class="funnel-sr-only" id="funnelAnnounce" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
   <div class="qbody">
     <div class="qwho"><img id="qwhoImg" src="./art/yuebai-lord.webp" alt=""><span id="qwhoName">月白 问</span></div>
     <h2 class="qtitle" id="qtitle"></h2>
     <p class="qhint" id="qhint"></p>
     <div id="qmount"></div>
-    <p class="err" id="qerr"></p>
+    <p class="err" id="qerr" role="alert"></p>
   </div>
 </section>
 
@@ -222,7 +223,7 @@
   <div class="load-shade"></div>
   <div class="load-inner">
     <img id="loadAvatar" src="./art/yuebai-lord.webp" alt="">
-    <p class="ltext" id="ltext">月白正在为你翻册…</p>
+    <p class="ltext" id="ltext" role="status" aria-live="polite">月白正在为你翻册…</p>
     <p class="lsub">问 问 大 师</p>
   </div>
 </section>
@@ -343,10 +344,10 @@
 </div>
 </div>
 <div class="fm-overlay" id="fmOverlay"></div>
-<aside class="fm-drawer" id="fmDrawer" aria-label="菜单面板" aria-hidden="true" inert>
+<aside class="fm-drawer" id="fmDrawer" role="dialog" aria-modal="true" aria-labelledby="fmDrawerTitle" aria-hidden="true" inert>
   <div class="fm-header">
     <img src="./icon.svg?v=35" alt="" class="fm-icon">
-    <span class="fm-title">问问大师</span>
+    <h2 class="fm-title" id="fmDrawerTitle">问问大师</h2>
     <button class="fm-close" id="fmClose" type="button" aria-label="关闭">×</button>
   </div>
   <div class="fm-body">
@@ -397,8 +398,12 @@
   /* 视频按屏懒加载：入口首屏只拉 entry 一段；沉浸过场 / 问卷 / 加载仪式
      的视频等屏幕真正激活时才赋 src。具体路径由末尾引路人脚本通过
      window.__wenScreenVideos 提供，分岔演出（look/sit）优先于问卷底视频。 */
+  /* 减动效偏好：视频不自动播放，只保留 poster 画面。 */
+  var REDUCE_MOTION=false;
+  try{REDUCE_MOTION=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function ensureVideo(el, src) {
     if (!el || !src) return;
+    if (REDUCE_MOTION) { el.removeAttribute('autoplay'); try { el.pause(); } catch (e) {} return; }
     if (el.getAttribute('src') !== src) {
       el.setAttribute('src', src);
       el.setAttribute('preload', 'auto');
@@ -462,7 +467,7 @@
   $('#btnStart').addEventListener('click',function(){
     bump('quiz_start');
     show('immersion');
-    var iv=$('#immVideo');if(iv){try{iv.currentTime=0;}catch(e){}var ipr=iv.play();if(ipr)ipr.catch(function(){});}
+    var iv=$('#immVideo');if(iv&&!REDUCE_MOTION){try{iv.currentTime=0;}catch(e){}var ipr=iv.play();if(ipr)ipr.catch(function(){});}
     var lines=[].slice.call(document.querySelectorAll('[data-line]'));
     lines.forEach(function(el,i){setTimeout(function(){el.classList.add('show')},500+i*1250);});
     storyTimer=setTimeout(function(){$('#storyChoices').classList.add('show');},500+lines.length*1250+350);
@@ -514,6 +519,25 @@
     }
   }
   window.__wenCloseDirectModal=closeDirectModal;
+  /* 弹窗是模态的：Tab 在弹窗内循环，避免焦点跑到背后不可见的内容上。 */
+  function dcFocusables(){
+    if(!dcModal)return [];
+    return [].filter.call(dcModal.querySelectorAll('button, input, select, textarea, [href], [tabindex]:not([tabindex="-1"])'),
+      function(el){return !el.disabled && el.type!=='hidden' && el.getClientRects().length>0;});
+  }
+  if(dcModal){
+    dcModal.addEventListener('keydown',function(e){
+      if(e.key!=='Tab')return;
+      var items=dcFocusables();
+      if(!items.length)return;
+      var first=items[0],last=items[items.length-1],active=document.activeElement;
+      if(e.shiftKey&&(active===first||!dcModal.contains(active))){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&active===last){e.preventDefault();first.focus();}
+    });
+    /* 点击遮罩关闭，与右上角 × 行为一致，并把手动焦点还给触发按钮。 */
+    var dcBackdrop=dcModal.querySelector('.dc-backdrop');
+    if(dcBackdrop)dcBackdrop.addEventListener('click',function(){closeDirectModal(true);});
+  }
   if(dcTrigger)dcTrigger.addEventListener('click',openDirectModal);
   if(dcModal){
     dcModal.querySelectorAll('[data-dc-close]').forEach(function(el){
@@ -685,6 +709,10 @@
     var q=QUESTIONS[qi];
     $('#pcount').textContent=(qi+1)+' / '+QUESTIONS.length;
     $('#pbar').style.width=((qi)/QUESTIONS.length*100)+'%';
+    var pb=document.querySelector('.qhead .progress');
+    if(pb)pb.setAttribute('aria-valuenow',String(Math.round((qi)/QUESTIONS.length*100)));
+    var ann=$('#funnelAnnounce');
+    if(ann)ann.textContent='第 '+(qi+1)+' 题，共 '+QUESTIONS.length+' 题';
     $('#btnBack').classList.toggle('on',qi>0);
     $('#qerr').textContent='';
     if(q.key==='name'&&A.who==='other'){$('#qtitle').textContent='对方怎么称呼？';}
@@ -692,21 +720,25 @@
     $('#qhint').textContent=q.hint||'';
     var m=$('#qmount');m.innerHTML='';
     if(q.type==='opts'){
-      var box=document.createElement('div');box.className='opts';
+      var box=document.createElement('div');box.className='opts';box.setAttribute('role','radiogroup');box.setAttribute('aria-labelledby','qtitle');
       q.options.forEach(function(o){
-        var b=document.createElement('button');b.className='opt';b.innerHTML=o.t+(o.s?'<small>'+o.s+'</small>':'');
+        var b=document.createElement('button');b.type='button';b.className='opt';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');
+        b.innerHTML=o.t+(o.s?'<small>'+o.s+'</small>':'');
         b.addEventListener('click',function(){A[q.key]=o.v;next();});
         box.appendChild(b);
       });
       m.appendChild(box);
     }else if(q.type==='multi'){
-      var box2=document.createElement('div');box2.className='opts';
+      var box2=document.createElement('div');box2.className='opts';box2.setAttribute('role','group');box2.setAttribute('aria-labelledby','qtitle');
       var picked=new Set(A.concerns);
       q.options.forEach(function(o){
         var b=document.createElement('button');b.className='opt'+(picked.has(o.v)?' sel':'');b.textContent=o.t;
+        b.type='button';
+        b.setAttribute('role','checkbox');
+        b.setAttribute('aria-checked',picked.has(o.v)?'true':'false');
         b.addEventListener('click',function(){
-          if(picked.has(o.v)){picked.delete(o.v);b.classList.remove('sel');}
-          else{picked.add(o.v);b.classList.add('sel');}
+          if(picked.has(o.v)){picked.delete(o.v);b.classList.remove('sel');b.setAttribute('aria-checked','false');}
+          else{picked.add(o.v);b.classList.add('sel');b.setAttribute('aria-checked','true');}
         });
         box2.appendChild(b);
       });
@@ -743,8 +775,8 @@
   }
   function btnRow(primary,fn,skipLabel,skipFn){
     var r=document.createElement('div');r.className='rowbtns';
-    var p=document.createElement('button');p.className='btn primary';p.textContent=primary;p.addEventListener('click',fn);r.appendChild(p);
-    if(skipLabel){var s=document.createElement('button');s.className='btn ghost';s.textContent=skipLabel;s.addEventListener('click',skipFn);r.appendChild(s);}
+    var p=document.createElement('button');p.type='button';p.className='btn primary';p.textContent=primary;p.addEventListener('click',fn);r.appendChild(p);
+    if(skipLabel){var s=document.createElement('button');s.type='button';s.className='btn ghost';s.textContent=skipLabel;s.addEventListener('click',skipFn);r.appendChild(s);}
     return r;
   }
   /* 题目滑动切换：旧题向左滑出淡去，新题从右侧滑入（返回时方向相反） */
@@ -844,13 +876,41 @@
 /* 首屏菜单抽屉：与原首页菜单同源（档案读同一 IndexedDB），在本页打开，不跳页 */
 var fmLoaded=false;
 var fm$=function(s){return document.querySelector(s)};
-function fmToggle(open){
+var fmReturnFocus=null;
+function fmFocusables(){
+  var dw=fm$('#fmDrawer');if(!dw)return [];
+  return [].filter.call(dw.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+    function(el){return !el.disabled && el.getClientRects().length>0;});
+}
+function fmToggle(open,restoreFocus){
   var dw=fm$('#fmDrawer'),ov=fm$('#fmOverlay');
+  if(!dw||!ov)return;
+  if(open&&!dw.classList.contains('open'))fmReturnFocus=document.activeElement;
   dw.classList.toggle('open',open);ov.classList.toggle('open',open);
   dw.setAttribute('aria-hidden',String(!open));
   if(open)dw.removeAttribute('inert');else dw.setAttribute('inert','');
   if(open&&!fmLoaded){fmLoaded=true;fmRender();}
+  /* 抽屉是模态面板：打开时把焦点送进去，关闭时还给触发按钮，键盘用户不会掉回页面开头。 */
+  if(open){var first=fmFocusables()[0];if(first)try{first.focus({preventScroll:true});}catch(e){}}
+  else{
+    if(restoreFocus!==false&&fmReturnFocus&&fmReturnFocus.isConnected){
+      try{fmReturnFocus.focus({preventScroll:true});}catch(e){}
+    }
+    fmReturnFocus=null;
+  }
 }
+document.addEventListener('keydown',function(e){
+  var dw=fm$('#fmDrawer');
+  if(!dw||!dw.classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();fmToggle(false);return;}
+  if(e.key!=='Tab')return;
+  /* 焦点困在抽屉里：Tab 从最后一个可聚焦元素回到第一个，Shift+Tab 反向。 */
+  var items=fmFocusables();
+  if(!items.length)return;
+  var first=items[0],last=items[items.length-1],active=document.activeElement;
+  if(e.shiftKey&&(active===first||!dw.contains(active))){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&active===last){e.preventDefault();first.focus();}
+});
 window.fmToggle=fmToggle; /* 入口按钮的监听器在另一个 IIFE 里 */
 function fmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmCard(p,meta){

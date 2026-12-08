@@ -48,9 +48,9 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .ai-sugg-tag, .tl-ms-pill, .sstag, .risk-pill, .ai-conn-text,
 .bb-eyebrow, .tj-tool-kicker, .tj-result-page-kicker, .tool-banner-kicker,
 .ai-sum-label, .fine-section-label, .tools-intro-sub, .recent-hd-title {
-  font-size: var(--fs-micro) !important;
-  letter-spacing: .02em !important;   /* 中文不宜大字距 */
-  text-transform: none !important;    /* 中文无大小写，uppercase 无意义 */
+  font-size: var(--fs-micro);
+  letter-spacing: .02em;   /* 中文不宜大字距 */
+  text-transform: none;    /* 中文无大小写，uppercase 无意义 */
   line-height: 1.5 !important;
 }
 
@@ -59,9 +59,9 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .tl-meta, .tl-ss, .tl-stage, .god-location, .lym-jq, .basic-term,
 .beginner-basic span, .card-st, .ai-subtitle, .r-meta,
 .tj-history-item, .layoff-period, .layoff-method-weight {
-  font-size: var(--fs-xs) !important;
-  letter-spacing: .01em !important;
-  line-height: 1.55 !important;
+  font-size: var(--fs-xs);
+  letter-spacing: .01em;
+  line-height: 1.55;
 }
 
 /* 说明性小字：原 .66em~.72em → 13px */
@@ -70,39 +70,39 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .ai-settings-note, .ai-free-prompt, .ai-compose-hint, .tj-oracle-hint,
 .tool-page-note, .tool-panel-note, .three-styles-note, .god-method-note,
 .tj-chart-basis, .answerbook-disclaimer, .tj-date-note {
-  font-size: var(--fs-sm) !important;
-  line-height: 1.7 !important;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
 }
 
 /* 正文 */
 .at, .at p, .ai-sum-body, .tj-tool-desc, .bb-text, .port-val,
 .god-meaning, .reason-list span, .tr-text-body, .beginner-intro {
-  font-size: var(--fs-base) !important;
-  line-height: 1.75 !important;
+  font-size: var(--fs-base);
+  line-height: 1.75;
 }
 
 /* 数值 / 标题 */
-.qr-v, .iv, .tr-row-value, .mm-value, .bb-label { font-size: var(--fs-base) !important; }
-.card-tt, .qr-title, .tool-page-title, .tj-tool-title { font-size: var(--fs-lg) !important; }
-.bb-title, .tr-hero-value, .tj-result-title { font-size: var(--fs-xl) !important; }
-.modal-title, .mm-title, .ai-title { font-size: var(--fs-xl) !important; }
-.pl-g, .pl-z { font-size: var(--fs-3xl) !important; line-height: 1.15 !important; }
+.qr-v, .iv, .tr-row-value, .mm-value, .bb-label { font-size: var(--fs-base); }
+.card-tt, .qr-title, .tool-page-title, .tj-tool-title { font-size: var(--fs-lg); }
+.bb-title, .tr-hero-value, .tj-result-title { font-size: var(--fs-xl); }
+.modal-title, .mm-title, .ai-title { font-size: var(--fs-xl); }
+.pl-g, .pl-z { font-size: var(--fs-3xl); line-height: 1.15; }
 
 /* 分数类大数字保持视觉重量，但收敛字重 */
 .tj-score, .layoff-index, .y-hero-score, .bs-score-grid b {
   font-family: var(--display) !important;
-  font-weight: 500 !important;
+  font-weight: 500;
 }
 
 /* 顶栏模式切换：原 10.5px → 13px */
-.mode-top-switch { font-size: var(--fs-sm) !important; }
-.p2-back, .tool-back-btn { font-size: var(--fs-sm) !important; }
+.mode-top-switch { font-size: var(--fs-sm); }
+.p2-back, .tool-back-btn { font-size: var(--fs-sm); }
 
 /* 藏干等密集小字保底 11px */
 .pl-xd, .pl-xd *, .fine-hidden, .fine-table td, .fine-table th,
 .god-table td, .god-table th {
-  font-size: var(--fs-micro) !important;
-  line-height: 1.6 !important;
+  font-size: var(--fs-micro);
+  line-height: 1.6;
 }
 
 /* ---------- 2. 触控目标（iOS HIG 44pt / WCAG 2.5.8） ---------- */
@@ -110,17 +110,17 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 .theme-toggle, .p2-act, .ai-new, .ai-settings, .ai-close,
 .modal-close, .tool-sheet-close, .back-to-top,
 .tj-level-back, .tj-result-back {
-  width: 40px !important; min-width: 40px !important;
-  height: 40px !important; min-height: 40px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  width: 40px; min-width: 40px;
+  height: 40px; min-height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
 }
 .ai-send {
-  width: 40px !important; min-width: 40px !important;
-  height: 40px !important; min-height: 40px !important;
+  width: 40px; min-width: 40px !important;
+  height: 40px; min-height: 40px;
 }
 /* 覆盖 styles.css 中 .ai-sheet 高优先级的 29/30px 收缩规则 */
 .ai-sheet .ai-new, .ai-sheet .ai-settings, .ai-sheet .ai-close {
@@ -135,65 +135,64 @@ body { font-size: var(--fs-md); line-height: 1.6; }
 }
 
 /* 图标按钮相邻时留 8px，避免误触 */
-.ai-actions, .p2-actions { gap: var(--sp-2) !important; }
+.ai-actions, .p2-actions { gap: var(--sp-2); }
 
 /* 分段控件与胶囊按钮给足高度 */
 .mode-top-switch { min-height: 34px !important; padding: 0 14px !important; }
 .mode-top-group  { min-height: 40px !important; }
-.chip { min-height: 40px !important; display: inline-flex; align-items: center; }
+.chip { min-height: 40px; display: inline-flex; align-items: center; }
 
-.ai-fab { min-width: 56px !important; }
 
 /* 开关滑块放大到易点尺寸 */
-.switch { width: 44px !important; height: 26px !important; border-radius: 999px !important; }
+.switch { width: 44px; height: 26px; border-radius: 999px; }
 .switch::after, .switch span {
-  width: 20px !important; height: 20px !important;
-  border-radius: 50% !important;
+  width: 20px; height: 20px;
+  border-radius: 50%;
 }
-.switch-row { gap: 10px !important; align-items: center; }
+.switch-row { gap: 10px; align-items: center; }
 .switch-row span { font-size: var(--fs-sm) !important; line-height: 1.5; }
 
 /* ---------- 3. 圆角：收敛为 4 档 ---------- */
 .glass, .home-card, .modal-sheet, .mm-sheet, .tool-sheet,
 .qr-card, .ai-sum, .beginner-brief, .tool-panel, .ai-settings-panel {
-  border-radius: var(--c-r-lg) !important;   /* 16px 容器 */
+  border-radius: var(--c-r-lg);   /* 16px 容器 */
 }
 .ii, .pl, .port-item, .qr-item, .qr-summary, .tl-card, .tl-q,
 .y-hero-item, .rel-mode-item, .adv-card, .relation-block, .god-item,
 .layoff-result-box, .tj-result-list > div, .tj-date-choice,
 .r-card, .pf-card, .tool-tile, .lym-item, .beginner-basic,
 .ai-context, .tj-ai-box, .ai-user-bubble, .tool-banner {
-  border-radius: var(--c-r) !important;      /* 12px 内容块 */
+  border-radius: var(--c-r);      /* 12px 内容块 */
 }
 input, select, textarea, .ai-input-row,
 .cta, .tj-submit, .tool-primary, .ai-btn-go, .ai-send, .bb-master {
-  border-radius: 10px !important;            /* 10px 控件 */
+  border-radius: 10px;            /* 10px 控件 */
 }
 .chip, .preview-cta, .p2-back, .lg-opt, .structure-tab, .focus-tab,
 .ai-cat, .ai-chip, .mode-top-switch, .ai-route-btn, .ai-tool-link,
 .sstag, .tg, .tg2, .adv-tag, .tool-tag, .tr-tag, .mm-tag,
 .qr-badge, .tl-ms-pill, .risk-pill, .ai-sugg-tag {
-  border-radius: 999px !important;           /* 全圆胶囊 */
+  border-radius: 999px;           /* 全圆胶囊 */
 }
 .card-ic, .r-ava, .ai-dialogue-avatar, .chat-avatar {
-  border-radius: 10px !important;
+  border-radius: 10px;
 }
 .theme-toggle, .p2-act, .ai-new, .ai-settings, .ai-close,
-.modal-close, .tool-sheet-close, .back-to-top { border-radius: 50% !important; }
+.modal-close, .tool-sheet-close, .back-to-top { border-radius: 50%; }
 
 /* ---------- 4. 间距节奏：统一到 8pt 栅格 ---------- */
 .card-1 { padding: var(--sp-6) !important; margin-bottom: var(--sp-4) !important; }
 .card-2 { padding: var(--sp-5) !important; margin-bottom: var(--sp-3) !important; }
-.card-3 { padding: var(--sp-4) !important; margin-bottom: var(--sp-3) !important; }
-.home-card { padding: var(--sp-6) !important; margin-bottom: var(--sp-5) !important; }
+.card-3 { padding: var(--sp-4); margin-bottom: var(--sp-3); }
+.home-card { padding: var(--sp-6); margin-bottom: var(--sp-5); }
 
-.card-hd { margin-bottom: var(--sp-4) !important; gap: var(--sp-3) !important; }
-.form-grid { gap: var(--sp-4) !important; }
+.card-hd { margin-bottom: var(--sp-4) !important; gap: var(--sp-3); }
+.form-grid { gap: var(--sp-4); }
 
-.ig, .qr-grid, .portrait-grid, .structure-grid { gap: var(--sp-2) !important; }
-.cta-row { gap: var(--sp-3) !important; margin-top: var(--sp-5) !important; }
-.ii, .qr-item, .port-item { padding: var(--sp-3) !important; }
-.pl { padding: var(--sp-4) var(--sp-2) var(--sp-3) !important; }
+.ig, .qr-grid, .portrait-grid, .structure-grid { gap: var(--sp-2); }
+.cta-row { gap: var(--sp-3); margin-top: var(--sp-5); }
+.ii, .qr-item, .port-item { padding: var(--sp-3); }
+.pl { padding: var(--sp-4) var(--sp-2) var(--sp-3); }
 
 /* 报告页左右留白与安全区 */
 .p2-inner { padding-left: var(--sp-4) !important; padding-right: var(--sp-4) !important; }
@@ -216,9 +215,9 @@ body, p, span, div, b, em, h1, h2, h3, button, input, select, textarea {
 }
 
 /* ---------- 6. 交互反馈：轻、快、一致 ---------- */
-button, .chip, .tab-item, .tool-tile, .r-card, .pf-card, .ii, .pl {
+button, .chip, .tool-tile, .r-card, .pf-card, .ii, .pl {
   transition: background-color .15s ease, border-color .15s ease,
-              color .15s ease, opacity .15s ease !important;
+              color .15s ease, opacity .15s ease;
 }
 button:active, .chip:active, .tool-tile:active, .r-card:active {
   opacity: .85;
@@ -227,7 +226,7 @@ button:active, .chip:active, .tool-tile:active, .r-card:active {
 
 /* 禁用态统一 */
 button:disabled, .cta:disabled, .tj-submit:disabled {
-  opacity: .4 !important; cursor: not-allowed !important;
+  opacity: .4; cursor: not-allowed;
 }
 
 /* ---------- 7. 细节修补 ---------- */
@@ -247,10 +246,10 @@ hr, .tr-divider, .ai-divider { border: 0; border-top: 1px solid var(--c-border);
 
 /* 顶栏按钮组间距 */
 .p2-actions { gap: var(--sp-2) !important; align-items: center; }
-.p2-top { gap: var(--sp-3) !important; padding: 10px var(--sp-4) !important; }
+.p2-top { gap: var(--sp-3); padding: 10px var(--sp-4); }
 
 /* 首页浮动按钮只在首页出现：必须放在通用 display:inline-flex 之后 */
-body:not(.home) .theme-toggle-home { display: none !important; }
+body:not(.home) .theme-toggle-home { display: none; }
 
 /* 首页浮动主题按钮：保持固定定位（通用图标按钮规则会覆盖 position） */
 .theme-toggle-home {
@@ -264,8 +263,6 @@ body:not(.home) .theme-toggle-home { display: none !important; }
 }
 
 /* 底栏图标视觉重量一致 */
-body .ig-dock .ig-nav-icon { stroke-width: 1.8 !important; }
-body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; transform: none !important; }
 
 /* 滚动条在浅色下过重，收细 */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -279,36 +276,36 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 
 /* ---------- 8. 收口：残余的非标字号与圆角 ---------- */
 /* 这些元素被内联 em 或旧规则遗漏，逐项归位到字阶 */
-.qr-act            { font-size: var(--fs-xs) !important; border-radius: 999px !important; }
-.qr-card           { border-radius: var(--c-r-lg) !important; }
+.qr-act            { font-size: var(--fs-xs); border-radius: 999px; }
+.qr-card           { border-radius: var(--c-r-lg); }
 .mode-top-switch   { border-radius: 999px !important; }
-.p2-act            { font-size: var(--fs-base) !important; }
+.p2-act            { font-size: var(--fs-base); }
 .glossary-term, .term { font-size: inherit !important; }
 
 /* 命盘一览的强调值与新手页基础项 */
 .qr-summary b, .qr-summary span,
-.beginner-basic b, .beginner-basic > div > b { font-size: var(--fs-base) !important; }
+.beginner-basic b, .beginner-basic > div > b { font-size: var(--fs-base); }
 .beginner-basic .basic-term i,
-.basic-term i { font-size: var(--fs-micro) !important; }
+.basic-term i { font-size: var(--fs-micro); }
 
 /* 示例徽标 */
-.demo-report-note span, .demo-report-note .qr-badge { font-size: var(--fs-micro) !important; }
+.demo-report-note span, .demo-report-note .qr-badge { font-size: var(--fs-micro); }
 
 /* 更高优先级收口：这些选择器在 styles.css 中带 !important */
 .p2-top .mode-top-switch,
 .mode-top-switch, .mode-top-switch.active { border-radius: 999px !important; }
 .p2-top .mode-top-group, .mode-top-group  { border-radius: 999px !important; }
-.glass .qr-card, .qr-card                 { border-radius: var(--c-r-lg) !important; }
+.glass .qr-card, .qr-card                 { border-radius: var(--c-r-lg); }
 
 /* 新手报告 / 速读卡内的说明性文字 */
 .bb-note, .bs-head, .bs-head *, .tj-score small,
-.beginner-score, .beginner-score * { font-size: var(--fs-sm) !important; }
-.qr-act, .sstag, .glossary-term.sstag { font-size: var(--fs-micro) !important; }
+.beginner-score, .beginner-score * { font-size: var(--fs-sm); }
+.qr-act, .sstag, .glossary-term.sstag { font-size: var(--fs-micro); }
 
 /* 五行能量条：标签与百分比 */
-.wxl { font-size: var(--fs-base) !important; }
-.wxv { font-size: var(--fs-xs) !important; }
-.wxf { font-size: var(--fs-micro) !important; }
+.wxl { font-size: var(--fs-base); }
+.wxv { font-size: var(--fs-xs); }
+.wxf { font-size: var(--fs-micro); }
 
 /* 术语在小字容器内不再二次缩小 */
 .glossary-term, .term, .basic-term { font-size: inherit !important; }
@@ -320,18 +317,18 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 .qr-summary, .structure-mini-bd, .fine-table-wrap, .god-table-wrap,
 .pro-wrap, .reason-list, .tool-page-data, .tool-answer,
 .relation-data, .flow-now, .fine-summary, .fine-extra, .god-core-grid {
-  font-size: var(--fs-base) !important;
+  font-size: var(--fs-base);
 }
 
 /* 这些块内的所有后代不得低于 11px（中文可读下限） */
 .qr-summary *, .structure-mini-bd *, .fine-table *, .god-table *,
 .pl-i, .pl-i *, .tg, .tg2, .full-gods-btn, .structure-tab,
 .structure-mini-tt, .fine-section-label, .qr-act, .sstag {
-  font-size: var(--fs-micro) !important;
+  font-size: var(--fs-micro);
 }
 /* 但表格与摘要中的「值」保持正文大小，形成层级 */
 .qr-summary b, .fine-summary b, .fine-extra b,
-.structure-mini-bd b:not(.fine-hidden) { font-size: var(--fs-sm) !important; }
+.structure-mini-bd b:not(.fine-hidden) { font-size: var(--fs-sm); }
 
 /* ---------- 10. 图标按钮统一为线性 SVG ---------- */
 .p2-act svg, .theme-toggle svg, .back-to-top svg {
@@ -386,7 +383,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 
 /* 合盘结果底部操作条：与日签保持同一形态 */
 .tj-sign-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
-.tj-sign-actions button { flex: 1; min-height: 44px; border-radius: 10px !important; font: 500 var(--fs-sm) var(--sf); cursor: pointer; }
+.tj-sign-actions button { flex: 1; min-height: 44px; border-radius: 10px; font: 500 var(--fs-sm) var(--sf); cursor: pointer; }
 
 /* 分享兜底弹层：剪贴板不可用时，让用户能手动复制 */
 .tj-share-fallback { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); }
@@ -429,7 +426,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 /* 首页滚动容器：justify-content:center 在内容超高时会把顶部溢出到
    scrollTop=0 之上（flex 已知问题），导致「今日一句」永远滚不到。
    改用 auto margin 实现居中——内容不足时依然居中，超高时正常从顶部开始。 */
-.p1-scroll { justify-content: flex-start !important; }
+.p1-scroll { justify-content: flex-start; }
 .p1-scroll > .p1-inner { margin-top: auto !important; margin-bottom: auto !important; }
 
 /* ---------- 13. 术语可供性：让用户知道「这里能点」 ----------
@@ -515,13 +512,13 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 .sec .tool-grid,
 .sec .tool-grid-full {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: var(--sp-2) !important;
+  gap: var(--sp-2);
 }
 .sec .tool-tile {
   min-height: 92px !important;
   padding: var(--sp-3) !important;
   justify-content: center !important;
-  gap: 4px !important;
+  gap: 4px;
 }
 .sec .tool-tile .tool-label {
   font-size: var(--fs-base) !important;
@@ -556,7 +553,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 .p2-top .mode-top-switch,
 .mode-top-switch,
 .mode-top-switch.active {
-  height: 36px !important;
+  height: 36px;
   min-height: 36px !important;
   max-height: 36px !important;
 }
@@ -564,10 +561,10 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 .p2-top .p2-back,
 .p2-top .p2-act { height: 40px !important; min-height: 40px !important; max-height: 40px !important; }
 
-.card-toggle { width: 36px !important; height: 36px !important; }
-.qr-act, .structure-tab, .focus-tab { min-height: 36px !important; }
+.card-toggle { width: 36px; height: 36px; }
+.qr-act, .structure-tab, .focus-tab { min-height: 36px; }
 /* 首页开关：26px 高不易点，扩到 44×28 并留出热区 */
-.switch { height: 28px !important; }
+.switch { height: 28px; }
 .switch-row { min-height: 44px; }
 
 /* ---- 16.5 术语行内元素：不因下划线而被切掉基线 ---- */
@@ -642,8 +639,8 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
    实测 .ai-input-row padding:0，按钮右缘距边框仅 1px，视觉上"挂在框外"；
    .ai-input 又有自己的灰底，形成框中框。 */
 .ai-sheet .ai-input-row {
-  padding: 6px !important;
-  gap: 6px !important;
+  padding: 6px;
+  gap: 6px;
   align-items: flex-end !important;
   overflow: hidden;            /* 圆角内收，按钮不会溢出描边 */
 }
@@ -651,19 +648,19 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
    会在聚焦时把灰底加回来，必须一并覆盖 */
 .ai-sheet .ai-input,
 .ai-sheet .ai-input:focus {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  padding: 9px 8px !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 8px;
+  box-shadow: none;
 }
 .ai-sheet .ai-input-wrap { flex: 1 1 auto; min-width: 0; }
 .ai-sheet .ai-send {
   flex: 0 0 auto;
-  width: 38px !important; min-width: 38px !important;
-  height: 38px !important; min-height: 38px !important;
+  width: 38px; min-width: 38px !important;
+  height: 38px; min-height: 38px;
   margin: 0 !important;
-  border-radius: 10px !important;
+  border-radius: 10px;
 }
 
 /* ---- 18.3 梅花易数：卦象格被 stretch 拉高，「动」标记悬在空白里 ----
@@ -690,14 +687,14 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 /* ---- 18.4 当年运势四维：flex 溢出且无法滑动（424 > 348，健康被切掉） ----
    四项固定 2×2 网格，不再横向溢出。 */
 .y-hero {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: var(--sp-2) !important;
+  gap: var(--sp-2);
   align-items: stretch;
 }
-.y-hero-item { padding: 12px 8px !important; min-width: 0; }
-.y-hero-stars { font-size: 1em !important; white-space: nowrap; }
-.y-hero-label { letter-spacing: .02em !important; }
+.y-hero-item { padding: 12px 8px; min-width: 0; }
+.y-hero-stars { font-size: 1em; white-space: nowrap; }
+.y-hero-label { letter-spacing: .02em; }
 @media (min-width: 560px){
 .y-hero { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
@@ -714,15 +711,15 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
   align-items: center !important;      /* 原为 flex-end，单行时两者不对齐 */
 }
 .ai-sheet .ai-input {
-  min-height: 40px !important;
-  max-height: 132px !important;
-  padding: 9px 10px !important;
-  line-height: 22px !important;
+  min-height: 40px;
+  max-height: 132px;
+  padding: 9px 10px;
+  line-height: 22px;
 }
 .ai-sheet .ai-send {
-  width: 40px !important; min-width: 40px !important;
-  height: 40px !important; min-height: 40px !important;
-  align-self: center !important;
+  width: 40px; min-width: 40px !important;
+  height: 40px; min-height: 40px;
+  align-self: center;
 }
 
 /* ---- 19.2 底部圆角：面板并未贴到屏幕底（实测悬空 87~92px），
@@ -814,7 +811,6 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
   cursor: pointer;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
-.sec-tab:hover { background: var(--c-surface-3); color: var(--c-text); }
 .sec-tab.active {
   background: var(--c-accent-soft);
   border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
@@ -882,18 +878,18 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 /* ---- 21.2 分区标签：去外框，改居中下划线 ---- */
 .sec-tabs {
   justify-content: center;
-  gap: 0 !important;
-  padding: 2px 0 0 !important;
+  gap: 0;
+  padding: 2px 0 0;
   border-bottom: 1px solid var(--c-border);
   margin-bottom: var(--sp-4);
 }
 .sec-tab {
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  padding: 0 14px !important;
-  min-height: 40px !important;
-  color: var(--c-text-3) !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 14px;
+  min-height: 40px;
+  color: var(--c-text-3);
   font-weight: 500 !important;
   position: relative;
 }
@@ -907,9 +903,9 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
 }
 .sec-tab:hover { background: transparent !important; color: var(--c-text-2) !important; }
 .sec-tab.active {
-  background: transparent !important;
-  color: var(--c-accent-text) !important;
-  font-weight: 600 !important;
+  background: transparent;
+  color: var(--c-accent-text);
+  font-weight: 600;
 }
 .sec-tab.active::after { background: var(--c-accent); }
 
@@ -968,7 +964,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
   position: sticky;
   top: 0;
   z-index: 12;
-  background: var(--c-bg) !important;
+  background: var(--c-bg);
 }
 
 /* ============================================================
@@ -984,8 +980,7 @@ body .ig-dock .tab-item.active .ig-nav-icon { stroke-width: 2.1 !important; tran
   max-height: calc(100dvh - var(--ig-dock-height, 66px) - env(safe-area-inset-bottom, 0px) - 12px - var(--ai-dock-gap) - 16px) !important;
 }
 /* Dock 必须浮在遮罩之上才能点得到 */
-body .ig-dock.tab-bar { z-index: 210 !important; }
-.ai-sheet { z-index: 301 !important; }
+.ai-sheet { z-index: 301; }
 
 @media (min-width: 768px){
 .ai-sheet {

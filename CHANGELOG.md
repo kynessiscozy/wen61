@@ -4,6 +4,41 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · Dock 玻璃强度修正 + 预览缓存修复
+
+### 修复
+
+- **玻璃「看不见」**：上一版玻璃填充是 `c-surface-3 / c-bg / c-bg-2` 的半透明叠层，实测合成后与页面底色对比度只有 1.07–1.22（深色主题亮度差仅 1.5%），视觉上等于「几个图标悬在空中」，不像一块材质。改为**跨过底色的渐层**：深色顶部白色 16%（对底色 1.68:1）→ 底部压暗 12%；浅色顶部近纯白 → 底部墨色 9%（1.23:1）。边线提到白 24%（对底色 ≥2:1），外投影加深加大，胶囊轮廓与体积都立起来了。
+- **选区/中央球同步加实**：选中药丸 20%→26%（浅色 16%→20%），内环 38%→46%（浅色 30%→38%），避免玻璃变实后选区反而变糊。
+- **预览显示旧样式（真因）**：`index.html` 的 dev-server 判定只认 `localhost / 127.0.0.1 / 5173 / 5174 / 3000 / ais-dev-*`，而 Arena 预览域名是 `{port}-{sandboxId}.e2b.app`，于是预览被当成生产环境**注册了 Service Worker**，返回修改前的 HTML 与脚本，表现为「改了没生效、还是无衬底的样子」。现在 `.e2b.app` / `.arena.ai` / `0.0.0.0` 都按开发处理（不注册、并主动注销旧注册 + 清空 caches）。
+- **回归**：新增 6 项断言（预览域名按开发处理；深/浅玻璃渐层必须跨过底色；边线对比度；浅色压暗），`npm run test:uiux` 共 68 项全绿；`npm run build` 通过。
+
+## [Unreleased] - 2026-12-08 · Dock 改为悬浮液态玻璃
+
+### 变更
+
+- **方向调整**：上一轮把 Dock 做成了「无衬底只留图标」。用户要求改回**悬浮液态玻璃**，本次只改 `src/dock.css` 一个文件（唯一来源，改形态不需要动任何其它样式表）。
+- **玻璃本体**：容器恢复为半透明渐层 + `backdrop-filter: blur(22px) saturate(180%)` + 1px 高光边 + 双层投影，外投影让胶囊真正「浮」起来；`overflow: hidden` + 继承圆角把两层伪元素裁进胶囊内。
+- **液态感**：`::before` 是上缘水面高光（`--dock-glass-sheen`，9s 缓慢起伏），`::after` 是内壁一圈强调色雾光（`--dock-glass-rim`）；两者都只动背景定位 / 透明度，不触发重排，`prefers-reduced-motion` 下静止。
+- **选区**：选中项从「雾面片」升级为玻璃里的实心药丸（20% 强调色 + 38% 细内环 + 顶部高光），浅色主题用白色内高光条。
+- **中央 WEN**：从实心圆点升级为一颗凸起的强调色玻璃球（三层内阴影 + 外发光 + 球面高光伪元素），hover 上浮、按下回缩。
+- **令牌化**：所有玻璃参数都变成 `--dock-glass-*` 令牌（`fill / blur / border / edge / shadow / rim / sheen`），深浅主题只换令牌值。
+- **降级**：`prefers-reduced-transparency` 与「浏览器不支持 `backdrop-filter`」两种情况下，同一组令牌退化为实心底板（仍是悬浮胶囊，只是不镂空），不另写一套规则。
+- **内容避让**：`.p2-scroll` 的底部留白改为 `Dock 高度 + 底距 + 安全区 + 20px`，长报告滚到底不会被玻璃胶囊压住。
+- **回归**：`tools/test-uiux-rules.mjs` 的 Dock 断言整体改为锁定新契约（玻璃填充 / 双路 backdrop-filter / 1px 高光边 / 水面高光 / 内壁雾光 / 浅色只换令牌 / 中央玻璃球 / 两种降级），共 62 项全绿；`npm run build` 通过。
+
+## [Unreleased] - 2026-12-08 · 样式重构：Dock 沉积层清空 / 底层逻辑统一
+
+### 变更（样式架构整理，不改变既有视觉与交互）
+
+- **起因**：UI/UX 迭代了十几轮，每次修补都在「再加一条覆盖」而不是「改源头」。到本次重构前，底栏这一件事被 9 个文件各画一遍，`!important` 总数 1914 条。
+- **底栏唯一来源**：新建 `src/dock.css`，删除 `src/ig-dock.css`。容器（透明、无衬底、只做定位）、五栏网格、图标 / 标签、选中与悬停雾面片、中央 WEN 入口、术语操作条全部收进一个文件；尺寸与状态改为 `--dock-*` 令牌（`--dock-h / --dock-item-h / --dock-fab / --dock-icon / --dock-label / --dock-pill / --dock-ink-shadow …`），深色与浅色主题只换令牌值，不再重写选择器。`--ig-dock-height` 保留为别名，`ai-sheet` / `wen-page` 的锚定计算不用改。
+- **清掉的沉积**：`styles/00-base.css` 里 120 条 Dock 规则（含 `.tab-indicator` 液态玻璃、`.ai-fab` 光球、两套 iOS 圆角覆盖、97% 宽度覆盖）、`claude-ui.css` 的 Dock 段落、`claude-refine.css` 的图标描边覆盖、`liquid-glass.css` 的 shimmer 关闭、`90-result-shell.css` 的整段 WEN 入口、`enhance.css` 的光球 + `.dock-gloss` 复刻、`95-editorial-polish.css` 的整个 Dock 段落。这些文件现在只留一句「唯一来源在 dock.css」的注释。
+- **死代码**：随 Dock 段落一起删掉 18 个已经没有任何引用的 `@keyframes`（`tabBarIn / orbitSpin / askRipple / askSpark / typingDot / tjOrbit* / tjLightFlow* / liquidGlint* / answerBook*`）。
+- **无用声明**：用脚本按真实加载顺序做了层叠分析，删除 95 条「永远被后面的同选择器声明覆盖」的声明与因此变空的 38 条规则、1 个空媒体查询；随后撤掉 815 条「即使不用 `!important` 也能赢」的 `!important`。`!important` 总数 1914 → 1595。前后对比 16158 条最终生效声明，视觉结果完全一致。
+- **收口层**：`97-uiux-polish.css` 补一条统一的按压反馈规则（`transform: scale(.97)`，160ms，`prefers-reduced-motion` 下关闭），取代历史上散落各处的按钮回缩动画。
+- **文档与测试**：`CLAUDE-STYLE.md` 的加载顺序与「四层职责」表更新；`tools/test-uiux-rules.mjs` 的 Dock 8 项改为读 `dock.css`，并新增 16 项断言守住边界——14 个样式文件不得再出现「整条规则都是 Dock 选择器」的声明，任何文件回归即报错。总计 59 项全绿。
+
 ## [Unreleased] - 2026-11-12 · V6.1 引路人革新 / 首屏内容流 / 按钮元素化 / 卡片合并 / 结果页排版修正
 
 ### 变更（结果页重构：DOCK 五入口 · 报告 / 命理 / WEN / 星相 / 工具）

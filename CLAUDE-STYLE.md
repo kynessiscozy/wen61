@@ -25,15 +25,41 @@
 | 文件 | 作用 |
 |---|---|
 | `src/theme-claude.css` | **设计令牌层**。定义 `--c-bg / --c-surface* / --c-text* / --c-border* / --c-accent*` 与五行色，浅深两套值 |
-| `src/claude-ui.css` | **组件层**。把既有类名重塑为 Claude 外观；末尾重新声明 `--ac*` 等派生变量以覆盖 `styles.css` 的 `:root` |
+| `src/claude-ui.css` | **组件层**。把既有类名重塑为 Claude 外观 |
+| `src/dock.css` | **底栏唯一来源**。悬浮液态玻璃胶囊 / 五项网格 / 图标与标签 / 中央 WEN 玻璃球 / 术语操作条，尺寸、玻璃参数与状态全部走 `--dock-*` 令牌；其它文件不得再声明 Dock 视觉 |
 | `src/ui/theme.js` | 主题切换逻辑：读写 `localStorage.tj_theme`、注入切换按钮、响应系统主题变化 |
 
 样式加载顺序（`index.html`）：
 
 ```
-theme-claude.css  →  styles.css  →  ig-dock.css  →  claude-ui.css
-   令牌                原有样式        底栏样式         Claude 覆盖层
+index.html  →  src/styles.css（唯一入口，内部按 L0–L10 分层 @import）
 ```
+
+分层职责（新增规则前先定位它属于哪一层）：
+
+| 层 | 文件 | 只允许放什么 |
+|---|---|---|
+| L0 令牌 | `styles/tokens.css` | 尺度（间距/字阶/圆角/动效/层级/触控）+ 表面 + 语义 + 历史别名，明暗两套值 |
+| L1 人物 | `styles/personas.css` | 六位引路人的房间底色、强调色、房间氛围（`--home-*`） |
+| L2 基础 | `styles/00-base.css` | reset、布局、通用组件 |
+| L3 功能 | `styles/10…80-*.css` | 对话 / 工具 / 报告 / 引导 各业务模块 |
+| L4 构件 | `dock.css` | 底栏这一件事，不许别处覆盖 |
+| L5 表现 | `claude-ui.css` / `claude-refine.css` / `liquid-glass.css` | 纸感与玻璃的表现层 |
+| L6 结果壳 | `styles/90-result-shell.css` | 报告页五入口结构 |
+| L7 角色 | `character-theme.css` / `entry-flow.css` | 立绘场景与入口流程 |
+| L8 工具 | `styles/tools2.css` | 工具弹窗杂志风（调色板引用全局令牌） |
+| L9 无障碍 | `styles/a11y.css` | 焦点环、44px 触控、reduced-motion / contrast / forced-colors 兜底 |
+| L10 精修 | `unslop.css` | 遗留精修（含工具弹窗 HIG 精修，必须在其后） |
+| 收口 | `styles/97-uiux-polish.css` | 触控 44px、等宽数字、按压反馈、打印（不使用 `!important`） |
+
+约束：
+- `--c-*` / `--accent*` 只允许在 `styles/tokens.css` 与 `styles/personas.css` 定义；
+- 焦点环 / 触控尺寸 / 降级策略只允许在 `styles/a11y.css` 定义；
+- 样式入口唯一：`index.html` 只引 `/src/styles.css`。
+
+`tools/test-design-tokens.mjs` 会检查入口唯一 / 真源唯一 / 跨页同色 / 基线唯一，
+`tools/test-uiux-rules.mjs` 会检查 Dock 规则只出现在 `dock.css`，
+`tools/test-theme-cascade.mjs` 会检查六位引路人的强调色与房间底色映射正确。
 
 `index.html` `<head>` 内含一段内联脚本，在首屏渲染前写入 `data-theme`，避免明暗闪烁。
 

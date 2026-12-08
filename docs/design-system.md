@@ -45,6 +45,8 @@
 
 两套共享表面，明暗切换：
 
+> 明暗两套**共享**表面；深色下每位引路人再用自己的房间底色覆盖（见第 4 节）。
+
 | 令牌 | 浅色（纸面） | 深色（墨底） |
 | --- | --- | --- |
 | `--c-bg` | `#faf9f5` | `#090f17` |
@@ -61,18 +63,20 @@
 
 ## 4. 人物主题（L1 覆盖）
 
-六位引路人 = 六套「界面强调色 + 房间氛围」，控件表面不变：
+六位引路人 = 六套「房间底色 + 界面强调色 + 房间氛围」：
+深色下人物块覆盖共享表面（每位引路人有自己的房间色），浅色仍是同一张纸面；
 
-| 引路人 | 主题键 | 界面强调色（= 漏斗 `--gold`） | 角色特质色 `--trait-color` |
-| --- | --- | --- | --- |
-| 月白 Moonfox | `moonfox` | `#b9dbef` | `#81cfff` |
-| 玉宸 Yuchen | `yuchen` | `#d3dda6` | `#68d3a8` |
-| 夕瑶 Xingling | `xingling` | `#ff9ac6` | `#f5a9c0` |
-| 焱绒 Diyan | `diyan` | `#dfb36c` | `#f0b86e` |
-| 絮羽 Muse | `muse` | `#e6cf9a` | `#c9a6f5` |
-| 星罗 Xingluo | `xingluo` | `#a9bcf5` | `#91b4ff` |
+| 引路人 | 主题键 | 房间底色 `--c-bg` | 界面强调色（= 漏斗 `--gold`） | 角色特质色 `--trait-color` |
+| --- | --- | --- | --- | --- |
+| 月白 Moonfox | `moonfox` | `#090f17` | `#b9dbef` | `#81cfff` |
+| 玉宸 Yuchen | `yuchen` | `#10140e` | `#d3dda6` | `#68d3a8` |
+| 夕瑶 Xingling | `xingling` | `#1b0d18` | `#ff9ac6` | `#f5a9c0` |
+| 焱绒 Diyan | `diyan` | `#0e0a07` | `#dfb36c` | `#f0b86e` |
+| 絮羽 Muse | `muse` | `#160d1a` | `#e6cf9a` | `#c9a6f5` |
+| 星罗 Xingluo | `xingluo` | `#0a0d20` | `#a9bcf5` | `#91b4ff` |
 
-- 界面强调色跨页唯一：`src/ui/entry-personas.js` 的 `GUIDE_V61[].color` ↔ `personas.css` ↔ `public/funnel.css` 的 `--gold`。
+- 界面强调色与房间底色跨页唯一：`src/ui/entry-personas.js` 的 `GUIDE_V61[].color` / `.bg`
+  ↔ `personas.css` ↔ `public/funnel.css` 的 `--gold` / `--bg`。
 - 角色特质色跟随角色美术（`HOME_THEMES[].accent`），供 3D 星盘与特质卡使用，不随明暗改变。
 - 房间氛围（`--home-bg` / `--home-card` / `--home-accent` / 背景幕布四段）描述首页立绘场景，只在 `personas.css` 定义。
 

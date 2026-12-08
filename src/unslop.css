@@ -68,7 +68,6 @@
 
 .ft-scroll {
   width: 100%;
-  height: 100%;
   height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -77,7 +76,6 @@
 
 .ft-hero {
   position: relative;
-  min-height: 100dvh;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -425,9 +423,6 @@
 }
 
 /* tools2 统一表单与结果卡片补齐 */
-.tw-shell {
-  padding: 18px 16px 24px;
-}
 
 .tw-head {
   margin-bottom: 14px;

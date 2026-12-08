@@ -29,7 +29,6 @@
 
 /* ---------- 2. 报告页 ---------- */
 #reportLead:empty { display: none; }
-#s-report.active { display: flex; flex-direction: column; gap: 16px; }
 /* 合并卡自带下边距，紧跟在标题后时压低一点，避免两段空白叠在一起。 */
 #s-report .result-character-hero { margin-top: 2px; }
 
@@ -336,74 +335,10 @@ body.wen-page .ai-sheet .ai-head { padding-top: 10px; }
 /* 命理三分区内部不再有西方向导，隐藏残留的 .sys-western 也不影响布局。 */
 #page2 .result-western-theatre { position: absolute; inset: 0; }
 
-/* ---------- 6. DOCK 中央 WEN 入口：有标签、有选中态 ---------- */
-/* WEN 入口与其余四项共用「图标 + 标签」的 DOCK 项结构，
-   只把底衬换成一个实心圆，避免中央按钮比胶囊还高。 */
-body .ig-dock .ai-fab[data-view="wen"] {
-  flex-direction: column;
-  gap: 3px;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 52px !important;
-  min-height: 52px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--c-text) !important;
-}
-body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon {
-  display: grid;
-  place-items: center;
-  width: 34px !important;
-  height: 34px !important;
-  border-radius: 50%;
-  background: var(--c-accent);
-  color: var(--c-on-accent) !important;
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--c-accent) 30%, transparent);
-  transition: transform .22s var(--ig-dock-ease), box-shadow .2s ease;
-}
-body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon svg { width: 19px; height: 19px; fill: currentColor; }
-body .ig-dock .ai-fab .ai-fab-text {
-  display: block !important;
-  position: static;
-  transform: none;
-  color: inherit;
-  font: 600 10px/1.1 var(--sf);
-  letter-spacing: .04em;
-  opacity: .72;
-}
-body .ig-dock .ai-fab[data-view="wen"]:active .ai-fab-icon { transform: scale(.9); }
-[data-theme="light"] body .ig-dock .ai-fab[data-view="wen"] { background: transparent !important; }
-[data-theme="light"] body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon {
-  background: var(--c-accent);
-  color: var(--c-on-accent) !important;
-}
-body.wen-page .ig-dock .ai-fab[data-view="wen"] {
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--c-text-hi) !important;
-}
+/* ---------- 6. DOCK 中央 WEN 入口 ----------
+   几何、选中态与图标尺寸的唯一来源是 src/dock.css。
+   这里只保留整页（wen-page）形态需要的语义差异。 */
 body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-text { opacity: 1; font-weight: 650; }
-body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon,
-body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-orb-icon { color: var(--c-on-accent) !important; fill: currentColor; }
-/* 无底 Dock：中央入口不再套一层胶囊底衬，只保留图标圆点 + 文字。 */
-[data-theme="light"] body .ig-dock .ai-fab[data-view="wen"] {
-  background: transparent !important;
-  border: 0 !important;
-  color: var(--c-accent-text) !important;
-  box-shadow: none !important;
-}
-body.wen-page .ig-dock .ai-fab[data-view="wen"] {
-  background: transparent !important;
-  border-color: transparent !important;
-  color: var(--c-accent-text) !important;
-  box-shadow: none !important;
-}
-body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon,
-body.wen-page .ig-dock .ai-fab[data-view="wen"] .ai-orb-icon { color: var(--c-on-accent) !important; fill: currentColor; }
-body .ig-dock .ai-fab[data-view="wen"]:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 
 /* 占位补齐：WEN 整页时，底下的报告列表不再被读屏逐条念出来。 */
 body.wen-page #p2Inner { visibility: hidden; }

@@ -313,13 +313,6 @@ html[data-theme] body .pf-io-btn {
   -webkit-backdrop-filter: blur(10px) saturate(120%) !important;
 }
 
-/* ---------- 8. 底部 Dock：液态玻璃胶囊 ---------- */
-/* 容器玻璃与选中高光片由 ig-dock.css 定义，这里只关掉历史 shimmer 动效。 */
-html[data-theme] body .ig-dock .tab-item.active::before {
-  background: none !important;
-  animation: none !important;
-}
-
 /* ---------- 9. 主题切换按钮玻璃化 ---------- */
 html[data-theme] body .theme-toggle-home {
   background: var(--glass-tint) !important;
@@ -499,10 +492,6 @@ html[data-theme] body .home-cta::before,
   html[data-theme] body .beginner-primary::before,
   html[data-theme] body .gs-seg .gs-opt::before,
   html[data-theme] body .theme-toggle-home::before,
-  html[data-theme] body .ig-dock .tab-item.active::before {
-    animation: none !important;
-    opacity: 0 !important;
-  }
   /* 背景渐变流动：减弱动效偏好下静止 */
   html[data-theme] body.home .mesh::before,
   html[data-theme] body.home .mesh::after {

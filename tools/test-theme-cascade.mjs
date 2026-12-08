@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
-import { FUNNEL_PERSONAS } from '../src/ui/entry-personas.js';
+import { FUNNEL_PERSONAS, GUIDE_V61 } from '../src/ui/entry-personas.js';
 import { HOME_THEMES } from '../src/ui/home-theme.js';
 import { readAllStyles } from './read-styles.mjs';
 
@@ -26,10 +26,10 @@ assert.doesNotMatch(character, /html\[data-home-theme\]\s*\{/);
 const baseUrl = process.env.BASE_URL || 'http://localhost:5173/index.html';
 const personas = Object.entries(FUNNEL_PERSONAS);
 assert.equal(personas.length, 6, '主题回归覆盖六位可选引路人');
-const sharedSurfaceKeys = [
-  '--c-bg', '--c-bg-2', '--c-surface', '--c-surface-2', '--c-surface-3',
-  '--c-text', '--c-text-2', '--c-text-hi', '--glass-shadow',
-];
+/* 人物房间：每位引路人的表面（底色 / 卡片 / 描边）跟随自己的房间色，
+   但结构令牌（间距 / 字阶 / 触控 / 动效）必须完全一致——这是「统一底层」的判定点。 */
+const structuralKeys = ['--sp-4', '--sp-7', '--fs-base', '--fs-xl', '--tap-min', '--dur-base', '--r-md'];
+const surfaceKeys = ['--c-bg', '--c-bg-2', '--c-surface', '--c-surface-2', '--c-surface-3'];
 const modes = {};
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 try {
@@ -59,6 +59,7 @@ try {
           '--trait-color', '--accent-h', '--accent-s', '--accent-l', '--c-accent', '--c-accent-text',
           '--ac', '--ac1', '--glass-border', '--glass-shadow', '--c-bg', '--c-bg-2',
           '--c-surface', '--c-surface-2', '--c-surface-3', '--c-text', '--c-text-2', '--c-text-hi',
+          '--sp-4', '--sp-7', '--fs-base', '--fs-xl', '--tap-min', '--dur-base', '--r-md',
         ];
         const values = Object.fromEntries(keys.map(key => [key, root.getPropertyValue(key).trim()]));
         const summary = document.getElementById('homeTraitSummary');
@@ -82,18 +83,26 @@ try {
         description: theme.role,
       }, `${mode}/${id}: 当前角色说明同步可用`);
 
-      const surface = Object.fromEntries(sharedSurfaceKeys.map(key => [key, result.values[key]]));
-      if (sharedSurface) assert.deepEqual(surface, sharedSurface, `${mode}/${id}: 共享表面不随人物色相漂移`);
-      else sharedSurface = surface;
+      const structure = Object.fromEntries(structuralKeys.map(key => [key, result.values[key]]));
+      if (sharedSurface) assert.deepEqual(structure, sharedSurface, `${mode}/${id}: 结构令牌（间距/字阶/触控/动效）不随人物漂移`);
+      else sharedSurface = structure;
+      if (!modes[mode]) modes[mode] = { structure, bg: result.values['--c-bg'] };
+
+
+      /* 人物房间底色 = 该引路人自己的房间色（与漏斗页 --bg 同源） */
+      if (mode === 'dark') {
+        const guideBg = GUIDE_V61[id].bg;
+        assert.equal(result.values['--c-bg'].toLowerCase(), guideBg.toLowerCase(),
+          `${mode}/${id}: 房间底色与 GUIDE_V61.bg（${guideBg}）一致`);
+      }
       accents.add(result.values['--c-accent']);
       await context.close();
     }
     assert.ok(accents.size > 5, `${mode}: 六位引路人保留各自的主题强调色`);
-    modes[mode] = sharedSurface;
   }
-  assert.notEqual(modes.light['--c-bg'], modes.dark['--c-bg'], '浅深模式共享表面各自保持独立');
-  assert.notEqual(modes.light['--c-text'], modes.dark['--c-text'], '浅深模式正文色各自保持独立');
-  console.log('✓ 六位引路人主题映射正确；共享表面只随浅深模式变化，强调色保留人物差异');
+  assert.deepEqual(modes.light.structure, modes.dark.structure, '浅深两套皮肤共用同一套结构令牌');
+  assert.notEqual(modes.light.bg, modes.dark.bg, '浅深模式的房间底色各自保持独立');
+  console.log('✓ 六位引路人主题映射正确；结构令牌全站一致，强调色与房间底色保留人物差异');
 } finally {
   await browser.close();
 }

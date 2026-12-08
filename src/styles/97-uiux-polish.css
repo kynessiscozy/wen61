@@ -1,0 +1,93 @@
+/* ============================================================
+   97-uiux-polish.css · UI/UX Pro Max 规则层
+   ------------------------------------------------------------
+   最后加载，用来兜住跨文件的体验细节，而不是再叠一层视觉皮肤：
+     1. 触控尺度：44px 可点区域（Apple HIG / Material）
+     2. 数字版面：等宽数字，数值跳动时不左右抖
+     3. 动效：尊重 prefers-reduced-motion，装饰动画不再无限循环
+     4. 打印：报告不被折叠面板与悬浮 Dock 截断
+   优先级刻意保持普通（不使用 !important），只在没有更具体规则时兜底。
+   ============================================================ */
+
+:root {
+  /* 尺度不再另起一份：直接引用 tokens.css 的真源 */
+  --uiux-touch: var(--tap-min);        /* 最小可点区域 */
+  --uiux-reading-max: var(--hig-reading-max);  /* 长文可读行宽 */
+}
+
+/* ---------- 1. 触控尺度 ---------- */
+/* 只抬高明显偏小的控件；已经更大的按钮不受影响。 */
+:where(.lg-opt, .result-style-option, .gs-seg-opt, .p2-act, .p2-menu-btn,
+       .modal-close, .chip, .ai-chip, .lx-chip, .tool-category-chip) {
+  min-height: var(--uiux-touch);
+}
+
+
+/* 跳转链接样式统一由 styles/a11y.css 提供（静态层，键盘用户无需等待主包）。 */
+
+/* ---------- 2. 数字版面 ---------- */
+/* 宫位、度数、分数、计数：等宽数字，逐帧更新时不重排。 */
+:where(.bz-pillar, .sp-value, .mm-value, .qcount, .wx-temp, .hz-num, .hj-num,
+       .tool-result-num, .lg-opts, time) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* 长报告正文的行宽上限：宽屏不再一行排 120 个汉字。 */
+@media (min-width: 900px) {
+  :where(#p2Inner .sec p, .report-dossier p, .long-report p) {
+    max-width: var(--uiux-reading-max);
+  }
+}
+
+/* ---------- 3. 动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* 背景辉光与粒子是纯装饰：停掉无限动画，保留静态氛围。 */
+  :where(.mesh, .particles) {
+    animation: none;
+  }
+  /* 报告滚动时的位移入场改为直接出现，减少持续重绘。 */
+  :where(#p2Inner .sec, .report-dossier, .accordion-body) {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- 4. 打印 ---------- */
+@media print {
+  /* 打印时展开被折叠的面板，避免报告缺章。 */
+  :where(.sec, .accordion-body, .modal.open .modal-sheet) {
+    display: block;
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  :where(.tab-bar, .ig-dock, .p2-top, .back-to-top, .ai-fab,
+         .cursor-dot, .cursor-ring, .mesh, .particles) {
+    display: none !important;
+  }
+  :where(#page2, .p2-scroll) {
+    position: static;
+    overflow: visible;
+    height: auto;
+  }
+}
+
+/* ---------- 5. 交互反馈：一条规则取代历史上的逐处按钮按压 ---------- */
+/* 任何可点的按钮 / 卡片 / 标签在按下时都轻微回缩，
+   动画只用 transform + 160ms，不触发重排。 */
+:where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+       .tool-tile, .tool-category-chip, .lg-opt, .result-style-option) {
+  transition: transform 160ms cubic-bezier(.22, .78, .25, 1),
+              filter 160ms ease;
+}
+:where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+       .tool-tile, .tool-category-chip, .lg-opt, .result-style-option):active {
+  transform: scale(.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, .chip, .cta, .pf-card, .r-card, .tl-card, .lym-item,
+         .tool-tile, .tool-category-chip, .lg-opt, .result-style-option):active {
+    transform: none;
+  }
+}
