@@ -98,28 +98,38 @@ ok(/^\s*:root\{color-scheme:dark\}/m.test(funnel), '首屏声明 color-scheme:da
 ok(funnel.includes('overscroll-behavior:contain'), '整屏容器不再把滚动传给页面');
 ok(polishCss.includes('@media print'), '打印时展开折叠面板并隐藏悬浮导航');
 
-/* ---- 6. Dock 悬浮无底衬（唯一来源 src/dock.css） ---- */
+/* ---- 6. Dock 悬浮液态玻璃（唯一来源 src/dock.css） ---- */
 const dockCss = await read('src/dock.css');
-ok(/body \.ig-dock\.tab-bar \{[\s\S]*?background: transparent;/.test(dockCss) &&
-   /body \.ig-dock\.tab-bar \{[\s\S]*?box-shadow: none;/.test(dockCss),
-   'Dock 容器透明：没有玻璃底板 / 投影');
-ok(/body \.ig-dock\.tab-bar \{[\s\S]*?backdrop-filter: none;/.test(dockCss),
-   'Dock 容器不再做背景模糊');
-ok(/body \.ig-dock\.tab-bar \{[\s\S]*?border: 0;/.test(dockCss),
-   'Dock 容器没有描边（无胶囊轮廓）');
-ok(!/\.ig-dock\.tab-bar::(?:before|after)\s*\{/.test(dockCss),
-   '容器不再生成玻璃上缘反射 / 下缘折射伪元素');
-ok(/\[data-theme="light"\] \{[\s\S]*?--dock-pill:/.test(dockCss),
-   '浅色主题只换令牌，不重写容器规则（同样无底衬）');
-ok(/--dock-pill: color-mix\(in srgb, var\(--c-accent\) 17%, transparent\)/.test(dockCss),
-   '选中态只留一枚淡强调色片（无底板时的唯一衬底）');
-ok(/--dock-ink-shadow: drop-shadow\(0 1px 2px rgba\(0, 0, 0, \.3\)\)/.test(dockCss),
-   '无底板托底，图标 / 标签统一补了一层轻描边保证可读');
-ok(/prefers-reduced-transparency[\s\S]{0,300}--dock-ink-shadow/.test(dockCss),
-   '降低透明度偏好下也不偷偷补回实心底板');
+const dockContainer = dockCss.match(/body \.ig-dock\.tab-bar \{([\s\S]*?)\n\}/)?.[1] || '';
+ok(/background: var\(--dock-glass-fill\)/.test(dockContainer) &&
+   /box-shadow: var\(--dock-glass-shadow\)/.test(dockContainer),
+   'Dock 容器是玻璃胶囊：半透明渐变底板 + 外投影');
+ok(/backdrop-filter: var\(--dock-glass-blur\)/.test(dockContainer) &&
+   /-webkit-backdrop-filter: var\(--dock-glass-blur\)/.test(dockContainer),
+   'Dock 容器带背景模糊（液态玻璃本体）');
+ok(/border: 1px solid var\(--dock-glass-border\)/.test(dockContainer),
+   '玻璃有一圈 1px 高光边，胶囊轮廓清晰');
+ok(/position: fixed/.test(dockContainer) && /border-radius: var\(--dock-radius\)/.test(dockContainer),
+   '悬浮定位 + 全圆胶囊圆角');
+ok(/--dock-glass-fill: linear-gradient/.test(dockCss) &&
+   /\.ig-dock\.tab-bar::before \{[\s\S]*?background: var\(--dock-glass-sheen\)/.test(dockCss),
+   '上缘液态高光层（::before）存在并跟随主题');
+ok(/\.ig-dock\.tab-bar::after \{[\s\S]*?inset 0 0 0 1px var\(--dock-glass-rim\)/.test(dockCss),
+   '内壁强调色雾光环（::after）把玻璃与选区连成一体');
+ok(/\[data-theme="light"\] \{[\s\S]*?--dock-glass-fill:/.test(dockCss),
+   '浅色主题只换玻璃令牌，不重写容器规则');
+ok(/--dock-pill: color-mix\(in srgb, var\(--c-accent\) 20%, transparent\)/.test(dockCss),
+   '选中态是玻璃里的实心药丸（淡强调色 + 细内环）');
+ok(/--dock-fab-fill: linear-gradient/.test(dockCss) &&
+   /\.ai-fab-icon::before \{[\s\S]*?border-radius: 50%/.test(dockCss),
+   '中央 WEN 是一颗带液态高光的强调色玻璃球');
 ok(/grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/.test(dockCss),
    '五项共用同一套网格，中央入口不再靠绝对定位撑开');
 ok(/--dock-touch: 44px/.test(dockCss), '每一项保留 44px 最小命中区');
+ok(/prefers-reduced-transparency[\s\S]{0,400}--dock-glass-fill: var\(--c-bg-2\)/.test(dockCss),
+   '降低透明度偏好下退化为实心地板，而不是留一块镂空');
+ok(/@supports not \(\(backdrop-filter/.test(dockCss),
+   '不支持 backdrop-filter 的浏览器有实心兜底');
 
 /* ---- 7. 统一后：Dock 规则只应出现在 dock.css ---- */
 const dockOwners = ['src/styles/00-base.css', 'src/claude-ui.css', 'src/claude-refine.css',

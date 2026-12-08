@@ -1,9 +1,14 @@
 /* ============================================================
    dock.css · 底部 Dock 唯一来源（single source of truth）
    ------------------------------------------------------------
-   形态：悬浮、无底衬（plateless）。容器只负责定位与 5 栏排布，
-   自身完全透明；视觉重量全部落在「每一项」上——
-   图标 + 文字标签 + 一枚选中雾面片。
+   形态：悬浮式「液态玻璃」胶囊。
+     · 容器浮在内容之上，有玻璃底板：半透明渐层 + 背景模糊 +
+       1px 高光边 + 极淡外投影，圆角为全圆胶囊。
+     · 液态感来自两层伪元素：上缘一道随滚动/切换轻微流动的
+       高光（::before），内壁一圈强调色雾光（::after）。
+     · 五项（报告 / 命理 / WEN / 星相 / 工具）共用一套网格，
+       选中项是一枚玻璃内的实心药丸，中央 WEN 是一颗凸起的
+       强调色玻璃球。
 
    改 Dock 只改这一个文件。历史上散落各处的 Dock 规则
    （00-base / claude-ui / claude-refine / liquid-glass /
@@ -11,61 +16,103 @@
    已全部移除；tools/test-uiux-rules.mjs 会守住这条边界。
 
    底层逻辑（唯一的一套）：
-     1. 一切尺寸来自令牌 --dock-*，不再有 46/52/34px 之类魔法数字。
+     1. 一切尺寸 / 形态 / 玻璃参数都来自 --dock-* 令牌，
+        不再有 46/52/34px 之类魔法数字。
      2. 深/浅主题只换令牌值，不重写选择器。
-     3. 悬停 / 选中是同一枚「雾面片」的两个 token（--dock-ghost / --dock-pill）。
-     4. 无底板托底 → 图标与标签统一一层极轻描边（--dock-ink-shadow），
-        叠在浅色卡片、亮色星盘、深色底图上都还能读。
-     5. 中央 WEN 入口与其余四项共用同一网格、同一套尺寸，
-        只把图标换成一枚实心强调圆点。
+     3. 悬停 / 选中是同一枚药丸的两个 token（--dock-ghost / --dock-pill）。
+     4. 玻璃的可读性靠令牌保证：模糊 + 内壁描边 + 文字微阴影；
+        不支持 backdrop-filter 或用户要求降低透明度时，
+        由同一组令牌退化成实心表面，不另写一套规则。
+     5. 中央 WEN 入口与其余四项共用网格与尺寸，
+        只把图标换成一枚强调色玻璃球。
    ============================================================ */
 
 :root {
-  /* 尺寸 */
+  /* —— 尺寸 —— */
   --dock-h: 66px;               /* 容器总高（含上下留白） */
   --dock-item-h: 52px;          /* 单个条目高度 */
-  --dock-fab: 32px;             /* 中央 WEN 圆点直径（52px 条目内 + 10px 标签刚好不溢出） */
-  --dock-fab-sm: 30px;          /* ≤350px 视口 */
-  --dock-icon: 24px;            /* 导航图标 */
-  --dock-icon-sm: 22px;
+  --dock-fab: 36px;             /* 中央 WEN 玻璃球直径 */
+  --dock-fab-sm: 32px;          /* ≤350px 视口 */
+  --dock-icon: 23px;            /* 导航图标 */
+  --dock-icon-sm: 21px;
   --dock-label: 10px;           /* 文字标签 */
   --dock-gap: 3px;              /* 图标与标签间距 */
-  --dock-inset: 12px;           /* 距屏幕底部 */
-  --dock-inset-sm: 8px;         /* ≤600px 视口 */
+  --dock-pad-y: 6px;            /* 容器上下内边距 */
+  --dock-pad-x: 6px;
+  --dock-inset: 14px;           /* 距屏幕底部 */
+  --dock-inset-sm: 10px;        /* ≤600px 视口 */
   --dock-touch: 44px;           /* 最小命中区 */
 
-  /* 兼容别名：面板 / 整页形态仍按 Dock 高度定位（ai-sheet、wen-sheet） */
-  --ig-dock-height: var(--dock-h);
-  --ig-dock-ease: var(--dock-ease);
-
-  /* 形态 */
+  /* —— 形态 —— */
   --dock-radius: 999px;
 
-  /* 状态（深色） */
+  /* —— 玻璃（深色：暖炭灰玻璃）—— */
+  --dock-glass-fill: linear-gradient(180deg,
+      color-mix(in srgb, var(--c-surface-3) 72%, transparent) 0%,
+      color-mix(in srgb, var(--c-bg) 62%, transparent) 52%,
+      color-mix(in srgb, var(--c-bg-2) 72%, transparent) 100%);
+  --dock-glass-blur: blur(22px) saturate(180%);
+  --dock-glass-border: color-mix(in srgb, var(--c-text-hi) 14%, transparent);
+  --dock-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+  --dock-glass-shadow:
+      0 12px 34px -8px rgba(0, 0, 0, .55),
+      0 2px 8px -2px rgba(0, 0, 0, .38);
+  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  --dock-glass-sheen: linear-gradient(180deg,
+      color-mix(in srgb, #fff 20%, transparent) 0%,
+      color-mix(in srgb, #fff 6%, transparent) 34%,
+      transparent 62%);
+
+  /* —— 状态 —— */
   --dock-ink: var(--c-text-2);
   --dock-ink-strong: var(--c-text-hi);
-  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 7%, transparent);
-  --dock-pill: color-mix(in srgb, var(--c-accent) 17%, transparent);
-  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 34%, transparent);
-  --dock-ink-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 9%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 20%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 38%, transparent);
+  --dock-ink-shadow: 0 1px 2px rgba(0, 0, 0, .28);
   --dock-fab-ink: var(--c-accent);
   --dock-fab-on: var(--c-on-accent);
+  --dock-fab-fill: linear-gradient(160deg,
+      var(--c-accent-hover) 0%,
+      var(--c-accent) 46%,
+      color-mix(in srgb, var(--c-accent) 78%, #000) 100%);
 
-  /* 动效 */
+  /* —— 动效 —— */
   --dock-ease: cubic-bezier(.22, .78, .25, 1);
   --dock-fast: 160ms;
   --dock-enter: 420ms;
+
+  /* —— 兼容别名：面板 / 整页形态仍按 Dock 高度定位（ai-sheet、wen-sheet）—— */
+  --ig-dock-height: var(--dock-h);
+  --ig-dock-ease: var(--dock-ease);
 }
 
+/* 浅色：米白磨砂玻璃，边缘用深色极淡描边，避免整块发灰 */
 [data-theme="light"] {
+  --dock-glass-fill: linear-gradient(180deg,
+      color-mix(in srgb, #fff 78%, transparent) 0%,
+      color-mix(in srgb, var(--c-bg) 72%, transparent) 56%,
+      color-mix(in srgb, var(--c-bg-2) 78%, transparent) 100%);
+  --dock-glass-blur: blur(20px) saturate(170%);
+  --dock-glass-border: color-mix(in srgb, var(--c-text-hi) 12%, transparent);
+  --dock-glass-edge: inset 0 1px 0 rgba(255, 255, 255, .9);
+  --dock-glass-shadow:
+      0 12px 30px -10px rgba(20, 20, 19, .28),
+      0 2px 6px -2px rgba(20, 20, 19, .12);
+  --dock-glass-rim: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  --dock-glass-sheen: linear-gradient(180deg,
+      rgba(255, 255, 255, .75) 0%,
+      rgba(255, 255, 255, .28) 36%,
+      transparent 66%);
+
   --dock-ink: var(--c-text-3);
-  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 6%, transparent);
-  --dock-pill: color-mix(in srgb, var(--c-accent) 14%, transparent);
-  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 26%, transparent);
-  --dock-ink-shadow: drop-shadow(0 1px 1.5px rgba(255, 255, 255, .8));
+  --dock-ghost: color-mix(in srgb, var(--c-text-hi) 7%, transparent);
+  --dock-pill: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  --dock-pill-ring: color-mix(in srgb, var(--c-accent) 30%, transparent);
+  --dock-ink-shadow: 0 1px 1px rgba(255, 255, 255, .7);
 }
 
-/* ---------- 1. 容器：透明，只做定位 ---------- */
+/* ---------- 1. 容器：悬浮液态玻璃胶囊 ---------- */
 body .ig-dock.tab-bar {
   position: fixed;
   z-index: 90;
@@ -73,24 +120,49 @@ body .ig-dock.tab-bar {
   left: 50%;
   right: auto;
   bottom: calc(var(--dock-inset) + env(safe-area-inset-bottom, 0px));
-  width: min(430px, calc(100vw - 24px));
+  width: min(440px, calc(100vw - 24px));
   height: var(--dock-h);
   margin: 0;
-  padding: 6px 4px;
+  padding: var(--dock-pad-y) var(--dock-pad-x);
   box-sizing: border-box;
   transform: translateX(-50%);
-  border: 0;
+  border: 1px solid var(--dock-glass-border);
   border-radius: var(--dock-radius);
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  overflow: visible;
+  background: var(--dock-glass-fill);
+  box-shadow: var(--dock-glass-shadow), var(--dock-glass-edge);
+  backdrop-filter: var(--dock-glass-blur);
+  -webkit-backdrop-filter: var(--dock-glass-blur);
+  overflow: hidden;
   isolation: isolate;
   animation: dockEnter var(--dock-enter) var(--dock-ease) both;
 }
 
 body .ig-dock.tab-bar.show { display: block; }
+
+/* 上缘高光：液态玻璃的「水面」，随切换缓慢流动 */
+body .ig-dock.tab-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dock-glass-sheen);
+  background-size: 100% 220%;
+  animation: dockSheen 9s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 内壁一圈强调色雾光，把玻璃和选区连成一体 */
+body .ig-dock.tab-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--dock-glass-rim),
+              inset 0 -10px 18px -12px color-mix(in srgb, var(--c-accent) 30%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
 
 /* 弹窗打开时收起（保存 / 归档 / 键盘） */
 body.ig-keyboard .ig-dock.tab-bar,
@@ -113,10 +185,10 @@ body .ig-dock .tab-bar-inner {
   min-height: var(--dock-item-h);
   margin: 0;
   padding: 0;
-  gap: 0;
+  gap: 2px;
 }
 
-/* 无底衬形态没有「滑动高光片」的宿主，直接不渲染 */
+/* 选中态由每项自己的药丸承担，不需要额外的滑动指示片 */
 body .ig-dock .tab-indicator { display: none; }
 
 /* ---------- 3. 条目：图标 + 标签 ---------- */
@@ -133,7 +205,7 @@ body .ig-dock .ai-fab[data-view="wen"] {
   min-width: 0;
   min-height: var(--dock-touch);
   margin: 0;
-  padding: 3px;
+  padding: 3px 2px;
   box-sizing: border-box;
   border: 0;
   border-radius: var(--dock-radius);
@@ -144,30 +216,33 @@ body .ig-dock .ai-fab[data-view="wen"] {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dock-fast) ease, background-color var(--dock-fast) ease,
-              transform 200ms var(--dock-ease);
+              box-shadow var(--dock-fast) ease, transform 200ms var(--dock-ease);
 }
 
 body .ig-dock .tab-item:hover,
 body .ig-dock .ai-fab[data-view="wen"]:hover {
   color: var(--dock-ink-strong);
   background: var(--dock-ghost);
-  background-clip: content-box;
 }
 
 body .ig-dock .tab-item:active,
 body .ig-dock .ai-fab[data-view="wen"]:active { transform: scale(.94); }
 
-/* 选中态：唯一的衬底——淡强调色雾面 + 1px 细环 */
+/* 选中态：玻璃里的一枚实心药丸（淡强调色 + 细内环 + 顶部高光） */
 body .ig-dock .tab-item.active {
   color: var(--dock-ink-strong);
   background: var(--dock-pill);
-  background-clip: content-box;
-  box-shadow: inset 0 0 0 1px var(--dock-pill-ring);
+  box-shadow: inset 0 0 0 1px var(--dock-pill-ring),
+              inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent);
 }
 
-[data-theme="light"] body .ig-dock .tab-item.active { color: var(--c-accent-text); }
+[data-theme="light"] body .ig-dock .tab-item.active {
+  color: var(--c-accent-text);
+  box-shadow: inset 0 0 0 1px var(--dock-pill-ring),
+              inset 0 1px 0 rgba(255, 255, 255, .85);
+}
 
-/* 键盘焦点：无底衬时靠一圈实色外环 + 描边保证可见 */
+/* 键盘焦点：玻璃上仍要一眼看见 */
 body .ig-dock .tab-item:focus-visible,
 body .ig-dock .ai-fab[data-view="wen"]:focus-visible {
   outline: 2px solid var(--c-accent);
@@ -184,12 +259,12 @@ body .ig-dock .ig-nav-icon {
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: var(--dock-ink-shadow);
+  filter: drop-shadow(var(--dock-ink-shadow));
   transition: stroke-width var(--dock-fast) ease, transform 200ms var(--dock-ease);
 }
 
 body .ig-dock .tab-item.active .ig-nav-icon {
-  stroke-width: 2.3;
+  stroke-width: 2.25;
   transform: scale(1.04);
 }
 
@@ -209,8 +284,8 @@ body .ig-dock .ai-fab-text {
   font-size: var(--dock-label);
   letter-spacing: .02em;
   color: inherit;
-  opacity: .82;
-  filter: var(--dock-ink-shadow);
+  opacity: .85;
+  text-shadow: var(--dock-ink-shadow);
 }
 
 body .ig-dock .tab-item.active .ig-nav-label,
@@ -219,51 +294,78 @@ body .ig-dock .ai-fab[data-view="wen"].active .ai-fab-text {
   font-weight: 650;
 }
 
-/* ---------- 5. 中央 WEN 入口 ---------- */
-/* 与其余四项同一网格；只有图标换成一枚实心强调圆点。 */
+/* ---------- 5. 中央 WEN 入口：凸起的强调色玻璃球 ---------- */
 body .ig-dock .ai-fab[data-view="wen"] {
   grid-column: 3;
   grid-row: 1;
   justify-self: center;
+  gap: 2px;
 }
 
 body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--dock-fab);
   height: var(--dock-fab);
   flex: 0 0 auto;
-  border: 0;
+  border: 1px solid color-mix(in srgb, #fff 22%, transparent);
   border-radius: 50%;
-  background: var(--dock-fab-ink);
+  background: var(--dock-fab-fill);
   color: var(--dock-fab-on);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--dock-fab-ink) 30%, transparent);
+  box-shadow:
+      inset 0 1px 1px color-mix(in srgb, #fff 45%, transparent),
+      inset 0 -2px 6px color-mix(in srgb, #000 18%, transparent),
+      0 4px 12px -2px color-mix(in srgb, var(--dock-fab-ink) 55%, transparent);
   transition: transform 200ms var(--dock-ease), box-shadow 200ms ease;
+}
+
+/* 球面上的液态高光 */
+body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 8%;
+  height: 42%;
+  border-radius: 50%;
+  background: linear-gradient(180deg,
+      color-mix(in srgb, #fff 60%, transparent), transparent);
+  opacity: .55;
+  pointer-events: none;
 }
 
 body .ig-dock .ai-fab[data-view="wen"] .ai-fab-icon svg,
 body .ig-dock .ai-fab[data-view="wen"] .ig-ai-icon {
-  width: 17px;
-  height: 17px;
+  position: relative;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
   stroke: none;
   filter: none;
 }
 
-body .ig-dock .ai-fab[data-view="wen"]:hover .ai-fab-icon { transform: translateY(-1px) scale(1.04); }
+body .ig-dock .ai-fab[data-view="wen"]:hover .ai-fab-icon {
+  transform: translateY(-1px) scale(1.05);
+}
+
 body .ig-dock .ai-fab[data-view="wen"]:active .ai-fab-icon { transform: scale(.92); }
 
 body .ig-dock .ai-fab[data-view="wen"].active .ai-fab-icon {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dock-fab-ink) 22%, transparent);
+  box-shadow:
+      inset 0 1px 1px color-mix(in srgb, #fff 45%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--dock-fab-ink) 26%, transparent),
+      0 6px 16px -2px color-mix(in srgb, var(--dock-fab-ink) 62%, transparent);
 }
 
-/* 光球 / 轨道 / Beta 角标在无底衬形态下不再出现 */
+/* 旧的光球轨道 / Beta 角标：结构里已不再渲染，统一兜底隐藏 */
 body .ig-dock .ai-orbits,
 body .ig-dock .ai-orb-particle,
 body .ig-dock .ai-beta-badge,
 body .ig-dock .ai-badge { display: none; }
 
 /* ---------- 6. 选中术语时骑在 Dock 上的操作条 ---------- */
+/* 操作条替换网格内容，但玻璃底板沿用容器本身。 */
 body .ig-dock .tab-bar-inner.dock-gloss-mode {
   display: flex;
   align-items: center;
@@ -281,19 +383,26 @@ body .ig-dock .dock-gloss {
   min-width: 96px;
   min-height: var(--dock-touch);
   padding: 0 16px;
-  border: 0;
+  border: 1px solid var(--dock-glass-border);
   border-radius: var(--dock-radius);
-  background: var(--c-surface-3);
+  background: var(--dock-ghost);
   color: var(--c-text-hi);
   font: 600 calc(13px * var(--font-scale, 1)) var(--sf);
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity var(--dock-fast), transform var(--dock-fast);
+  transition: opacity var(--dock-fast), transform var(--dock-fast),
+              background-color var(--dock-fast);
 }
 
 body .ig-dock .dock-gloss svg { display: block; }
 body .ig-dock .dock-gloss:active { transform: scale(.94); }
-body .ig-dock .dock-gloss-ai { background: var(--c-accent); color: var(--c-on-accent); }
+
+body .ig-dock .dock-gloss-ai {
+  border-color: transparent;
+  background: var(--dock-fab-fill);
+  color: var(--dock-fab-on);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 40%, transparent);
+}
 
 body .ig-dock .dock-gloss-close {
   position: absolute;
@@ -306,9 +415,9 @@ body .ig-dock .dock-gloss-close {
   width: var(--dock-touch);
   height: var(--dock-touch);
   transform: translateY(-50%);
-  border: 1px solid var(--c-border-3);
+  border: 1px solid var(--dock-glass-border);
   border-radius: 50%;
-  background: var(--c-surface-2);
+  background: var(--dock-ghost);
   color: var(--c-text-hi);
   font: 400 calc(20px * var(--font-scale, 1))/1 var(--sf);
   cursor: pointer;
@@ -322,10 +431,11 @@ body .ig-dock .tab-bar-inner.dock-gloss-arm .dock-gloss-close {
 }
 
 /* ---------- 7. 内容避让 ---------- */
-/* Dock 没有底板，正文可以滚到它身后，但尾部仍要留出不遮挡点击的空间。 */
+/* Dock 现在有底板，正文滚到底时必须让出它的完整高度 + 投影空间。 */
 body .p2-scroll,
 #page2 .p2-scroll {
-  padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  padding-bottom: calc(var(--dock-h) + var(--dock-inset) +
+                       env(safe-area-inset-bottom, 0px) + 20px);
 }
 
 /* ---------- 8. 视口适配 ---------- */
@@ -333,7 +443,7 @@ body .p2-scroll,
   body .ig-dock.tab-bar {
     width: calc(100vw - 16px);
     bottom: calc(var(--dock-inset-sm) + env(safe-area-inset-bottom, 0px));
-    padding: 6px 2px;
+    padding: var(--dock-pad-y) 4px;
   }
 }
 
@@ -346,21 +456,49 @@ body .p2-scroll,
   body .ig-dock.tab-bar { width: calc(100vw - 12px); }
 }
 
-/* ---------- 9. 无障碍偏好 ---------- */
+/* ---------- 9. 无障碍与降级（只换令牌，不重写规则）---------- */
 @media (prefers-reduced-motion: reduce) {
   body .ig-dock.tab-bar { animation: none; }
+  body .ig-dock.tab-bar::before { animation: none; }
   body .ig-dock .tab-item,
   body .ig-dock .ai-fab[data-view="wen"],
   body .ig-dock .ig-nav-icon { transition: none; }
 }
 
+/* 降低透明度：玻璃换成实心表面，仍然是「一块底板」，只是不再镂空。 */
 @media (prefers-reduced-transparency: reduce) {
-  /* 无底衬是设计决定，不补回实心底板；改为加重描边保证可读。 */
-  :root { --dock-ink-shadow: drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
-  [data-theme="light"] { --dock-ink-shadow: drop-shadow(0 1px 2px rgba(255, 255, 255, .95)); }
+  :root {
+    --dock-glass-fill: var(--c-bg-2);
+    --dock-glass-blur: none;
+    --dock-glass-border: var(--c-border-2);
+    --dock-glass-sheen: none;
+    --dock-glass-rim: transparent;
+    --dock-ink-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  }
+  [data-theme="light"] {
+    --dock-glass-fill: var(--c-surface);
+    --dock-glass-border: var(--c-border-2);
+    --dock-glass-sheen: none;
+    --dock-ink-shadow: none;
+  }
+}
+
+/* 浏览器不支持 backdrop-filter 时同样退化为实心底板，保证文字可读。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --dock-glass-fill: color-mix(in srgb, var(--c-bg-2) 92%, transparent);
+    --dock-glass-blur: none;
+  }
+  [data-theme="light"] { --dock-glass-fill: color-mix(in srgb, var(--c-surface) 94%, transparent); }
 }
 
 @keyframes dockEnter {
-  from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(.98); }
+  from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(.97); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* 水面高光缓慢起伏：只在 transform/背景定位上动，不触发重排 */
+@keyframes dockSheen {
+  from { background-position: 50% 0%; opacity: .9; }
+  to   { background-position: 50% 18%; opacity: 1; }
 }

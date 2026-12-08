@@ -4,6 +4,20 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品正式版本号以 `src/product-copy.js` 的 `PRODUCT.version` 为准；npm 包版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased] - 2026-12-08 · Dock 改为悬浮液态玻璃
+
+### 变更
+
+- **方向调整**：上一轮把 Dock 做成了「无衬底只留图标」。用户要求改回**悬浮液态玻璃**，本次只改 `src/dock.css` 一个文件（唯一来源，改形态不需要动任何其它样式表）。
+- **玻璃本体**：容器恢复为半透明渐层 + `backdrop-filter: blur(22px) saturate(180%)` + 1px 高光边 + 双层投影，外投影让胶囊真正「浮」起来；`overflow: hidden` + 继承圆角把两层伪元素裁进胶囊内。
+- **液态感**：`::before` 是上缘水面高光（`--dock-glass-sheen`，9s 缓慢起伏），`::after` 是内壁一圈强调色雾光（`--dock-glass-rim`）；两者都只动背景定位 / 透明度，不触发重排，`prefers-reduced-motion` 下静止。
+- **选区**：选中项从「雾面片」升级为玻璃里的实心药丸（20% 强调色 + 38% 细内环 + 顶部高光），浅色主题用白色内高光条。
+- **中央 WEN**：从实心圆点升级为一颗凸起的强调色玻璃球（三层内阴影 + 外发光 + 球面高光伪元素），hover 上浮、按下回缩。
+- **令牌化**：所有玻璃参数都变成 `--dock-glass-*` 令牌（`fill / blur / border / edge / shadow / rim / sheen`），深浅主题只换令牌值。
+- **降级**：`prefers-reduced-transparency` 与「浏览器不支持 `backdrop-filter`」两种情况下，同一组令牌退化为实心底板（仍是悬浮胶囊，只是不镂空），不另写一套规则。
+- **内容避让**：`.p2-scroll` 的底部留白改为 `Dock 高度 + 底距 + 安全区 + 20px`，长报告滚到底不会被玻璃胶囊压住。
+- **回归**：`tools/test-uiux-rules.mjs` 的 Dock 断言整体改为锁定新契约（玻璃填充 / 双路 backdrop-filter / 1px 高光边 / 水面高光 / 内壁雾光 / 浅色只换令牌 / 中央玻璃球 / 两种降级），共 62 项全绿；`npm run build` 通过。
+
 ## [Unreleased] - 2026-12-08 · 样式重构：Dock 沉积层清空 / 底层逻辑统一
 
 ### 变更（样式架构整理，不改变既有视觉与交互）

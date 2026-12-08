@@ -26,7 +26,7 @@
 |---|---|
 | `src/theme-claude.css` | **设计令牌层**。定义 `--c-bg / --c-surface* / --c-text* / --c-border* / --c-accent*` 与五行色，浅深两套值 |
 | `src/claude-ui.css` | **组件层**。把既有类名重塑为 Claude 外观 |
-| `src/dock.css` | **底栏唯一来源**。容器 / 五项网格 / 图标与标签 / 中央 WEN 入口 / 术语操作条，尺寸与状态全部走 `--dock-*` 令牌；其它文件不得再声明 Dock 视觉 |
+| `src/dock.css` | **底栏唯一来源**。悬浮液态玻璃胶囊 / 五项网格 / 图标与标签 / 中央 WEN 玻璃球 / 术语操作条，尺寸、玻璃参数与状态全部走 `--dock-*` 令牌；其它文件不得再声明 Dock 视觉 |
 | `src/ui/theme.js` | 主题切换逻辑：读写 `localStorage.tj_theme`、注入切换按钮、响应系统主题变化 |
 
 样式加载顺序（`index.html`）：
