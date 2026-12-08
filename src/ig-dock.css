@@ -1,88 +1,69 @@
 /* Refined iOS glass dock — keeps the existing destinations while improving hierarchy and touch feedback. */
 :root{--ig-dock-height:66px;--ig-dock-ease:cubic-bezier(.22,.78,.25,1)}
-/* 悬浮式液态玻璃胶囊 Dock（Liquid Glass 取向）：
-   一片半透明玻璃浮在内容之上，靠高光棱边、内部漫反射与多层投影表现厚度，
-   不再使用实心底板，也不再是纯图标漂浮。 */
+/* 悬浮式 Dock（无底衬）：
+   容器本身完全透明——没有玻璃胶囊、没有描边、没有投影、没有模糊，
+   只负责定位与排布，视觉重量全部落在每个图标 / 标签自己身上。
+   内容可以一直滚到屏幕底部，Dock 是浮在纸面之上的，而不是压在一条横条上。 */
 body .ig-dock.tab-bar{
   position:fixed!important;z-index:90!important;display:none;left:50%!important;right:auto!important;
   bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(430px,calc(100vw - 24px))!important;
-  height:var(--ig-dock-height)!important;margin:0!important;padding:6px!important;box-sizing:border-box!important;
+  height:var(--ig-dock-height)!important;margin:0!important;padding:6px 4px!important;box-sizing:border-box!important;
   transform:translateX(-50%)!important;overflow:visible!important;isolation:isolate;border-radius:999px!important;
-  /* 棱边：半透明白描边，顶亮底暗，模拟玻璃切面 */
-  border:1px solid rgba(255,255,255,.2)!important;
-  background:
-    linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 42%,rgba(255,255,255,.07) 100%),
-    color-mix(in srgb,var(--c-surface) 48%,transparent)!important;
-  box-shadow:
-    0 16px 40px rgba(0,0,0,.34),
-    0 3px 10px rgba(0,0,0,.2),
-    inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 -1px 0 rgba(255,255,255,.1),
-    inset 0 0 26px rgba(255,255,255,.035)!important;
-  backdrop-filter:blur(28px) saturate(190%) brightness(1.2)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.2)!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   animation:igDockEnter .42s var(--ig-dock-ease) both!important;
 }
 body .ig-dock.tab-bar.show{display:block!important}
-/* 浅色主题：同一片玻璃换成乳白雾面，棱边转白，投影收敛。 */
+/* 浅色主题：容器同样无底衬，只有选中片 / 悬停态需要按浅色重画（见下）。 */
 html[data-theme="light"] body .ig-dock.tab-bar{
-  border-color:rgba(255,255,255,.82)!important;
-  background:
-    linear-gradient(180deg,rgba(255,255,255,.66) 0%,rgba(255,255,255,.4) 46%,rgba(255,255,255,.52) 100%),
-    color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
-  box-shadow:
-    0 14px 34px rgba(38,32,26,.16),
-    0 2px 8px rgba(38,32,26,.07),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 0 rgba(255,255,255,.6),
-    inset 0 0 22px rgba(255,255,255,.45)!important;
-  backdrop-filter:blur(28px) saturate(175%) brightness(1.02)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(175%) brightness(1.02)!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
-html[data-theme="light"] body .ig-dock.tab-bar::before{
-  background:radial-gradient(120% 130% at 50% -30%,rgba(255,255,255,.86),rgba(255,255,255,.24) 46%,rgba(255,255,255,0) 72%)!important;
+html[data-theme="light"] body .ig-dock .tab-item:hover{
+  background:color-mix(in srgb,var(--c-text-hi) 6%,transparent)!important;background-clip:content-box!important;
 }
-html[data-theme="light"] body .ig-dock.tab-bar::after{
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),transparent)!important;
-}
-html[data-theme="light"] body .ig-dock .tab-item:hover{background:rgba(255,255,255,.58)!important;background-clip:content-box!important}
 html[data-theme="light"] body .ig-dock .tab-item.active{
-  background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--c-accent) 13%,#fff) 100%)!important;background-clip:content-box!important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,1),
-    inset 0 0 0 1px color-mix(in srgb,var(--c-accent) 18%,rgba(255,255,255,.9)),
-    0 2px 7px rgba(38,32,26,.12)!important;
+  background:color-mix(in srgb,var(--c-accent) 14%,transparent)!important;background-clip:content-box!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-accent) 26%,transparent)!important;
 }
-/* 上缘反射：一道柔和高光，让玻璃有「受光面」。 */
-body .ig-dock.tab-bar::before{
-  content:''!important;position:absolute!important;display:block!important;pointer-events:none!important;
-  left:9%!important;right:9%!important;top:1px!important;height:42%!important;z-index:0!important;
-  border-radius:999px;background:radial-gradient(120% 130% at 50% -30%,rgba(255,255,255,.42),rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 72%);
-}
-/* 下缘折射：贴近底边的一条冷色细光，收住玻璃的厚度。 */
+/* 无底衬之后，原来贴在胶囊上的上缘反射 / 下缘折射没有宿主了，直接移除，
+   避免在透明容器里留下一道悬空的亮线。 */
+body .ig-dock.tab-bar::before,
 body .ig-dock.tab-bar::after{
-  content:''!important;position:absolute!important;display:block!important;pointer-events:none!important;
-  left:14%!important;right:14%!important;bottom:0!important;height:1px!important;z-index:0!important;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent)!important;opacity:.8!important;
+  content:none!important;display:none!important;
 }
 body.ig-keyboard .ig-dock.tab-bar{transform:translateX(-50%) translateY(125%)!important;opacity:0!important}
 
 body .ig-dock .tab-bar-inner{position:relative!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;gap:0!important;z-index:1!important}
 body .ig-dock .tab-indicator{display:none!important}
 body .ig-dock .tab-item{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:4px 3px!important;box-sizing:border-box!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--c-text)!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .18s ease,transform .2s var(--ig-dock-ease),background .2s ease,box-shadow .2s ease!important}
-body .ig-dock .tab-item:hover{color:var(--c-text-hi)!important;background:rgba(255,255,255,.08)!important;background-clip:content-box!important}
-/* 选中态：玻璃里的一枚淡染高光片（内侧棱边 + 极轻投影），不做实心色块。 */
+/* 悬停：只浮一层极淡的雾，不再依赖背后的模糊层。 */
+body .ig-dock .tab-item:hover{
+  color:var(--c-text-hi)!important;
+  background:color-mix(in srgb,var(--c-text-hi) 7%,transparent)!important;background-clip:content-box!important;
+}
+/* 选中态：没有底板可用，选中片自己就是唯一的「衬底」——
+   淡强调色雾面 + 一圈细描边，保证压在任意内容上都还能看出当前分区。 */
 body .ig-dock .tab-item.active{
   color:var(--c-text-hi)!important;
-  background:color-mix(in srgb,var(--c-accent) 20%,rgba(255,255,255,.05))!important;background-clip:content-box!important;background-clip:content-box!important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.34),
-    inset 0 0 0 1px color-mix(in srgb,var(--c-accent) 30%,rgba(255,255,255,.14)),
-    0 2px 7px rgba(0,0,0,.2)!important;
+  background:color-mix(in srgb,var(--c-accent) 17%,transparent)!important;
+  background-clip:content-box!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-accent) 34%,transparent)!important;
 }
-/* 有玻璃底板托底，图标不再需要投影压字。 */
+/* 没有底板托底，图标 / 标签需要一层极轻的描边，
+   否则叠在浅色报告卡片或亮色星盘上会糊成一片。 */
 body .ig-dock .ig-nav-icon,
-body .ig-dock .ig-nav-label{filter:none!important}
+body .ig-dock .ig-nav-label{
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))!important;
+}
+html[data-theme="light"] body .ig-dock .ig-nav-icon,
+html[data-theme="light"] body .ig-dock .ig-nav-label{
+  filter:drop-shadow(0 1px 1.5px rgba(255,255,255,.75))!important;
+}
 [data-theme="light"] body .ig-dock .tab-item.active{color:var(--c-accent-text)!important}
 body .ig-dock .tab-item:active{transform:scale(.9)!important;opacity:.78!important}
 body .ig-dock .ig-nav-icon{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;transition:transform .2s var(--ig-dock-ease),stroke-width .18s ease,fill .18s ease!important}
@@ -114,17 +95,21 @@ body .ig-dock .ai-fab .ai-orb-icon .ai-orb-breath{transform-origin:12px 12px;ani
 
 #page2 .p2-scroll{padding-bottom:calc(var(--ig-dock-height) + env(safe-area-inset-bottom,0px) + 36px)!important}
 @keyframes igDockEnter{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.98)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-@media(max-width:600px){body .ig-dock.tab-bar{width:calc(100vw - 16px)!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:999px!important;padding:6px!important}}
+@media(max-width:600px){body .ig-dock.tab-bar{width:calc(100vw - 16px)!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:999px!important;padding:6px 2px!important}}
 @media(max-width:350px){body .ig-dock.tab-bar{width:calc(100vw - 12px)!important}.ig-dock .ig-nav-icon{width:22px!important;height:22px!important}.ig-dock .ai-fab{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;font-size:11px!important}}
+/* 降低透明度偏好：这里不再补一块实心底板（无底衬是设计决定），
+   改为把文字 / 图标的描边加重，保证没有模糊层也能读清。 */
 @media(prefers-reduced-transparency:reduce){
-  body .ig-dock.tab-bar,
-  html[data-theme="light"] body .ig-dock.tab-bar{
-    background:var(--c-surface)!important;
-    box-shadow:0 6px 20px rgba(0,0,0,.18)!important;
-    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  body .ig-dock .ig-nav-icon,
+  body .ig-dock .ig-nav-label,
+  body .ig-dock .ai-fab-text{
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))!important;
   }
-  body .ig-dock.tab-bar::before,
-  body .ig-dock.tab-bar::after{display:none!important}
+  html[data-theme="light"] body .ig-dock .ig-nav-icon,
+  html[data-theme="light"] body .ig-dock .ig-nav-label,
+  html[data-theme="light"] body .ig-dock .ai-fab-text{
+    filter:drop-shadow(0 1px 2px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(0,0,0,.35))!important;
+  }
 }
 @media(prefers-reduced-motion:reduce){body .ig-dock.tab-bar{animation:none!important}body .ig-dock .tab-item,body .ig-dock .ig-nav-icon,body .ig-dock .ai-fab{transition:none!important}}
 

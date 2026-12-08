@@ -98,4 +98,23 @@ ok(/^\s*:root\{color-scheme:dark\}/m.test(funnel), '首屏声明 color-scheme:da
 ok(funnel.includes('overscroll-behavior:contain'), '整屏容器不再把滚动传给页面');
 ok(polishCss.includes('@media print'), '打印时展开折叠面板并隐藏悬浮导航');
 
+/* ---- 6. Dock 悬浮无底衬 ---- */
+const igDock = await read('src/ig-dock.css');
+ok(/body \.ig-dock\.tab-bar\{[\s\S]*?background:transparent!important;\r?\n\s*box-shadow:none!important;/.test(igDock),
+   'Dock 容器透明：没有玻璃底板 / 投影');
+ok(/body \.ig-dock\.tab-bar\{[\s\S]*?backdrop-filter:none!important/.test(igDock),
+   'Dock 容器不再做背景模糊');
+ok(/body \.ig-dock\.tab-bar\{[\s\S]*?border:0!important/.test(igDock),
+   'Dock 容器没有描边（无胶囊轮廓）');
+ok(/body \.ig-dock\.tab-bar::before,\r?\nbody \.ig-dock\.tab-bar::after\{[\s\S]*?content:none!important/.test(igDock),
+   '玻璃的上缘反射 / 下缘折射已移除');
+ok(/html\[data-theme="light"\] body \.ig-dock\.tab-bar\{[\s\S]*?background:transparent!important/.test(igDock),
+   '浅色主题同样无底衬');
+ok(/body \.ig-dock \.tab-item\.active\{[\s\S]*?color-mix\(in srgb,var\(--c-accent\) 17%,transparent\)/.test(igDock),
+   '选中态只留一枚淡强调色片（无底板时的唯一衬底）');
+ok(igDock.includes('filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))'),
+   '无底板托底，图标 / 标签补了轻描边保证可读');
+ok(!/prefers-reduced-transparency[\s\S]{0,400}?\.ig-dock\.tab-bar[^{]*\{[\s\S]{0,200}?background:var\(--c-surface\)/.test(igDock),
+   '降低透明度偏好下也不偷偷补回实心底板');
+
 console.log(`\n全部通过：${pass} 项\n`);
